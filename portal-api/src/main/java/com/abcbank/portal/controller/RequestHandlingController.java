@@ -298,14 +298,14 @@ public class RequestHandlingController {
 
         String wanted = body.path("status").asText("").trim().toUpperCase(Locale.ROOT);
         String decision = Set.of("AUTHORISED", "AUTHORIZED", "APPROVED").contains(wanted) ? "APPROVED"
-                : "REJECTED".equals(wanted) ? "REJECTED" : null;
-        if (decision == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Status must be Authorised or Rejected.");
+                : "REJECTED".equals(wanted) ? "REJECTED" : "HOLD".equals(wanted) || "ON HOLD".equals(wanted) ? "HOLD" : null;
+        if (decision == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Status must be Authorised, Rejected or Hold.");
         String remarks = body.path("remarks").asText("").trim();
         if (remarks.length() > 255) throw new ApiException(HttpStatus.BAD_REQUEST, "Remarks are too long.");
 
         Map<String, Object> existing = loadRow(m, id, who);
-        if (!"PENDING".equals(str(existing.get("req_status")))) {
-            throw new ApiException(HttpStatus.CONFLICT, "This request is no longer pending.");
+        if (!Set.of("PENDING", "HOLD").contains(str(existing.get("req_status"))) || "HOLD".equals(decision) && "HOLD".equals(str(existing.get("req_status")))) {
+            throw new ApiException(HttpStatus.CONFLICT, "This request is no longer pending or available to hold.");
         }
         Long creator = num(existing.get("created_by"));
         Long editor = num(existing.get("modified_by"));
@@ -313,16 +313,16 @@ public class RequestHandlingController {
             throw new ApiException(HttpStatus.FORBIDDEN, "Maker-checker rule: you cannot authorise a request you created or edited.");
         }
 
-        List<Object> args = new ArrayList<>(List.of(decision, who.id(), who.id(), id));
+        List<Object> args = new ArrayList<>(List.of(decision, decision, who.id(), decision, who.id(), id));
         String scope = "";
         if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
-        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = ?, verified_on = now(), "
-                + "modified_by = ?, modified_on = now() where t.id = ? and t.req_status = 'PENDING'" + scope + " returning t.*) "
+        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = case when ? = 'HOLD' then t.verified_by else ? end, verified_on = case when ? = 'HOLD' then t.verified_on else now() end, "
+                + "modified_by = ?, modified_on = now() where t.id = ? and t.req_status in ('PENDING','HOLD')" + scope + " returning t.*) "
                 + "select upd.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from upd "
                 + String.format(NAME_JOIN, "upd");
         List<Map<String, Object>> rows = db.queryForList(sql, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.CONFLICT, "This request was already processed by someone else.");
-        audit(who, http, "APPROVED".equals(decision) ? "AUTHORISE" : "REJECT", m, id, "PENDING", decision, remarks.isEmpty() ? null : remarks);
+        audit(who, http, "APPROVED".equals(decision) ? "AUTHORISE" : "HOLD".equals(decision) ? "HOLD" : "REJECT", m, id, str(existing.get("req_status")), decision, remarks.isEmpty() ? null : remarks);
         if ("rtgs-neft-imps".equals(m.key()) && "APPROVED".equals(decision)) {
             try { paymentDocuments.generateAndEmail(id); }
             catch (Exception documentError) { log.error("Payment verified, but PDF generation/email processing failed for request {}", id, documentError); }
@@ -719,7 +719,7 @@ public class RequestHandlingController {
         String dbStatus = str(row.get("req_status"));
         Long creator = num(row.get("created_by"));
         Long editor = num(row.get("modified_by"));
-        boolean pending = "PENDING".equals(dbStatus);
+        boolean pending = "PENDING".equals(dbStatus) || "HOLD".equals(dbStatus);
         boolean canAuthorise = who.admin() || staffCanAuthorise;
 
         Map<String, Object> r = new LinkedHashMap<>();
@@ -741,6 +741,7 @@ public class RequestHandlingController {
         return switch (db) {
             case "APPROVED", "COMPLETED" -> "Authorised";
             case "REJECTED", "CANCELLED", "FAILED" -> "Rejected";
+            case "HOLD" -> "On Hold";
             default -> "Pending";
         };
     }
@@ -748,6 +749,7 @@ public class RequestHandlingController {
     private static List<String> dbStatuses(String s) {
         return switch (s.toUpperCase(Locale.ROOT)) {
             case "PENDING" -> List.of("PENDING");
+            case "HOLD", "ON HOLD" -> List.of("HOLD");
             case "AUTHORISED", "AUTHORIZED" -> List.of("APPROVED", "COMPLETED");
             case "APPROVED" -> List.of("APPROVED");
             case "REJECTED" -> List.of("REJECTED", "CANCELLED", "FAILED");
