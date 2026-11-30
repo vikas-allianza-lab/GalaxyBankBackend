@@ -120,6 +120,17 @@ public class RequestDocumentService {
         return file;
     }
 
+    /** Creates an ephemeral PDF for a download/print request, without retaining a stored copy. */
+    public Path generateTemporary(String moduleKey, long id) {
+        Path generated = generate(moduleKey, id, false);
+        try {
+            Path temp = Files.createTempFile("request-document-", ".pdf");
+            Files.copy(generated, temp, StandardCopyOption.REPLACE_EXISTING);
+            Files.deleteIfExists(generated);
+            return temp;
+        } catch (IOException e) { try { Files.deleteIfExists(generated); } catch (IOException ignored) {} throw new IllegalStateException("Unable to prepare temporary PDF", e); }
+    }
+
     private static String fileName(RequestDocumentForms.Spec spec, long id) { return String.format("%s-%06d.pdf", spec.prefix(), id); }
 
     private void sendEmail(RequestDocumentForms.Spec spec, String to, String name, Path pdf, String txn) {
