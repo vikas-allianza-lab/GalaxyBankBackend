@@ -61,7 +61,7 @@ public class MobileRequestReviewController {
     }
 
     private String scope(Actor actor, String alias) {
-        return actor.admin ? "" : " and " + alias + ".branch_code = ?";
+        return actor.admin ? "" : " and " + alias + ".branch_code = ? and " + alias + ".created_on::date = current_date";
     }
 
     // =========================================================
@@ -153,7 +153,7 @@ public class MobileRequestReviewController {
                     "where 1=1 " +
                     (actor.admin
                         ? ""
-                        : "and a.branch_code = ? ") +
+                        : "and a.branch_code = ? and p.created_on::date = current_date ") +
 
                     "group by " +
                     "p.id, " +

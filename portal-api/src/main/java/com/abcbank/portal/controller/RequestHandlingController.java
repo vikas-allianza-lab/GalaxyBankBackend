@@ -111,10 +111,10 @@ public class RequestHandlingController {
             try {
                 Set<String> cols = columns(m);
                 if (!cols.contains("req_status") || !cols.contains("branch_code")) continue;
-                String scope = who.admin() ? "" : " where branch_code = ?";
+                String scope = who.admin() ? "" : " where branch_code = ? and created_on::date = current_date";
                 Object[] args = who.admin() ? new Object[0] : new Object[]{who.branch()};
                 long all = Objects.requireNonNullElse(db.queryForObject("select count(*) from " + m.qualified() + scope, Long.class, args), 0L);
-                String pendingScope = who.admin() ? "" : " and branch_code = ?";
+                String pendingScope = who.admin() ? "" : " and branch_code = ? and created_on::date = current_date";
                 String pendingSql = "select count(*) from " + m.qualified() + " where req_status = 'PENDING'" + pendingScope;
                 Object[] pendingArgs = who.admin() ? new Object[0] : new Object[]{who.branch()};
                 long p = Objects.requireNonNullElse(db.queryForObject(pendingSql, Long.class, pendingArgs), 0L);
@@ -123,6 +123,35 @@ public class RequestHandlingController {
             } catch (ApiException unavailableModule) {
                 log.debug("Skipping unavailable request module {} in counts endpoint", m.key());
             }
+        }
+        // The three mobile-originated modules are part of the same Request Handling menu.
+        try {
+            String branch = who.admin() ? "" : " and branch_code = ?";
+            Object[] args = who.admin() ? new Object[0] : new Object[]{who.branch()};
+            for (String entry : List.of("nomination:MB004014", "positive-pay:MB004013")) {
+                String[] pair = entry.split(":");
+                String key = pair[0], table = pair[1];
+                long all = Objects.requireNonNullElse(db.queryForObject(
+                        "select count(*) from public.\"" + table + "\" where 1=1" + branch +
+                                (who.admin() ? "" : " and created_on::date = current_date"), Long.class, args), 0L);
+                long p = Objects.requireNonNullElse(db.queryForObject(
+                        "select count(*) from public.\"" + table + "\" where upper(req_status::text) in ('PENDING','NEW','SUBMITTED','IN_REVIEW')" +
+                                branch + (who.admin() ? "" : " and created_on::date = current_date"), Long.class, args), 0L);
+                total += all; pending += p;
+                modules.put(key, Map.of("total", all, "pending", p));
+            }
+            String kycScope = who.admin() ? "" : " and a.branch_code = ? and p.created_on::date = current_date";
+            Object[] kycArgs = who.admin() ? new Object[0] : new Object[]{who.branch()};
+            long kycTotal = Objects.requireNonNullElse(db.queryForObject(
+                    "select count(*) from public.\"MB004016\" p left join public.\"MB002003\" a on a.customer_no=p.customer_no and a.account_no=p.account_no where 1=1" + kycScope,
+                    Long.class, kycArgs), 0L);
+            long kycPending = Objects.requireNonNullElse(db.queryForObject(
+                    "select count(*) from public.\"MB004016\" p left join public.\"MB002003\" a on a.customer_no=p.customer_no and a.account_no=p.account_no where upper(p.kyc_status::text) not in ('COMPLETED','APPROVED','REJECTED')" + kycScope,
+                    Long.class, kycArgs), 0L);
+            total += kycTotal; pending += kycPending;
+            modules.put("kyc", Map.of("total", kycTotal, "pending", kycPending));
+        } catch (Exception e) {
+            log.debug("Optional mobile request counts are unavailable", e);
         }
         return Map.of("total", total, "pending", pending, "modules", modules);
     }
@@ -144,7 +173,7 @@ public class RequestHandlingController {
 
         StringBuilder where = new StringBuilder(" where 1=1");
         List<Object> args = new ArrayList<>();
-        if (!who.admin()) { where.append(" and t.branch_code = ?"); args.add(who.branch()); }
+        if (!who.admin()) { where.append(" and t.branch_code = ? and t.created_on::date = current_date"); args.add(who.branch()); }
 
         if (status != null && !status.isBlank()) {
             List<String> db = dbStatuses(status.trim());
@@ -195,7 +224,7 @@ public class RequestHandlingController {
         Set<String> cols = columns(m);
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
         List<Map<String, Object>> rows = db.queryForList(
                 "select t.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from " + m.qualified() + " t "
                         + String.format(NAME_JOIN, "t") + " where t.id = ?" + scope, args.toArray());
@@ -280,7 +309,7 @@ public class RequestHandlingController {
         args.add(id);
         args.add(status);
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
 
         String sql = "with upd as (update " + m.qualified() + " t set " + String.join(", ", sets)
                 + " where t.id = ? and t.req_status = ?" + scope + " returning t.*) "
@@ -324,7 +353,7 @@ public class RequestHandlingController {
 
         List<Object> args = new ArrayList<>(List.of(decision, decision, who.id(), decision, who.id(), id));
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
         String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = case when ? = 'HOLD' then t.verified_by else ? end, verified_on = case when ? = 'HOLD' then t.verified_on else now() end, "
                 + "modified_by = ?, modified_on = now() where t.id = ? and t.req_status in ('PENDING','HOLD')" + scope + " returning t.*) "
                 + "select upd.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from upd "
@@ -381,7 +410,7 @@ public class RequestHandlingController {
         }
         List<Object> args = new ArrayList<>(List.of(who.id(), id));
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
         String sql = "with upd as (update " + m.qualified() + " t set req_status = 'CANCELLED', modified_by = ?, modified_on = now() "
                 + "where t.id = ? and t.req_status = 'PENDING'" + scope + " returning t.*) "
                 + "select upd.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from upd "
@@ -465,7 +494,7 @@ public class RequestHandlingController {
     private Map<String, Object> loadRow(Module m, long id, Who who) {
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
-        if (!who.admin()) { scope = " and branch_code = ?"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and branch_code = ? and created_on::date = current_date"; args.add(who.branch()); }
         List<Map<String, Object>> rows = db.queryForList("select * from " + m.qualified() + " where id = ?" + scope, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Request not found.");
         return rows.get(0);
