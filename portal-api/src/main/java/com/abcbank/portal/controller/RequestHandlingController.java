@@ -7,6 +7,7 @@ import com.abcbank.portal.requests.RequestModules.Module;
 import com.abcbank.portal.requests.RequestModules.Resolve;
 import com.abcbank.portal.service.PaymentDocumentService;
 import com.abcbank.portal.service.RequestDocumentService;
+import com.abcbank.portal.service.RequestCustomerNotificationService;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
@@ -67,6 +68,7 @@ public class RequestHandlingController {
     private final JdbcTemplate db;
     private final PaymentDocumentService paymentDocuments;
     private final RequestDocumentService requestDocuments;
+    private final RequestCustomerNotificationService customerNotifications;
     private final Map<Long, Deque<Long>> writes = new ConcurrentHashMap<>();
     private volatile Map<String, Set<String>> columnCache;
     private volatile boolean auditReady;
@@ -78,7 +80,14 @@ public class RequestHandlingController {
     @Value("${portal.requests.writes-per-minute:60}")
     private int writesPerMinute;
 
-    public RequestHandlingController(JdbcTemplate db, PaymentDocumentService paymentDocuments, RequestDocumentService requestDocuments) { this.db = db; this.paymentDocuments = paymentDocuments; this.requestDocuments = requestDocuments; }
+    public RequestHandlingController(JdbcTemplate db, PaymentDocumentService paymentDocuments,
+                                     RequestDocumentService requestDocuments,
+                                     RequestCustomerNotificationService customerNotifications) {
+        this.db = db;
+        this.paymentDocuments = paymentDocuments;
+        this.requestDocuments = requestDocuments;
+        this.customerNotifications = customerNotifications;
+    }
 
     @PostConstruct
     void init() {
@@ -322,8 +331,13 @@ public class RequestHandlingController {
                 + String.format(NAME_JOIN, "upd");
         List<Map<String, Object>> rows = db.queryForList(sql, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.CONFLICT, "This request was already processed by someone else.");
+        Map<String, Object> updated = rows.get(0);
         audit(who, http, "APPROVED".equals(decision) ? "AUTHORISE" : "HOLD".equals(decision) ? "HOLD" : "REJECT", m, id, str(existing.get("req_status")), decision, remarks.isEmpty() ? null : remarks);
-        return record(m, cols, rows.get(0), who, false);
+        customerNotifications.create(
+                str(updated.get("customer_no")),
+                str(updated.get("branch_code")),
+                m.key(), m.table(), id, decision, who.id(), remarks);
+        return record(m, cols, updated, who, false);
     }
 
 

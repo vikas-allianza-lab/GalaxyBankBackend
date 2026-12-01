@@ -61,7 +61,7 @@ public class PushNotificationsController {
         Caller who = Caller.of(auth);
         ready();
         int size = Math.min(Math.max(pageSize, 1), 200), pg = Math.max(page, 1);
-        StringBuilder where = new StringBuilder(" where 1=1");
+        StringBuilder where = new StringBuilder(" where n.notification_kind is distinct from 'REQUEST' and 1=1");
         List<Object> args = new ArrayList<>();
         if (!who.admin()) { where.append(" and (n.branch_code = ? or n.branch_code is null)"); args.add(who.branch()); }
         if (status != null && Set.of("Draft", "Scheduled", "Sent").contains(status)) { where.append(" and n.status = ?"); args.add(status); }
@@ -208,7 +208,7 @@ public class PushNotificationsController {
     /** Copies the message to each target customer's inbox. Returns the number of customers, or -1 if it was not pending. */
     private int deliver(long id, Long by) {
         Integer result = tx.execute(s -> {
-            List<Map<String, Object>> rows = db.queryForList("select * from public.\"MB003003\" where id = ? and status in ('Draft','Scheduled') for update", id);
+            List<Map<String, Object>> rows = db.queryForList("select * from public.\"MB003003\" where id = ? and notification_kind is distinct from 'REQUEST' and status in ('Draft','Scheduled') for update", id);
             if (rows.isEmpty()) return -1;
             Map<String, Object> n = rows.get(0);
             String branch = (String) n.get("branch_code");
@@ -240,7 +240,7 @@ public class PushNotificationsController {
     public void deliverDue() {
         try {
             if (!Boolean.TRUE.equals(tableReady) && !tableExists()) return;
-            List<Long> due = db.query("select id from public.\"MB003003\" where status = 'Scheduled' and scheduled_for <= now() order by scheduled_for limit 20",
+            List<Long> due = db.query("select id from public.\"MB003003\" where notification_kind is distinct from 'REQUEST' and status = 'Scheduled' and scheduled_for <= now() order by scheduled_for limit 20",
                     (rs, i) -> rs.getLong(1));
             for (Long id : due) {
                 int count = deliver(id, null);
@@ -310,7 +310,7 @@ public class PushNotificationsController {
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
         if (!who.admin()) { scope = " and (n.branch_code = ? or n.branch_code is null)"; args.add(who.branch()); }
-        List<Map<String, Object>> rows = db.queryForList(SELECT + " where n.id = ?" + scope, args.toArray());
+        List<Map<String, Object>> rows = db.queryForList(SELECT + " where n.notification_kind is distinct from 'REQUEST' and n.id = ?" + scope, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Notification not found.");
         return rows.get(0);
     }
