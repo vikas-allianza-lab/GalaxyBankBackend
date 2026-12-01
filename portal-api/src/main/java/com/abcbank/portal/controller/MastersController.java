@@ -164,10 +164,10 @@ public class MastersController {
 
     /** Keeps one theme record linked to each bank master record. Bank ID is bank_code in MB002001. */
     private void syncBankTheme(String bankCode, String bankName, boolean created) {
-        db.execute("create table if not exists public.portal_bank_theme (code varchar(100) primary key, theme_json text not null, updated_at timestamptz default now())");
-        db.execute("alter table public.portal_bank_theme add column if not exists bank_id varchar(100)");
+        db.execute("create table if not exists public.\"MB008007\" (code varchar(100) primary key, theme_json text not null, updated_at timestamptz default now())");
+        db.execute("alter table public.\"MB008007\" add column if not exists bank_id varchar(100)");
         String themeCode = bankCode.trim();
-        List<String> existing = db.query("select theme_json from public.portal_bank_theme where lower(code)=lower(?)", (rs, n) -> rs.getString(1), themeCode);
+        List<String> existing = db.query("select theme_json from public.\"MB008007\" where lower(code)=lower(?)", (rs, n) -> rs.getString(1), themeCode);
         try {
             com.fasterxml.jackson.databind.ObjectMapper om = new com.fasterxml.jackson.databind.ObjectMapper();
             Map<String,Object> theme;
@@ -189,7 +189,7 @@ public class MastersController {
                 theme.put("mobileColors", colors); theme.put("borderRadius", 8); theme.put("fontFamily", "Inter, Roboto, sans-serif");
             }
             String json = om.writeValueAsString(theme);
-            db.update("insert into public.portal_bank_theme(code, bank_id, theme_json) values (?,?,?) " +
+            db.update("insert into public.\"MB008007\"(code, bank_id, theme_json) values (?,?,?) " +
                     "on conflict (code) do update set bank_id=excluded.bank_id, theme_json=excluded.theme_json, updated_at=now()",
                     themeCode, themeCode, json);
         } catch (Exception e) { throw new IllegalStateException("Could not synchronize bank colour theme for " + bankCode, e); }

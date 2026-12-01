@@ -49,33 +49,33 @@ END $$;
 DO $$
 DECLARE v_bank_id bigint;
 BEGIN
-  IF to_regclass('public.banks') IS NOT NULL AND to_regclass('public.branches') IS NOT NULL THEN
-    SELECT id INTO v_bank_id FROM public.banks ORDER BY id LIMIT 1;
+  IF to_regclass('public."MB008002"') IS NOT NULL AND to_regclass('public."MB008003"') IS NOT NULL THEN
+    SELECT id INTO v_bank_id FROM public."MB008002" ORDER BY id LIMIT 1;
     IF v_bank_id IS NULL THEN
-      SELECT coalesce(max(id),0)+1 INTO v_bank_id FROM public.banks;
-      INSERT INTO public.banks(id, bank_code, bank_name, bank_type, status)
+      SELECT coalesce(max(id),0)+1 INTO v_bank_id FROM public."MB008002";
+      INSERT INTO public."MB008002"(id, bank_code, bank_name, bank_type, status)
       VALUES (v_bank_id, 'ALLIANZA-DEMO', 'Allianza Demo Bank', 'Co-operative Bank', 'ACTIVE');
     END IF;
-    INSERT INTO public.branches(id, bank_id, branch_code, branch_name, city, state, country, ifsc_code, status)
-    SELECT (SELECT coalesce(max(id),0) FROM public.branches) + row_number() over (ORDER BY n),
+    INSERT INTO public."MB008003"(id, bank_id, branch_code, branch_name, city, state, country, ifsc_code, status)
+    SELECT (SELECT coalesce(max(id),0) FROM public."MB008003") + row_number() over (ORDER BY n),
            v_bank_id, ('ALZ' || lpad(n::text,3,'0')),
            CASE WHEN n=1 THEN 'Main Branch' ELSE format('Branch %s', n) END,
            'Pune', 'Maharashtra', 'India', ('ALLI' || lpad(n::text,7,'0')), 'ACTIVE'
       FROM generate_series(1,8) AS n
-     WHERE NOT EXISTS (SELECT 1 FROM public.branches b WHERE b.branch_code=('ALZ' || lpad(n::text,3,'0')));
+     WHERE NOT EXISTS (SELECT 1 FROM public."MB008003" b WHERE b.branch_code=('ALZ' || lpad(n::text,3,'0')));
   END IF;
 END $$;
 
 
 -- Built-in role catalogue entries for the portal's Manage Access screen.
-INSERT INTO public.portal_access_roles(id, role_name, description, active, system_role, permissions)
+INSERT INTO public."MB008005"(id, role_name, description, active, system_role, permissions)
 SELECT v.id, v.role_name, v.description, true, true, '[]'::jsonb
   FROM (VALUES
     ('BASE-SUPER-ADMIN', 'Super Admin', 'Full platform administration across all banks and branches.'),
     ('BASE-BANK-ADMIN', 'Bank Admin', 'Bank staff role; branch-scoped and controlled by Maker or Checker system role.'),
     ('BASE-BANK-USER', 'Bank User', 'Bank user role; branch-scoped and controlled by Maker or Checker system role.')
   ) AS v(id, role_name, description)
- WHERE NOT EXISTS (SELECT 1 FROM public.portal_access_roles r WHERE lower(r.role_name)=lower(v.role_name));
+ WHERE NOT EXISTS (SELECT 1 FROM public."MB008005" r WHERE lower(r.role_name)=lower(v.role_name));
 
 -- Demo Super Admin + four STAFF role combinations. Existing users are not overwritten.
 WITH branch_rows AS (
@@ -108,15 +108,15 @@ SELECT i.user_id, crypt('ChangeMe123!', gen_salt('bf', 10)), true, i.user_id
 -- Link seeded STAFF users to employee master records where the normalized tables exist.
 DO $$
 BEGIN
-  IF to_regclass('public.employees') IS NOT NULL AND to_regclass('public.branches') IS NOT NULL THEN
-    INSERT INTO public.employees(id, branch_id, employee_no, full_name, date_of_birth, mobile_no, email, designation, employment_status)
-    SELECT (SELECT coalesce(max(id),0) FROM public.employees) + row_number() OVER (ORDER BY u.emp_no),
+  IF to_regclass('public."MB008004"') IS NOT NULL AND to_regclass('public."MB008003"') IS NOT NULL THEN
+    INSERT INTO public."MB008004"(id, branch_id, employee_no, full_name, date_of_birth, mobile_no, email, designation, employment_status)
+    SELECT (SELECT coalesce(max(id),0) FROM public."MB008004") + row_number() OVER (ORDER BY u.emp_no),
            b.id, u.emp_no, u.full_name, u.dob, u.mobile, u.email, u.designation, 'ACTIVE'
       FROM public."MB001001" u
-      JOIN public.branches b ON b.branch_code=u.branch
+      JOIN public."MB008003" b ON b.branch_code=u.branch
      WHERE u.user_type IN ('STAFF','ADMIN')
        AND u.emp_no LIKE 'DEMO-%'
-       AND NOT EXISTS (SELECT 1 FROM public.employees e WHERE e.employee_no=u.emp_no);
+       AND NOT EXISTS (SELECT 1 FROM public."MB008004" e WHERE e.employee_no=u.emp_no);
   END IF;
 END $$;
 

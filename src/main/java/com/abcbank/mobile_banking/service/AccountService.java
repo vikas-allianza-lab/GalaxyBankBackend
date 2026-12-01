@@ -25,7 +25,7 @@ public class AccountService {
   return out;}
  public Map<String,Object> balance(String principal,String accountId){String c=customer(principal);Map<String,Object> a=owned(c,accountId);String accountNo=String.valueOf(a.get("account_no"));try{return jdbc.queryForMap("""
 SELECT available_balance AS "availableBalance",ledger_balance AS "ledgerBalance",currency,as_of AS "asOf"
-    FROM public.mobile_account_balances WHERE customer_no=? AND account_no=?""",c,accountNo);}catch(EmptyResultDataAccessException e){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Balance is not available for this account yet");}}
+    FROM public.\"MB010002\" WHERE customer_no=? AND account_no=?""",c,accountNo);}catch(EmptyResultDataAccessException e){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Balance is not available for this account yet");}}
  public Map<String,Object> transactions(String principal,String accountId,String filter,String from,String to,int page,int size){String c=customer(principal);Map<String,Object> a=owned(c,accountId);String accountNo=String.valueOf(a.get("account_no"));if(page<0)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"page must be zero or greater");if(size<1||size>50)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"size must be between 1 and 50");
   LocalDate fromDay; LocalDate toDay;
   try { fromDay=from==null?LocalDate.now().minusYears(1):LocalDate.parse(from); toDay=to==null?LocalDate.now():LocalDate.parse(to); }
@@ -57,5 +57,5 @@ UPDATE public.\"MB001003\" SET failed_attempts=failed_attempts+1,
   } catch(EmptyResultDataAccessException e) { throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Active MPIN is missing or locked"); }
  }
  private void audit(String c,String account,String ip){jdbc.update("""
-INSERT INTO public.mobile_account_access_audit (customer_no,account_id,action,ip_address) VALUES (?, ?, 'ACCOUNT_REVEAL', ?)""",c,account,ip);}
+INSERT INTO public.\"MB010001\" (customer_no,account_id,action,ip_address) VALUES (?, ?, 'ACCOUNT_REVEAL', ?)""",c,account,ip);}
 }

@@ -67,19 +67,9 @@ public class PaymentDocumentService {
             }
             Files.write(file, pdfBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
         } catch(Exception ex) { throw new IllegalStateException("Failed to create payment confirmation PDF",ex); }
+        sendEmail(email,customerName,file,id);
         return file;
     }
-    /** Generates an ephemeral PDF and removes the conventional stored file afterwards. */
-    public Path generateTemporary(long id) {
-        Path generated = generateAndEmail(id);
-        try {
-            Path temp = Files.createTempFile("payment-document-", ".pdf");
-            Files.copy(generated, temp, StandardCopyOption.REPLACE_EXISTING);
-            Files.deleteIfExists(generated);
-            return temp;
-        } catch (IOException e) { try { Files.deleteIfExists(generated); } catch (IOException ignored) {} throw new IllegalStateException("Unable to prepare temporary payment PDF", e); }
-    }
-
     public Path find(long id) {
         Path p=Paths.get(directory).toAbsolutePath().normalize().resolve(String.format("PAY-%06d.pdf",id));
         try { return Files.isRegularFile(p) && Files.size(p) >= 500 ? p : null; }

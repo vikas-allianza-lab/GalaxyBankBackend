@@ -7,7 +7,6 @@ import com.abcbank.portal.requests.RequestModules.Module;
 import com.abcbank.portal.requests.RequestModules.Resolve;
 import com.abcbank.portal.service.PaymentDocumentService;
 import com.abcbank.portal.service.RequestDocumentService;
-import com.abcbank.portal.service.RequestCustomerNotificationService;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
@@ -68,7 +67,6 @@ public class RequestHandlingController {
     private final JdbcTemplate db;
     private final PaymentDocumentService paymentDocuments;
     private final RequestDocumentService requestDocuments;
-    private final RequestCustomerNotificationService customerNotifications;
     private final Map<Long, Deque<Long>> writes = new ConcurrentHashMap<>();
     private volatile Map<String, Set<String>> columnCache;
     private volatile boolean auditReady;
@@ -80,14 +78,7 @@ public class RequestHandlingController {
     @Value("${portal.requests.writes-per-minute:60}")
     private int writesPerMinute;
 
-    public RequestHandlingController(JdbcTemplate db, PaymentDocumentService paymentDocuments,
-                                     RequestDocumentService requestDocuments,
-                                     RequestCustomerNotificationService customerNotifications) {
-        this.db = db;
-        this.paymentDocuments = paymentDocuments;
-        this.requestDocuments = requestDocuments;
-        this.customerNotifications = customerNotifications;
-    }
+    public RequestHandlingController(JdbcTemplate db, PaymentDocumentService paymentDocuments, RequestDocumentService requestDocuments) { this.db = db; this.paymentDocuments = paymentDocuments; this.requestDocuments = requestDocuments; }
 
     @PostConstruct
     void init() {
@@ -111,10 +102,10 @@ public class RequestHandlingController {
             try {
                 Set<String> cols = columns(m);
                 if (!cols.contains("req_status") || !cols.contains("branch_code")) continue;
-                String scope = who.admin() ? "" : " where branch_code = ? and created_on::date = current_date";
+                String scope = who.admin() ? "" : " where branch_code = ?";
                 Object[] args = who.admin() ? new Object[0] : new Object[]{who.branch()};
                 long all = Objects.requireNonNullElse(db.queryForObject("select count(*) from " + m.qualified() + scope, Long.class, args), 0L);
-                String pendingScope = who.admin() ? "" : " and branch_code = ? and created_on::date = current_date";
+                String pendingScope = who.admin() ? "" : " and branch_code = ?";
                 String pendingSql = "select count(*) from " + m.qualified() + " where req_status = 'PENDING'" + pendingScope;
                 Object[] pendingArgs = who.admin() ? new Object[0] : new Object[]{who.branch()};
                 long p = Objects.requireNonNullElse(db.queryForObject(pendingSql, Long.class, pendingArgs), 0L);
@@ -123,35 +114,6 @@ public class RequestHandlingController {
             } catch (ApiException unavailableModule) {
                 log.debug("Skipping unavailable request module {} in counts endpoint", m.key());
             }
-        }
-        // The three mobile-originated modules are part of the same Request Handling menu.
-        try {
-            String branch = who.admin() ? "" : " and branch_code = ?";
-            Object[] args = who.admin() ? new Object[0] : new Object[]{who.branch()};
-            for (String entry : List.of("nomination:MB004014", "positive-pay:MB004013")) {
-                String[] pair = entry.split(":");
-                String key = pair[0], table = pair[1];
-                long all = Objects.requireNonNullElse(db.queryForObject(
-                        "select count(*) from public.\"" + table + "\" where 1=1" + branch +
-                                (who.admin() ? "" : " and created_on::date = current_date"), Long.class, args), 0L);
-                long p = Objects.requireNonNullElse(db.queryForObject(
-                        "select count(*) from public.\"" + table + "\" where upper(req_status::text) in ('PENDING','NEW','SUBMITTED','IN_REVIEW')" +
-                                branch + (who.admin() ? "" : " and created_on::date = current_date"), Long.class, args), 0L);
-                total += all; pending += p;
-                modules.put(key, Map.of("total", all, "pending", p));
-            }
-            String kycScope = who.admin() ? "" : " and a.branch_code = ? and p.created_on::date = current_date";
-            Object[] kycArgs = who.admin() ? new Object[0] : new Object[]{who.branch()};
-            long kycTotal = Objects.requireNonNullElse(db.queryForObject(
-                    "select count(*) from public.\"MB004016\" p left join public.\"MB002003\" a on a.customer_no=p.customer_no and a.account_no=p.account_no where 1=1" + kycScope,
-                    Long.class, kycArgs), 0L);
-            long kycPending = Objects.requireNonNullElse(db.queryForObject(
-                    "select count(*) from public.\"MB004016\" p left join public.\"MB002003\" a on a.customer_no=p.customer_no and a.account_no=p.account_no where upper(p.kyc_status::text) not in ('COMPLETED','APPROVED','REJECTED')" + kycScope,
-                    Long.class, kycArgs), 0L);
-            total += kycTotal; pending += kycPending;
-            modules.put("kyc", Map.of("total", kycTotal, "pending", kycPending));
-        } catch (Exception e) {
-            log.debug("Optional mobile request counts are unavailable", e);
         }
         return Map.of("total", total, "pending", pending, "modules", modules);
     }
@@ -173,7 +135,7 @@ public class RequestHandlingController {
 
         StringBuilder where = new StringBuilder(" where 1=1");
         List<Object> args = new ArrayList<>();
-        if (!who.admin()) { where.append(" and t.branch_code = ? and t.created_on::date = current_date"); args.add(who.branch()); }
+        if (!who.admin()) { where.append(" and t.branch_code = ?"); args.add(who.branch()); }
 
         if (status != null && !status.isBlank()) {
             List<String> db = dbStatuses(status.trim());
@@ -224,7 +186,7 @@ public class RequestHandlingController {
         Set<String> cols = columns(m);
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
         List<Map<String, Object>> rows = db.queryForList(
                 "select t.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from " + m.qualified() + " t "
                         + String.format(NAME_JOIN, "t") + " where t.id = ?" + scope, args.toArray());
@@ -309,7 +271,7 @@ public class RequestHandlingController {
         args.add(id);
         args.add(status);
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
 
         String sql = "with upd as (update " + m.qualified() + " t set " + String.join(", ", sets)
                 + " where t.id = ? and t.req_status = ?" + scope + " returning t.*) "
@@ -336,14 +298,14 @@ public class RequestHandlingController {
 
         String wanted = body.path("status").asText("").trim().toUpperCase(Locale.ROOT);
         String decision = Set.of("AUTHORISED", "AUTHORIZED", "APPROVED").contains(wanted) ? "APPROVED"
-                : "REJECTED".equals(wanted) ? "REJECTED" : "HOLD".equals(wanted) || "ON HOLD".equals(wanted) ? "HOLD" : null;
-        if (decision == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Status must be Authorised, Rejected or Hold.");
+                : "REJECTED".equals(wanted) ? "REJECTED" : null;
+        if (decision == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Status must be Authorised or Rejected.");
         String remarks = body.path("remarks").asText("").trim();
         if (remarks.length() > 255) throw new ApiException(HttpStatus.BAD_REQUEST, "Remarks are too long.");
 
         Map<String, Object> existing = loadRow(m, id, who);
-        if (!Set.of("PENDING", "HOLD").contains(str(existing.get("req_status"))) || "HOLD".equals(decision) && "HOLD".equals(str(existing.get("req_status")))) {
-            throw new ApiException(HttpStatus.CONFLICT, "This request is no longer pending or available to hold.");
+        if (!"PENDING".equals(str(existing.get("req_status")))) {
+            throw new ApiException(HttpStatus.CONFLICT, "This request is no longer pending.");
         }
         Long creator = num(existing.get("created_by"));
         Long editor = num(existing.get("modified_by"));
@@ -351,44 +313,53 @@ public class RequestHandlingController {
             throw new ApiException(HttpStatus.FORBIDDEN, "Maker-checker rule: you cannot authorise a request you created or edited.");
         }
 
-        List<Object> args = new ArrayList<>(List.of(decision, decision, who.id(), decision, who.id(), id));
+        List<Object> args = new ArrayList<>(List.of(decision, who.id(), who.id(), id));
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
-        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = case when ? = 'HOLD' then t.verified_by else ? end, verified_on = case when ? = 'HOLD' then t.verified_on else now() end, "
-                + "modified_by = ?, modified_on = now() where t.id = ? and t.req_status in ('PENDING','HOLD')" + scope + " returning t.*) "
+        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
+        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = ?, verified_on = now(), "
+                + "modified_by = ?, modified_on = now() where t.id = ? and t.req_status = 'PENDING'" + scope + " returning t.*) "
                 + "select upd.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from upd "
                 + String.format(NAME_JOIN, "upd");
         List<Map<String, Object>> rows = db.queryForList(sql, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.CONFLICT, "This request was already processed by someone else.");
-        Map<String, Object> updated = rows.get(0);
-        audit(who, http, "APPROVED".equals(decision) ? "AUTHORISE" : "HOLD".equals(decision) ? "HOLD" : "REJECT", m, id, str(existing.get("req_status")), decision, remarks.isEmpty() ? null : remarks);
-        customerNotifications.create(
-                str(updated.get("customer_no")),
-                str(updated.get("branch_code")),
-                m.key(), m.table(), id, decision, who.id(), remarks);
-        return record(m, cols, updated, who, false);
+        audit(who, http, "APPROVED".equals(decision) ? "AUTHORISE" : "REJECT", m, id, "PENDING", decision, remarks.isEmpty() ? null : remarks);
+        if ("rtgs-neft-imps".equals(m.key()) && "APPROVED".equals(decision)) {
+            try { paymentDocuments.generateAndEmail(id); }
+            catch (Exception documentError) { log.error("Payment verified, but PDF generation/email processing failed for request {}", id, documentError); }
+        } else if (requestDocuments.supports(m.key()) && "APPROVED".equals(decision)) {
+            // Every other request module: generate the verified form PDF, store it and email the customer.
+            try { requestDocuments.generateAndEmail(m.key(), id); }
+            catch (Exception documentError) { log.error("Request {} #{} verified, but PDF generation/email processing failed", m.key(), id, documentError); }
+        }
+        return record(m, cols, rows.get(0), who, false);
     }
 
 
     // Payment verification PDF: available only after the request is authorised and scoped to the user's branch.
     @GetMapping(value = "/{module}/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<byte[]> requestPdf(@PathVariable String module, @PathVariable long id, Authentication auth) {
+    public ResponseEntity<byte[]> paymentPdf(@PathVariable String module, @PathVariable long id, Authentication auth) {
         Who who = who(auth);
         Module m = module(module);
         boolean payment = "rtgs-neft-imps".equals(m.key());
         if (!payment && !requestDocuments.supports(m.key())) throw new ApiException(HttpStatus.BAD_REQUEST, "PDF is not available for this request type.");
         Map<String,Object> row = loadRow(m, id, who);
-        if (!Set.of("APPROVED", "COMPLETED").contains(str(row.get("req_status")))) throw new ApiException(HttpStatus.CONFLICT, "The PDF is available after authorisation.");
-        Path temp = null;
-        try {
-            temp = payment ? paymentDocuments.generateTemporary(id) : requestDocuments.generateTemporary(m.key(), id);
-            byte[] bytes = Files.readAllBytes(temp);
-            return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
-                    .header("Content-Disposition", "inline; filename=" + temp.getFileName()).body(bytes);
-        } catch (Exception e) {
-            log.error("Unable to generate PDF for {} request {}", m.key(), id, e);
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to generate the PDF.");
-        } finally { if (temp != null) try { Files.deleteIfExists(temp); } catch (IOException cleanup) { log.warn("Temporary PDF cleanup failed", cleanup); } }
+        if (!Set.of("APPROVED", "COMPLETED").contains(str(row.get("req_status")))) throw new ApiException(HttpStatus.CONFLICT, "The PDF is available after verification.");
+        Path file = payment ? paymentDocuments.find(id) : requestDocuments.find(m.key(), id);
+        boolean needsRegeneration = file == null;
+        if (file != null) {
+            try {
+                needsRegeneration = !Files.exists(file) || Files.size(file) < 500;
+            } catch (IOException fileCheckError) {
+                log.warn("Unable to validate existing payment PDF for request {}; regenerating", id, fileCheckError);
+                needsRegeneration = true;
+            }
+        }
+        if (needsRegeneration) {
+            try { file = payment ? paymentDocuments.generateAndEmail(id) : requestDocuments.generate(m.key(), id, false); }
+            catch (Exception generationError) { log.error("Unable to regenerate PDF for {} request {}", m.key(), id, generationError); throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to generate the PDF."); }
+        }
+        try { return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).header("Content-Disposition", "inline; filename=" + file.getFileName()).body(Files.readAllBytes(file)); }
+        catch (Exception e) { throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to read the PDF."); }
     }
 
     // ------------------------------------------------------------------ cancel ("delete")
@@ -410,7 +381,7 @@ public class RequestHandlingController {
         }
         List<Object> args = new ArrayList<>(List.of(who.id(), id));
         String scope = "";
-        if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and t.branch_code = ?"; args.add(who.branch()); }
         String sql = "with upd as (update " + m.qualified() + " t set req_status = 'CANCELLED', modified_by = ?, modified_on = now() "
                 + "where t.id = ? and t.req_status = 'PENDING'" + scope + " returning t.*) "
                 + "select upd.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from upd "
@@ -494,7 +465,7 @@ public class RequestHandlingController {
     private Map<String, Object> loadRow(Module m, long id, Who who) {
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
-        if (!who.admin()) { scope = " and branch_code = ? and created_on::date = current_date"; args.add(who.branch()); }
+        if (!who.admin()) { scope = " and branch_code = ?"; args.add(who.branch()); }
         List<Map<String, Object>> rows = db.queryForList("select * from " + m.qualified() + " where id = ?" + scope, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Request not found.");
         return rows.get(0);
@@ -748,7 +719,7 @@ public class RequestHandlingController {
         String dbStatus = str(row.get("req_status"));
         Long creator = num(row.get("created_by"));
         Long editor = num(row.get("modified_by"));
-        boolean pending = "PENDING".equals(dbStatus) || "HOLD".equals(dbStatus);
+        boolean pending = "PENDING".equals(dbStatus);
         boolean canAuthorise = who.admin() || staffCanAuthorise;
 
         Map<String, Object> r = new LinkedHashMap<>();
@@ -770,7 +741,6 @@ public class RequestHandlingController {
         return switch (db) {
             case "APPROVED", "COMPLETED" -> "Authorised";
             case "REJECTED", "CANCELLED", "FAILED" -> "Rejected";
-            case "HOLD" -> "On Hold";
             default -> "Pending";
         };
     }
@@ -778,7 +748,6 @@ public class RequestHandlingController {
     private static List<String> dbStatuses(String s) {
         return switch (s.toUpperCase(Locale.ROOT)) {
             case "PENDING" -> List.of("PENDING");
-            case "HOLD", "ON HOLD" -> List.of("HOLD");
             case "AUTHORISED", "AUTHORIZED" -> List.of("APPROVED", "COMPLETED");
             case "APPROVED" -> List.of("APPROVED");
             case "REJECTED" -> List.of("REJECTED", "CANCELLED", "FAILED");

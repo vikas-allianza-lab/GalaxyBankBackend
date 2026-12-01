@@ -89,7 +89,7 @@ public class AccountRepository {
                     status,
                     mode,
                     balance_after AS "balanceAfter"
-                FROM public.mobile_account_transactions
+                FROM public.\"MB010003\"
                 WHERE customer_no = ?
                   AND account_no = ?
                   AND (
@@ -130,7 +130,7 @@ public class AccountRepository {
 
         String sql = """
                 SELECT COUNT(*)
-                FROM public.mobile_account_transactions
+                FROM public.\"MB010003\"
                 WHERE customer_no = ?
                   AND account_no = ?
                   AND (

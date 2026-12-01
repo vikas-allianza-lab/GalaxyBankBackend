@@ -7,7 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "mb001001cr", schema = "public")
+@Table(name = "\"MB001004\"", schema = "public")
 public class CustomerRegistry {
 
     @Id

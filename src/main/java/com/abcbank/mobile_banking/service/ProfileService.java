@@ -79,7 +79,7 @@ public class ProfileService {
                        cr.registered_mobile AS mobile,
                        (u.verified_by IS NOT NULL) AS kyc_verified
                   FROM public."MB001001" u
-                  JOIN public.mb001001cr cr ON cr.customer_id = u.customer_no
+                  JOIN public.\"MB001004\" cr ON cr.customer_id = u.customer_no
                  WHERE u.customer_no = ?
                    AND u.user_type   = 'CU'
                    AND u.status      = 'ACTIVE'

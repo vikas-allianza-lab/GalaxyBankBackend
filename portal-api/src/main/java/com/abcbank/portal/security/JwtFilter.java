@@ -39,13 +39,7 @@ protected boolean shouldNotFilter(HttpServletRequest req) {
         return true;
     }
 
-    String method = req.getMethod();
-    String requestPath = req.getServletPath();
-    if ("POST".equalsIgnoreCase(method) && Set.of("/auth/login", "/auth/verify-otp", "/auth/resend-otp", "/auth/refresh").contains(requestPath)) {
-        return true;
-    }
-
-    if (!"GET".equalsIgnoreCase(method)) {
+    if (!"GET".equalsIgnoreCase(req.getMethod())) {
         return false;
     }
 

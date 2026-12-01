@@ -37,12 +37,12 @@ public class RefreshTokenService {
         UUID sessionId = UUID.randomUUID();
         String token = newOpaqueToken();
         jdbc.update("""
-            INSERT INTO public.mobile_auth_sessions
+            INSERT INTO public.\"MB001009\"
               (session_id, user_id, customer_id, device_id, expires_at)
             VALUES (?, ?, ?, ?, now() + (? * interval '1 second'))
             """, sessionId, userId, customerId, deviceId, IDLE_TTL_SECONDS);
         jdbc.update("""
-            INSERT INTO public.mobile_auth_refresh_tokens
+            INSERT INTO public.\"MB001008\"
               (session_id, user_id, customer_id, device_id, token_hash, expires_at)
             VALUES (?, ?, ?, ?, ?, now() + (? * interval '1 second'))
             """, sessionId, userId, customerId, deviceId, hash(token), IDLE_TTL_SECONDS);
@@ -55,7 +55,7 @@ public class RefreshTokenService {
         String tokenHash = hash(presentedToken);
         List<Map<String, Object>> rows = jdbc.queryForList("""
             SELECT id, session_id, user_id, customer_id, device_id, expires_at, consumed_at, revoked_at
-            FROM public.mobile_auth_refresh_tokens
+            FROM public.\"MB001008\"
             WHERE token_hash = ?
             FOR UPDATE
             """, tokenHash);
@@ -65,13 +65,13 @@ public class RefreshTokenService {
         UUID sessionId = (UUID) row.get("session_id");
         if (row.get("consumed_at") != null) {
             // A previously rotated token was reused: revoke every token in that session.
-            jdbc.update("UPDATE public.mobile_auth_sessions SET revoked_at = COALESCE(revoked_at, now()) WHERE session_id = ?", sessionId);
-            jdbc.update("UPDATE public.mobile_auth_refresh_tokens SET revoked_at = COALESCE(revoked_at, now()) WHERE session_id = ?", sessionId);
+            jdbc.update("UPDATE public.\"MB001009\" SET revoked_at = COALESCE(revoked_at, now()) WHERE session_id = ?", sessionId);
+            jdbc.update("UPDATE public.\"MB001008\" SET revoked_at = COALESCE(revoked_at, now()) WHERE session_id = ?", sessionId);
             throw new AuthException(HttpStatus.UNAUTHORIZED, "Refresh token reuse detected. Please log in again.");
         }
         if (row.get("revoked_at") != null) throw invalid();
         List<Map<String, Object>> sessions = jdbc.queryForList(
-                "SELECT revoked_at, expires_at FROM public.mobile_auth_sessions WHERE session_id = ? FOR UPDATE", sessionId);
+                "SELECT revoked_at, expires_at FROM public.\"MB001009\" WHERE session_id = ? FOR UPDATE", sessionId);
         if (sessions.isEmpty() || sessions.get(0).get("revoked_at") != null) throw invalid();
         if (!constantTimeEquals(String.valueOf(row.get("device_id")), deviceId)) {
             throw new AuthException(HttpStatus.UNAUTHORIZED, "Refresh token is not valid for this device.");
@@ -81,22 +81,22 @@ public class RefreshTokenService {
                 : expiryValue instanceof java.sql.Timestamp ts ? ts.toInstant()
                 : ((java.util.Date) expiryValue).toInstant();
         if (!expiresAt.isAfter(Instant.now())) {
-            jdbc.update("UPDATE public.mobile_auth_sessions SET revoked_at = now() WHERE session_id = ?", sessionId);
-            jdbc.update("UPDATE public.mobile_auth_refresh_tokens SET revoked_at = now() WHERE session_id = ?", sessionId);
+            jdbc.update("UPDATE public.\"MB001009\" SET revoked_at = now() WHERE session_id = ?", sessionId);
+            jdbc.update("UPDATE public.\"MB001008\" SET revoked_at = now() WHERE session_id = ?", sessionId);
             throw new AuthException(HttpStatus.UNAUTHORIZED, "Refresh token expired. Please log in again.");
         }
 
-        jdbc.update("UPDATE public.mobile_auth_refresh_tokens SET consumed_at = now() WHERE id = ? AND consumed_at IS NULL",
+        jdbc.update("UPDATE public.\"MB001008\" SET consumed_at = now() WHERE id = ? AND consumed_at IS NULL",
                 ((Number) row.get("id")).longValue());
         String nextToken = newOpaqueToken();
         jdbc.update("""
-            INSERT INTO public.mobile_auth_refresh_tokens
+            INSERT INTO public.\"MB001008\"
               (session_id, user_id, customer_id, device_id, token_hash, expires_at)
             VALUES (?, ?, ?, ?, ?, now() + (? * interval '1 second'))
             """, sessionId, ((Number) row.get("user_id")).longValue(),
                 String.valueOf(row.get("customer_id")), deviceId, hash(nextToken), IDLE_TTL_SECONDS);
 
-        jdbc.update("UPDATE public.mobile_auth_sessions SET expires_at = now() + (? * interval '1 second'), last_used_at = now() WHERE session_id = ?",
+        jdbc.update("UPDATE public.\"MB001009\" SET expires_at = now() + (? * interval '1 second'), last_used_at = now() WHERE session_id = ?",
                 IDLE_TTL_SECONDS, sessionId);
         String accessToken = jwt.createAccessToken(String.valueOf(row.get("customer_id")), "CU", "MOBILE", sessionId.toString());
         return new RefreshTokenResponse(accessToken, nextToken, "Bearer", jwt.getAccessTtlSeconds());

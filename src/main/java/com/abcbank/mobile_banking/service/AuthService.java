@@ -181,7 +181,7 @@ public class AuthService {
                        CEIL(EXTRACT(EPOCH FROM
                            (c.locked_until - now())) / 60.0)
                            AS lock_minutes_left
-                FROM public.mobile_banking_users m
+                FROM public.\"MB001005\" m
                 JOIN public."MB001001" u
                     ON u.user_id = m.user_id
                 JOIN public."MB001003" c
@@ -312,7 +312,7 @@ public class AuthService {
                        m.registration_status,
                        u.status AS user_status
                 FROM public."MB001003" c
-                JOIN public.mobile_banking_users m
+                JOIN public.\"MB001005\" m
                     ON m.user_id = c.user_id
                 JOIN public."MB001001" u
                     ON u.user_id = c.user_id

@@ -71,7 +71,7 @@ public class CustomerMeService {
                        u.modified_on AS "modifiedAt",
                        cr.eligible_for_mobile_banking AS "eligibleForMobileBanking"
                   FROM public."MB001001" u
-                  LEFT JOIN public.mb001001cr cr
+                  LEFT JOIN public.\"MB001004\" cr
                          ON cr.customer_id = u.customer_no
                  WHERE u.customer_no = ?
                    AND u.user_type = 'CU'
@@ -174,7 +174,7 @@ public class CustomerMeService {
               FROM public."MB002003" a
               LEFT JOIN public."MB002002" b
                      ON b.branch_code = a.branch_code
-              LEFT JOIN public.mobile_account_balances bal
+              LEFT JOIN public.\"MB010002\" bal
                      ON bal.account_no = a.account_no
                     AND bal.customer_no = a.customer_no
              WHERE a.customer_no = ?

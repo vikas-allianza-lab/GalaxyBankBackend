@@ -11,7 +11,7 @@ import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "registration_challenges", indexes = @Index(name = "idx_reg_challenge_customer", columnList = "customer_id"))
+@Table(name = "\"MB001006\"", indexes = @Index(name = "idx_reg_challenge_customer", columnList = "customer_id"))
 public class RegistrationChallenge {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "customer_id", nullable = false, length = 30) private String customerId;

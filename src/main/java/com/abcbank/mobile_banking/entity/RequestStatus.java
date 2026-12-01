@@ -6,6 +6,5 @@ public enum RequestStatus {
     REJECTED,
     CANCELLED,
     COMPLETED,
-    FAILED,
-    HOLD
+    FAILED
 }

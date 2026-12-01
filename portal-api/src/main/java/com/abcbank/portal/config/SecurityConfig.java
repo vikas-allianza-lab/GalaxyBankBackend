@@ -45,7 +45,6 @@ public class SecurityConfig {
                     HttpMethod.POST,
                     "/auth/login",
                     "/auth/verify-otp",
-                    "/auth/resend-otp",
                     "/auth/refresh"
                 ).permitAll()
 

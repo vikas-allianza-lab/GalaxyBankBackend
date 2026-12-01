@@ -28,18 +28,18 @@ public class CustomerProfileUpdateService {
         String gender = normalizeGender(request.gender());
         String state;
         try {
-            state = jdbc.queryForObject("SELECT state_name FROM public.mobile_indian_states WHERE lower(state_name)=lower(?) AND is_active=true", String.class, request.state().trim());
+            state = jdbc.queryForObject("SELECT state_name FROM public.\"MB010004\" WHERE lower(state_name)=lower(?) AND is_active=true", String.class, request.state().trim());
         } catch (EmptyResultDataAccessException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select a valid state from the state master.");
         }
 
         Map<String,Object> old = null;
         try {
-            old = jdbc.queryForMap("SELECT gender,address,city,state,pincode FROM public.mobile_customer_profile WHERE customer_no=? FOR UPDATE", identity.customerNo());
+            old = jdbc.queryForMap("SELECT gender,address,city,state,pincode FROM public.\"MB001010\" WHERE customer_no=? FOR UPDATE", identity.customerNo());
         } catch (EmptyResultDataAccessException ignored) { }
 
         jdbc.update("""
-            INSERT INTO public.mobile_customer_profile(customer_no,gender,address,city,state,pincode,modified_by,modified_on)
+            INSERT INTO public.\"MB001010\"(customer_no,gender,address,city,state,pincode,modified_by,modified_on)
             VALUES (?,?,?,?,?,?,?,now())
             ON CONFLICT(customer_no) DO UPDATE SET gender=EXCLUDED.gender,address=EXCLUDED.address,
               city=EXCLUDED.city,state=EXCLUDED.state,pincode=EXCLUDED.pincode,
@@ -48,7 +48,7 @@ public class CustomerProfileUpdateService {
             request.pincode(), identity.userId());
 
         jdbc.update("""
-            INSERT INTO public.mobile_customer_profile_audit(customer_no,old_values,new_values,changed_by)
+            INSERT INTO public.\"MB001011\"(customer_no,old_values,new_values,changed_by)
             VALUES (?,
               CASE WHEN ? THEN '{}'::jsonb ELSE jsonb_build_object(
                 'gender',?,'address',?,'city',?,'state',?,'pincode',?) END,

@@ -9,7 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "mobile_banking_users", schema = "public")
+@Table(name = "\"MB001005\"", schema = "public")
 public class MobileBankingUser {
 
     @Id

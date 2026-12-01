@@ -17,7 +17,7 @@ import java.util.*;
 /**
  * Bank themes. GET endpoints are public (see SecurityConfig) because the login page
  * needs the theme before anyone is signed in. Write endpoints require an admin role.
- * Themes are stored as JSON in public.portal_bank_theme (created automatically).
+ * Themes are stored as JSON in public.\"MB008007\" (created automatically).
  */
 @RestController
 public class ThemeController {
@@ -34,17 +34,17 @@ public class ThemeController {
 
     @PostConstruct
     void init() {
-        db.execute("create table if not exists public.portal_bank_theme (" +
+        db.execute("create table if not exists public.\"MB008007\" (" +
                 "code varchar(100) primary key, theme_json text not null, updated_at timestamptz default now())");
-        db.execute("alter table public.portal_bank_theme add column if not exists bank_id varchar(100)");
+        db.execute("alter table public.\"MB008007\" add column if not exists bank_id varchar(100)");
         // Link existing bank theme rows to MB002001 using the bank code (the bank master identifier).
-        db.update("update public.portal_bank_theme t set bank_id=b.bank_code from public.\"MB002001\" b where t.bank_id is null and lower(t.code)=lower(b.bank_code)");
+        db.update("update public.\"MB008007\" t set bank_id=b.bank_code from public.\"MB002001\" b where t.bank_id is null and lower(t.code)=lower(b.bank_code)");
         seed("allianza", defaultTheme("allianza", "Allianza", "Allianza", "#0F766E", "#0B4F4A", "#E6F4F2"));
     }
 
     private void seed(String code, Map<String, Object> theme) {
         try {
-            db.update("insert into public.portal_bank_theme(code, theme_json) values (?,?) on conflict (code) do nothing",
+            db.update("insert into public.\"MB008007\"(code, theme_json) values (?,?) on conflict (code) do nothing",
                     code, mapper.writeValueAsString(theme));
         } catch (Exception e) {
             throw new IllegalStateException("Could not seed theme " + code, e);
@@ -79,7 +79,7 @@ public class ThemeController {
     }
 
     private JsonNode find(String code) {
-        List<String> rows = db.query("select theme_json from public.portal_bank_theme where code=?",
+        List<String> rows = db.query("select theme_json from public.\"MB008007\" where code=?",
                 (rs, n) -> rs.getString(1), code);
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Theme not found: " + code);
         return read(rows.get(0));
@@ -94,7 +94,7 @@ public class ThemeController {
 
     @GetMapping("/themes")
     public List<JsonNode> list() {
-        return db.query("select theme_json from public.portal_bank_theme order by code",
+        return db.query("select theme_json from public.\"MB008007\" order by code",
                 (rs, n) -> read(rs.getString(1)));
     }
 
@@ -109,7 +109,7 @@ public class ThemeController {
     public Map<String, String> delete(@PathVariable String code, Authentication auth, HttpServletRequest http) {
         if ("allianza".equalsIgnoreCase(code))
             throw new ApiException(HttpStatus.BAD_REQUEST, "The platform theme cannot be deleted");
-        db.update("delete from public.portal_bank_theme where code=?", code);
+        db.update("delete from public.\"MB008007\" where code=?", code);
         audit.record(Caller.of(auth), http, "DELETE", "theme", null, "code=" + code);
         return Map.of("message", "Deleted");
     }
@@ -122,9 +122,9 @@ public class ThemeController {
         validate(theme);
         try {
             String json = mapper.writeValueAsString(((com.fasterxml.jackson.databind.node.ObjectNode) theme.deepCopy()).put("code", code));
-            db.update("insert into public.portal_bank_theme(code, theme_json, bank_id) values (?,?, " +
+            db.update("insert into public.\"MB008007\"(code, theme_json, bank_id) values (?,?, " +
                     "(select bank_code from public.\"MB002001\" where lower(bank_code)=lower(?))) " +
-                    "on conflict (code) do update set theme_json=excluded.theme_json, bank_id=coalesce(excluded.bank_id, public.portal_bank_theme.bank_id), updated_at=now()", code, json, code);
+                    "on conflict (code) do update set theme_json=excluded.theme_json, bank_id=coalesce(excluded.bank_id, public.\"MB008007\".bank_id), updated_at=now()", code, json, code);
             audit.record(Caller.of(auth), http, isNew ? "CREATE" : "UPDATE", "theme", null, "code=" + code);
             return read(json);
         } catch (ApiException e) { throw e; }

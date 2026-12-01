@@ -41,7 +41,7 @@ public class ContentConfigService {
         return jdbc.queryForList("""
             SELECT banner_id, title, description, image_url,
                    target_url, display_order, starts_at, ends_at
-              FROM public.content_banners
+              FROM public.\"MB006002\"
              WHERE status = 'ACTIVE'
                AND (starts_at IS NULL
                     OR starts_at <= CURRENT_TIMESTAMP)
@@ -76,7 +76,7 @@ public class ContentConfigService {
                        force_update, maintenance_mode,
                        maintenance_message, support_email,
                        support_mobile, privacy_policy_url, terms_url
-                  FROM public.app_configuration
+                  FROM public.\"MB009001\"
                  WHERE platform = ?
                    AND status = 'ACTIVE'
                 """, normalizedPlatform);
@@ -165,7 +165,7 @@ public class ContentConfigService {
         return jdbc.queryForList("""
             SELECT transaction_type, day_of_week,
                    cutoff_time, timezone, is_working_day
-              FROM public.transaction_cut_off_times
+              FROM public.\"MB009002\"
              WHERE status = 'ACTIVE'
              ORDER BY transaction_type, day_of_week
             """);
@@ -179,7 +179,7 @@ public class ContentConfigService {
             SELECT transaction_type, minimum_amount,
                    maximum_per_transaction, daily_amount_limit,
                    daily_transaction_count, currency
-              FROM public.transaction_limits
+              FROM public.\"MB009003\"
              WHERE status = 'ACTIVE'
              ORDER BY transaction_type
             """);
