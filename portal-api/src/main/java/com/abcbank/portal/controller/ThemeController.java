@@ -121,19 +121,88 @@ public class ThemeController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Theme name and colors are required");
         validate(theme);
         try {
-            String json = mapper.writeValueAsString(((com.fasterxml.jackson.databind.node.ObjectNode) theme.deepCopy()).put("code", code));
-            db.update("insert into public.portal_bank_theme(code, theme_json, bank_id) values (?,?, " +
-                    "(select bank_code from public.\"MB002001\" where lower(bank_code)=lower(?))) " +
-                    "on conflict (code) do update set theme_json=excluded.theme_json, bank_id=coalesce(excluded.bank_id, public.portal_bank_theme.bank_id), updated_at=now()", code, json, code);
-            audit.record(Caller.of(auth), http, isNew ? "CREATE" : "UPDATE", "theme", null, "code=" + code);
-            return read(json);
-        } catch (ApiException e) { throw e; }
-        catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid theme payload"); }
+            // Theme codes are identifiers, not case-sensitive labels. Resolve the stored
+            // primary key first so an edit to PROG001 can never insert prog001.
+            List<String> matches = db.query(
+                    "select code from public.portal_bank_theme where lower(code)=lower(?) " +
+                    "order by (code = ?) desc, updated_at asc limit 1",
+                    (rs, n) -> rs.getString(1), code, code);
+
+ final String storedCode;
+
+if (isNew) {
+    if (!matches.isEmpty()) {
+        throw new ApiException(
+                HttpStatus.CONFLICT,
+                "Theme code already exists: " + matches.get(0)
+        );
     }
+    storedCode = code;
+} else {
+    if (matches.isEmpty()) {
+        throw new ApiException(
+                HttpStatus.NOT_FOUND,
+                "Theme not found: " + code
+        );
+    }
+    storedCode = matches.get(0);
+}
 
-    private static final java.util.regex.Pattern HEX = java.util.regex.Pattern.compile("^#[0-9A-Fa-f]{6}$");
-    private static final java.util.regex.Pattern LOGO = java.util.regex.Pattern.compile("^(https://[^\\s<>\"']+|data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2})$");
+String json = mapper.writeValueAsString(
+        ((com.fasterxml.jackson.databind.node.ObjectNode) theme.deepCopy())
+                .put("code", storedCode)
+);
 
+String bankId = db.query(
+        "select bank_code from public.\"MB002001\" where lower(bank_code)=lower(?) limit 1",
+        rs -> rs.next() ? rs.getString(1) : null,
+        storedCode
+);
+
+if (isNew) {
+    db.update(
+            "insert into public.portal_bank_theme(code, theme_json, bank_id) values (?,?,?)",
+            storedCode, json, bankId
+    );
+} else {
+    db.update(
+            "update public.portal_bank_theme set theme_json=?, " +
+                    "bank_id=coalesce(?, bank_id), updated_at=now() where code=?",
+            json, bankId, storedCode
+    );
+}
+
+audit.record(
+        Caller.of(auth), http,
+        isNew ? "CREATE" : "UPDATE",
+        "theme", null, "code=" + storedCode
+);
+
+return read(json);
+
+} catch (ApiException e) {
+    throw e;
+} catch (org.springframework.dao.DuplicateKeyException e) {
+    throw new ApiException(
+            HttpStatus.CONFLICT,
+            "Theme code already exists: " + code
+    );
+} catch (Exception e) {
+    throw new ApiException(
+            HttpStatus.BAD_REQUEST,
+            "Unable to save theme: " + e.getMessage()
+    );
+}
+} // Closes save() method
+
+private static final java.util.regex.Pattern HEX =
+        java.util.regex.Pattern.compile("^#[0-9A-Fa-f]{6}$");
+
+private static final java.util.regex.Pattern LOGO =
+        java.util.regex.Pattern.compile(
+                "^(https://[^\\s<>\"']+|data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2})$"
+        );
+        
     /** Theme values are injected into every page, so they are checked strictly. */
     private void validate(JsonNode t) {
         if (t.toString().length() > 500_000) bad("The theme is too large.");

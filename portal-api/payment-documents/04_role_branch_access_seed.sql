@@ -26,14 +26,13 @@ UPDATE public."MB001001"
 
 -- Ensure there is a bank master record. Existing real bank records are preserved.
 DO $$
-DECLARE v_bank_code varchar(20);
+DECLARE v_bank_code varchar(20) := 'ALLIANZA-DEMO';
 BEGIN
-  SELECT bank_code INTO v_bank_code FROM public."MB002001" ORDER BY bank_code LIMIT 1;
-  IF v_bank_code IS NULL THEN
-    v_bank_code := 'ALLIANZA-DEMO';
+  -- Always attach demo branches to the dedicated demo bank, never to the
+  -- first real bank in the database.
+  IF NOT EXISTS (SELECT 1 FROM public."MB002001" WHERE bank_code = v_bank_code) THEN
     INSERT INTO public."MB002001" (bank_code, bank_name, bank_type, ifsc_code, city, state)
-    VALUES (v_bank_code, 'Allianza Demo Bank', 'Co-operative Bank', 'ALLI0000001', 'Pune', 'Maharashtra')
-    ON CONFLICT DO NOTHING;
+    VALUES (v_bank_code, 'Allianza Demo Bank', 'Co-operative Bank', 'ALLI0000001', 'Pune', 'Maharashtra');
   END IF;
 
   -- Add eight demo branches without overwriting any existing real branches.
@@ -50,7 +49,7 @@ DO $$
 DECLARE v_bank_id bigint;
 BEGIN
   IF to_regclass('public.banks') IS NOT NULL AND to_regclass('public.branches') IS NOT NULL THEN
-    SELECT id INTO v_bank_id FROM public.banks ORDER BY id LIMIT 1;
+    SELECT id INTO v_bank_id FROM public.banks WHERE bank_code = 'ALLIANZA-DEMO' LIMIT 1;
     IF v_bank_id IS NULL THEN
       SELECT coalesce(max(id),0)+1 INTO v_bank_id FROM public.banks;
       INSERT INTO public.banks(id, bank_code, bank_name, bank_type, status)
@@ -66,6 +65,20 @@ BEGIN
   END IF;
 END $$;
 
+
+-- Ensure the role catalogue exists before inserting built-in roles.
+CREATE TABLE IF NOT EXISTS public.portal_access_roles (
+    id varchar(64) PRIMARY KEY,
+    role_name varchar(60) NOT NULL UNIQUE,
+    description varchar(250) NOT NULL,
+    active boolean NOT NULL DEFAULT true,
+    system_role boolean NOT NULL DEFAULT false,
+    permissions jsonb NOT NULL DEFAULT '[]'::jsonb,
+    created_by bigint,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_by bigint,
+    updated_at timestamptz
+);
 
 -- Built-in role catalogue entries for the portal's Manage Access screen.
 INSERT INTO public.portal_access_roles(id, role_name, description, active, system_role, permissions)

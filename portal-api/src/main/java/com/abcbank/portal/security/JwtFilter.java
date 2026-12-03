@@ -1,5 +1,6 @@
 package com.abcbank.portal.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,16 +17,21 @@ import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtService jwt;
     private final JdbcTemplate db;
+    private final ObjectMapper objectMapper;
 
-    public JwtFilter(JwtService jwt, JdbcTemplate db) {
+    public JwtFilter(JwtService jwt, JdbcTemplate db, ObjectMapper objectMapper) {
         this.jwt = jwt;
         this.db = db;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -116,8 +122,19 @@ protected boolean shouldNotFilter(HttpServletRequest req) {
         } catch (Exception ex) {
             SecurityContextHolder.clearContext();
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            res.setCharacterEncoding("UTF-8");
             res.setContentType("application/json");
-            res.getWriter().write("{\"message\":\"Invalid, expired, or revoked access token\"}");
+            Map<String, Object> error = new LinkedHashMap<>();
+            error.put("code", "INVALID_ACCESS_TOKEN");
+            error.put("message", "Invalid, expired, or revoked access token.");
+            error.put("status", HttpServletResponse.SC_UNAUTHORIZED);
+            error.put("path", req.getRequestURI());
+            error.put("timestamp", Instant.now().toString());
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("success", false);
+            body.put("error", error);
+            body.put("message", "Invalid, expired, or revoked access token.");
+            objectMapper.writeValue(res.getOutputStream(), body);
             return;
         }
 
