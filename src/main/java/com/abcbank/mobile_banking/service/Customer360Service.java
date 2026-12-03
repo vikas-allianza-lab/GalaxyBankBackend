@@ -41,7 +41,7 @@ public class Customer360Service {
                     cr.registered_mobile AS mobile,
                     u.status
                 FROM public."MB001001" u
-                JOIN public.\"MB001004\" cr
+                JOIN public."MB001004" cr
                     ON cr.customer_id = u.customer_no
                 WHERE u.customer_no = ?
                   AND u.user_type = 'CU'
@@ -61,8 +61,8 @@ public class Customer360Service {
                    a.account_status AS status, a.branch_code AS "branchCode",
                    b.branch_name AS branch, b.ifsc_code AS ifsc, bal.available_balance AS "availableBalance", bal.ledger_balance AS "ledgerBalance", bal.currency
               FROM public."MB002003" a
-              LEFT JOIN public."MB002002" b ON b.branch_code=a.branch_code
-              LEFT JOIN public.\"MB010002\" bal ON bal.account_no=a.account_no AND bal.customer_no=a.customer_no
+              LEFT JOIN public."MB008003" b ON b.branch_code=a.branch_code
+              LEFT JOIN public."MB010002" bal ON bal.account_no=a.account_no AND bal.customer_no=a.customer_no
              WHERE a.customer_no=? ORDER BY a.created_on DESC
             """, customerNo));
 

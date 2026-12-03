@@ -52,7 +52,7 @@ public class PushNotificationsController {
         this.tx = new TransactionTemplate(tm);
     }
 
-    private static final String SELECT = "select n.*, b.branch_name from public.\"MB003003\" n left join public.\"MB002002\" b on b.branch_code = n.branch_code";
+    private static final String SELECT = "select n.*, b.branch_name from public.\"MB003003\" n left join public.\"MB008003\" b on b.branch_code = n.branch_code";
 
     @GetMapping
     public Map<String, Object> list(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "50") int pageSize,
@@ -61,7 +61,7 @@ public class PushNotificationsController {
         Caller who = Caller.of(auth);
         ready();
         int size = Math.min(Math.max(pageSize, 1), 200), pg = Math.max(page, 1);
-        StringBuilder where = new StringBuilder(" where 1=1");
+        StringBuilder where = new StringBuilder(" where n.notification_kind is distinct from 'REQUEST' and 1=1");
         List<Object> args = new ArrayList<>();
         if (!who.admin()) { where.append(" and (n.branch_code = ? or n.branch_code is null)"); args.add(who.branch()); }
         if (status != null && Set.of("Draft", "Scheduled", "Sent").contains(status)) { where.append(" and n.status = ?"); args.add(status); }
@@ -76,7 +76,7 @@ public class PushNotificationsController {
         args.add(size);
         args.add((long) (pg - 1) * size);
         List<Map<String, Object>> rows = db.queryForList("select n.*, b.branch_name, count(*) over() as _total from public.\"MB003003\" n "
-                + "left join public.\"MB002002\" b on b.branch_code = n.branch_code" + where
+                + "left join public.\"MB008003\" b on b.branch_code = n.branch_code" + where
                 + " order by coalesce(n.sent_on, n.scheduled_for, n.created_on) desc, n.id desc limit ? offset ?", args.toArray());
         long total = 0;
         List<Map<String, Object>> items = new ArrayList<>();
@@ -208,7 +208,7 @@ public class PushNotificationsController {
     /** Copies the message to each target customer's inbox. Returns the number of customers, or -1 if it was not pending. */
     private int deliver(long id, Long by) {
         Integer result = tx.execute(s -> {
-            List<Map<String, Object>> rows = db.queryForList("select * from public.\"MB003003\" where id = ? and status in ('Draft','Scheduled') for update", id);
+            List<Map<String, Object>> rows = db.queryForList("select * from public.\"MB003003\" where id = ? and notification_kind is distinct from 'REQUEST' and status in ('Draft','Scheduled') for update", id);
             if (rows.isEmpty()) return -1;
             Map<String, Object> n = rows.get(0);
             String branch = (String) n.get("branch_code");
@@ -240,7 +240,7 @@ public class PushNotificationsController {
     public void deliverDue() {
         try {
             if (!Boolean.TRUE.equals(tableReady) && !tableExists()) return;
-            List<Long> due = db.query("select id from public.\"MB003003\" where status = 'Scheduled' and scheduled_for <= now() order by scheduled_for limit 20",
+            List<Long> due = db.query("select id from public.\"MB003003\" where notification_kind is distinct from 'REQUEST' and status = 'Scheduled' and scheduled_for <= now() order by scheduled_for limit 20",
                     (rs, i) -> rs.getLong(1));
             for (Long id : due) {
                 int count = deliver(id, null);
@@ -292,7 +292,7 @@ public class PushNotificationsController {
     private String resolveBranch(String wanted, Map<String, String> errors) {
         if (wanted.isEmpty()) { errors.put("branch", "Select a branch."); return null; }
         if (wanted.equalsIgnoreCase("ALL") || wanted.equalsIgnoreCase("All branches")) return null;
-        List<String> codes = db.query("select branch_code from public.\"MB002002\" where upper(branch_code) = upper(?) or upper(branch_name) = upper(?) "
+        List<String> codes = db.query("select branch_code from public.\"MB008003\" where upper(branch_code) = upper(?) or upper(branch_name) = upper(?) "
                 + "order by (upper(branch_code) = upper(?)) desc limit 1", (rs, i) -> rs.getString(1), wanted, wanted, wanted);
         if (codes.isEmpty()) { errors.put("branch", "Unknown branch."); return null; }
         return codes.get(0);
@@ -310,7 +310,7 @@ public class PushNotificationsController {
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
         if (!who.admin()) { scope = " and (n.branch_code = ? or n.branch_code is null)"; args.add(who.branch()); }
-        List<Map<String, Object>> rows = db.queryForList(SELECT + " where n.id = ?" + scope, args.toArray());
+        List<Map<String, Object>> rows = db.queryForList(SELECT + " where n.notification_kind is distinct from 'REQUEST' and n.id = ?" + scope, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Notification not found.");
         return rows.get(0);
     }

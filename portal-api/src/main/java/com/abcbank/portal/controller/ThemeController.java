@@ -17,7 +17,7 @@ import java.util.*;
 /**
  * Bank themes. GET endpoints are public (see SecurityConfig) because the login page
  * needs the theme before anyone is signed in. Write endpoints require an admin role.
- * Themes are stored as JSON in public.\"MB008007\" (created automatically).
+ * Themes are stored as JSON in public.portal_bank_theme (created automatically).
  */
 @RestController
 public class ThemeController {
@@ -37,8 +37,8 @@ public class ThemeController {
         db.execute("create table if not exists public.\"MB008007\" (" +
                 "code varchar(100) primary key, theme_json text not null, updated_at timestamptz default now())");
         db.execute("alter table public.\"MB008007\" add column if not exists bank_id varchar(100)");
-        // Link existing bank theme rows to MB002001 using the bank code (the bank master identifier).
-        db.update("update public.\"MB008007\" t set bank_id=b.bank_code from public.\"MB002001\" b where t.bank_id is null and lower(t.code)=lower(b.bank_code)");
+        // Link existing bank theme rows to MB008002 using the bank code (the bank master identifier).
+        db.update("update public.\"MB008007\" t set bank_id=b.bank_code from public.\"MB008002\" b where t.bank_id is null and lower(t.code)=lower(b.bank_code)");
         seed("allianza", defaultTheme("allianza", "Allianza", "Allianza", "#0F766E", "#0B4F4A", "#E6F4F2"));
     }
 
@@ -121,19 +121,88 @@ public class ThemeController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Theme name and colors are required");
         validate(theme);
         try {
-            String json = mapper.writeValueAsString(((com.fasterxml.jackson.databind.node.ObjectNode) theme.deepCopy()).put("code", code));
-            db.update("insert into public.\"MB008007\"(code, theme_json, bank_id) values (?,?, " +
-                    "(select bank_code from public.\"MB002001\" where lower(bank_code)=lower(?))) " +
-                    "on conflict (code) do update set theme_json=excluded.theme_json, bank_id=coalesce(excluded.bank_id, public.\"MB008007\".bank_id), updated_at=now()", code, json, code);
-            audit.record(Caller.of(auth), http, isNew ? "CREATE" : "UPDATE", "theme", null, "code=" + code);
-            return read(json);
-        } catch (ApiException e) { throw e; }
-        catch (Exception e) { throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid theme payload"); }
+            // Theme codes are identifiers, not case-sensitive labels. Resolve the stored
+            // primary key first so an edit to PROG001 can never insert prog001.
+            List<String> matches = db.query(
+                    "select code from public.\"MB008007\" where lower(code)=lower(?) " +
+                    "order by (code = ?) desc, updated_at asc limit 1",
+                    (rs, n) -> rs.getString(1), code, code);
+
+ final String storedCode;
+
+if (isNew) {
+    if (!matches.isEmpty()) {
+        throw new ApiException(
+                HttpStatus.CONFLICT,
+                "Theme code already exists: " + matches.get(0)
+        );
     }
+    storedCode = code;
+} else {
+    if (matches.isEmpty()) {
+        throw new ApiException(
+                HttpStatus.NOT_FOUND,
+                "Theme not found: " + code
+        );
+    }
+    storedCode = matches.get(0);
+}
 
-    private static final java.util.regex.Pattern HEX = java.util.regex.Pattern.compile("^#[0-9A-Fa-f]{6}$");
-    private static final java.util.regex.Pattern LOGO = java.util.regex.Pattern.compile("^(https://[^\\s<>\"']+|data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2})$");
+String json = mapper.writeValueAsString(
+        ((com.fasterxml.jackson.databind.node.ObjectNode) theme.deepCopy())
+                .put("code", storedCode)
+);
 
+String bankId = db.query(
+        "select bank_code from public.\"MB008002\" where lower(bank_code)=lower(?) limit 1",
+        rs -> rs.next() ? rs.getString(1) : null,
+        storedCode
+);
+
+if (isNew) {
+    db.update(
+            "insert into public.\"MB008007\"(code, theme_json, bank_id) values (?,?,?)",
+            storedCode, json, bankId
+    );
+} else {
+    db.update(
+            "update public.\"MB008007\" set theme_json=?, " +
+                    "bank_id=coalesce(?, bank_id), updated_at=now() where code=?",
+            json, bankId, storedCode
+    );
+}
+
+audit.record(
+        Caller.of(auth), http,
+        isNew ? "CREATE" : "UPDATE",
+        "theme", null, "code=" + storedCode
+);
+
+return read(json);
+
+} catch (ApiException e) {
+    throw e;
+} catch (org.springframework.dao.DuplicateKeyException e) {
+    throw new ApiException(
+            HttpStatus.CONFLICT,
+            "Theme code already exists: " + code
+    );
+} catch (Exception e) {
+    throw new ApiException(
+            HttpStatus.BAD_REQUEST,
+            "Unable to save theme: " + e.getMessage()
+    );
+}
+} // Closes save() method
+
+private static final java.util.regex.Pattern HEX =
+        java.util.regex.Pattern.compile("^#[0-9A-Fa-f]{6}$");
+
+private static final java.util.regex.Pattern LOGO =
+        java.util.regex.Pattern.compile(
+                "^(https://[^\\s<>\"']+|data:image/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2})$"
+        );
+        
     /** Theme values are injected into every page, so they are checked strictly. */
     private void validate(JsonNode t) {
         if (t.toString().length() > 500_000) bad("The theme is too large.");

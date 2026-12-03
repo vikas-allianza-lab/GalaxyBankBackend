@@ -58,7 +58,7 @@ public class CardService {
         return jdbc.queryForList("""
             SELECT card_id AS \"cardId\", card_type AS type, masked_number AS \"maskedNumber\",
                    status, network
-              FROM public.\"MB007001\" WHERE customer_no = ? ORDER BY created_on DESC
+              FROM public."MB007001" WHERE customer_no = ? ORDER BY created_on DESC
             """, customer);
     }
 
@@ -112,7 +112,7 @@ public class CardService {
         return jdbc.queryForList("""
             SELECT limit_key AS key, min_value AS min, max_value AS max, step_value AS step,
                    current_value AS current, default_value AS \"default\"
-              FROM public.\"MB007003\" WHERE card_id=CAST(? AS uuid) ORDER BY limit_key
+              FROM public."MB007003" WHERE card_id=CAST(? AS uuid) ORDER BY limit_key
             """, cardId);
     }
 
@@ -182,7 +182,7 @@ public class CardService {
         Map<String,Object> challenge;
         try {
             challenge = jdbc.queryForMap("""
-                SELECT otp_id,otp_hash,attempts,(expires_at > now()) AS is_valid FROM public.\"MB007004\"
+                SELECT otp_id,otp_hash,attempts,(expires_at > now()) AS is_valid FROM public."MB007004"
                  WHERE customer_no=? AND card_id=CAST(? AS uuid) AND consumed_at IS NULL
                  ORDER BY sent_at DESC LIMIT 1 FOR UPDATE
                 """, customer, cardId);
@@ -222,7 +222,7 @@ public class CardService {
         if (("DEFAULT".equals(preference) || "PRIMARY".equals(preference)) && request.address() != null && request.address().length() > 500)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Address is too long.");
         Long id = jdbc.queryForObject("""
-            INSERT INTO public.\"MB007005\"(customer_no,account_no,name_on_card,delivery_preference,delivery_address,branch_code,terms_accepted,created_by)
+            INSERT INTO public."MB007005"(customer_no,account_no,name_on_card,delivery_preference,delivery_address,branch_code,terms_accepted,created_by)
             VALUES (?,?,?,?,?,?,TRUE,?) RETURNING request_id
             """, Long.class, identity.customerNo(), accountNo, request.nameOnCard().trim(), preference,
             request.address(), request.branchCode(), identity.userId());
@@ -238,14 +238,14 @@ public class CardService {
         if (fromDate != null && toDate != null && fromDate.isAfter(toDate)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "fromDate must be on or before toDate.");
         List<Map<String,Object>> items = jdbc.queryForList("""
             SELECT title, merchant AS subtitle, amount, direction, status, txn_at AS date
-              FROM public.\"MB007006\"
+              FROM public."MB007006"
              WHERE card_id=CAST(? AS uuid)
                AND (CAST(? AS date) IS NULL OR txn_at::date >= CAST(? AS date))
                AND (CAST(? AS date) IS NULL OR txn_at::date <= CAST(? AS date))
              ORDER BY txn_at DESC, transaction_id DESC LIMIT ? OFFSET ?
             """, cardId, fromDate, fromDate, toDate, toDate, size, page*size);
         Long total = jdbc.queryForObject("""
-            SELECT count(*) FROM public.\"MB007006\"
+            SELECT count(*) FROM public."MB007006"
              WHERE card_id=CAST(? AS uuid)
                AND (CAST(? AS date) IS NULL OR txn_at::date >= CAST(? AS date))
                AND (CAST(? AS date) IS NULL OR txn_at::date <= CAST(? AS date))
@@ -259,7 +259,7 @@ public class CardService {
             return jdbc.queryForMap("""
                 SELECT card_id,processor_card_ref,customer_no,account_no,card_type AS type,
                        masked_number AS \"maskedNumber\",status,network,block_type
-                  FROM public.\"MB007001\" WHERE card_id=CAST(? AS uuid) AND customer_no=?
+                  FROM public."MB007001" WHERE card_id=CAST(? AS uuid) AND customer_no=?
                 """, cardId, customer);
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid card ID.");

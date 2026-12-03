@@ -47,7 +47,7 @@ public class PaymentService {
                      status, txn_at AS date,
                      CASE WHEN category='BILL_PAYMENT' THEN 'BILLS'
                           WHEN kind='DEBIT' THEN 'SENT' ELSE 'RECEIVED' END AS filter_type
-                FROM public.\"MB010003\"
+                FROM public."MB010003"
                WHERE customer_no=?
               UNION ALL
               SELECT pr.request_id::text AS item_id,
@@ -56,10 +56,10 @@ public class PaymentService {
                      pr.payment_type AS subtitle, pr.amount, 'SENT' AS direction,
                      pr.status, pr.created_on AS date,
                      CASE WHEN pr.payment_type='BILL' THEN 'BILLS' ELSE 'SENT' END AS filter_type
-                FROM public.\"MB004018\" pr
+                FROM public."MB004018" pr
                WHERE pr.customer_no=?
                  AND NOT EXISTS (
-                   SELECT 1 FROM public.\"MB010003\" tx
+                   SELECT 1 FROM public."MB010003" tx
                     WHERE tx.customer_no=pr.customer_no
                       AND tx.source_txn_id=pr.partner_reference
                       AND pr.partner_reference IS NOT NULL
@@ -74,13 +74,13 @@ public class PaymentService {
             WITH combined AS (
               SELECT CASE WHEN category='BILL_PAYMENT' THEN 'BILLS'
                           WHEN kind='DEBIT' THEN 'SENT' ELSE 'RECEIVED' END AS filter_type
-                FROM public.\"MB010003\" WHERE customer_no=?
+                FROM public."MB010003" WHERE customer_no=?
               UNION ALL
               SELECT CASE WHEN pr.payment_type='BILL' THEN 'BILLS' ELSE 'SENT' END AS filter_type
-                FROM public.\"MB004018\" pr
+                FROM public."MB004018" pr
                WHERE pr.customer_no=?
                  AND NOT EXISTS (
-                   SELECT 1 FROM public.\"MB010003\" tx
+                   SELECT 1 FROM public."MB010003" tx
                     WHERE tx.customer_no=pr.customer_no
                       AND tx.source_txn_id=pr.partner_reference
                       AND pr.partner_reference IS NOT NULL
@@ -95,7 +95,7 @@ public class PaymentService {
         identities.resolve(principal);
         return jdbc.queryForList("""
             SELECT biller_id AS \"billerId\", category, biller_name AS name
-              FROM public.\"MB004017\"
+              FROM public."MB004017"
              WHERE status='ACTIVE' AND (CAST(? AS varchar) IS NULL OR UPPER(category)=UPPER(CAST(? AS varchar)))
              ORDER BY category,biller_name
             """, category, category);
@@ -146,7 +146,7 @@ public class PaymentService {
         try {
             Map<String,Object> row = jdbc.queryForMap("""
                 SELECT request_id AS \"requestId\",status,partner_reference AS \"referenceNo\",request_fingerprint
-                  FROM public.\"MB004018\" WHERE customer_no=? AND idempotency_key=?
+                  FROM public."MB004018" WHERE customer_no=? AND idempotency_key=?
                 """, customer, key);
             if (!fingerprint.equals(String.valueOf(row.get("request_fingerprint"))))
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Idempotency-Key was already used for a different payment request.");
@@ -161,7 +161,7 @@ public class PaymentService {
         if (!List.of("PENDING","SUCCESS","FAILED").contains(status) || result.amount() == null || result.amount().compareTo(BigDecimal.ZERO) <= 0)
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Payment partner returned an invalid response.");
         UUID id = jdbc.queryForObject("""
-            INSERT INTO public.\"MB004018\"(customer_no,account_no,payment_type,idempotency_key,request_fingerprint,partner_reference,amount,status)
+            INSERT INTO public."MB004018"(customer_no,account_no,payment_type,idempotency_key,request_fingerprint,partner_reference,amount,status)
             VALUES (?,?,?,?,?,?,?,?) RETURNING request_id
             """, UUID.class, customer, accountNo, type, key, fingerprint, result.partnerReference(), result.amount(), status);
         return Map.of("requestId", id, "status", status,

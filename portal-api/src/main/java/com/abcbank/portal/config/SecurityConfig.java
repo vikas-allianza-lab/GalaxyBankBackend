@@ -2,6 +2,13 @@
 package com.abcbank.portal.config;
 
 import com.abcbank.portal.security.JwtFilter;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,9 +27,11 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
+    private final ObjectMapper objectMapper;
 
-    public SecurityConfig(JwtFilter jwtFilter) {
+    public SecurityConfig(JwtFilter jwtFilter, ObjectMapper objectMapper) {
         this.jwtFilter = jwtFilter;
+        this.objectMapper = objectMapper;
     }
 
     @Bean
@@ -45,6 +54,7 @@ public class SecurityConfig {
                     HttpMethod.POST,
                     "/auth/login",
                     "/auth/verify-otp",
+                    "/auth/resend-otp",
                     "/auth/refresh"
                 ).permitAll()
 
@@ -59,12 +69,39 @@ public class SecurityConfig {
 
                 .anyRequest().authenticated()
             )
+            // Return JSON instead of Spring Security's default empty/HTML error response.
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) ->
+                    writeSecurityError(request, response, HttpServletResponse.SC_UNAUTHORIZED,
+                        "UNAUTHENTICATED", "Authentication is required or the access token is invalid."))
+                .accessDeniedHandler((request, response, accessDeniedException) ->
+                    writeSecurityError(request, response, HttpServletResponse.SC_FORBIDDEN,
+                        "ACCESS_DENIED", "You do not have permission to perform this action."))
+            )
             .addFilterBefore(
                 jwtFilter,
                 UsernamePasswordAuthenticationFilter.class
             );
 
         return http.build();
+    }
+
+    private void writeSecurityError(HttpServletRequest request, HttpServletResponse response,
+                                    int status, String code, String message) throws IOException {
+        response.setStatus(status);
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json");
+        Map<String, Object> error = new LinkedHashMap<>();
+        error.put("code", code);
+        error.put("message", message);
+        error.put("status", status);
+        error.put("path", request.getRequestURI());
+        error.put("timestamp", Instant.now().toString());
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("success", false);
+        body.put("error", error);
+        body.put("message", message);
+        objectMapper.writeValue(response.getOutputStream(), body);
     }
 
     @Bean

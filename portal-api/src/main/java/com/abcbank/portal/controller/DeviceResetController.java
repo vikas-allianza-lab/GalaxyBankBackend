@@ -54,7 +54,7 @@ public class DeviceResetController {
         args.add(size);
         args.add((long) (pg - 1) * size);
         List<Map<String, Object>> rows = db.queryForList("select h.*, b.branch_name, coalesce(nullif(u.full_name, ''), u.user_name) as by_name, count(*) over() as _total "
-                + "from public.\"MB003004\" h left join public.\"MB002002\" b on b.branch_code = h.branch_code "
+                + "from public.\"MB003004\" h left join public.\"MB008003\" b on b.branch_code = h.branch_code "
                 + "left join public.\"MB001001\" u on u.user_id = h.created_by" + where + " order by h.created_on desc, h.id desc limit ? offset ?", args.toArray());
         long total = 0;
         List<Map<String, Object>> items = new ArrayList<>();
@@ -126,7 +126,7 @@ public class DeviceResetController {
         Map<String, Object> r = new LinkedHashMap<>(rows.get(0));
         Object code = r.get("branch_code");
         if (code != null) {
-            List<String> name = db.query("select branch_name from public.\"MB002002\" where branch_code = ?", (rs, i) -> rs.getString(1), code);
+            List<String> name = db.query("select branch_name from public.\"MB008003\" where branch_code = ?", (rs, i) -> rs.getString(1), code);
             if (!name.isEmpty()) r.put("branch_name", name.get(0));
         }
         return r;

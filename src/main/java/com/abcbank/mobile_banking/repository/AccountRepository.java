@@ -31,7 +31,7 @@ public class AccountRepository {
                     b.branch_name,
                     b.ifsc_code
                 FROM public."MB002003" a
-                LEFT JOIN public."MB002002" b
+                LEFT JOIN public."MB008003" b
                     ON b.branch_code = a.branch_code
                 WHERE a.customer_no = ?
                   AND (
@@ -60,7 +60,7 @@ public class AccountRepository {
                     b.branch_name,
                     b.ifsc_code
                 FROM public."MB002003" a
-                LEFT JOIN public."MB002002" b
+                LEFT JOIN public."MB008003" b
                     ON b.branch_code = a.branch_code
                 WHERE a.customer_no = ?
                   AND a.account_id = CAST(? AS uuid)
@@ -89,7 +89,7 @@ public class AccountRepository {
                     status,
                     mode,
                     balance_after AS "balanceAfter"
-                FROM public.\"MB010003\"
+                FROM public."MB010003"
                 WHERE customer_no = ?
                   AND account_no = ?
                   AND (
@@ -130,7 +130,7 @@ public class AccountRepository {
 
         String sql = """
                 SELECT COUNT(*)
-                FROM public.\"MB010003\"
+                FROM public."MB010003"
                 WHERE customer_no = ?
                   AND account_no = ?
                   AND (

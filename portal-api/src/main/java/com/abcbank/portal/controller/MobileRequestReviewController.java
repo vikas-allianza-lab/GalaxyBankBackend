@@ -1,23 +1,35 @@
-
 package com.abcbank.portal.controller;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.*;
+import com.abcbank.portal.service.RequestCustomerNotificationService;
 
 @RestController
 @RequestMapping("/mobile-requests")
 public class MobileRequestReviewController {
 
     private final JdbcTemplate db;
+    private final RequestCustomerNotificationService customerNotifications;
 
-    public MobileRequestReviewController(JdbcTemplate db) {
+    public MobileRequestReviewController(JdbcTemplate db,
+                                         RequestCustomerNotificationService customerNotifications) {
         this.db = db;
+        this.customerNotifications = customerNotifications;
     }
 
     private record Actor(long id, String branch, boolean admin, String systemRole) { boolean checker(){ return admin || systemRole.equalsIgnoreCase("Checker"); } }
@@ -49,7 +61,7 @@ public class MobileRequestReviewController {
     }
 
     private String scope(Actor actor, String alias) {
-        return actor.admin ? "" : " and " + alias + ".branch_code = ?";
+        return actor.admin ? "" : " and " + alias + ".branch_code = ? and " + alias + ".created_on::date = current_date";
     }
 
     // =========================================================
@@ -141,7 +153,7 @@ public class MobileRequestReviewController {
                     "where 1=1 " +
                     (actor.admin
                         ? ""
-                        : "and a.branch_code = ? ") +
+                        : "and a.branch_code = ? and p.created_on::date = current_date ") +
 
                     "group by " +
                     "p.id, " +
@@ -366,6 +378,23 @@ public class MobileRequestReviewController {
     }
 
     // =========================================================
+    // PUT REQUEST ON HOLD
+    // PATCH /mobile-requests/{module}/{id}/hold
+    // =========================================================
+
+    @PatchMapping("/{module}/{id}/hold")
+    @Transactional
+    public Map<String, Object> hold(
+        @PathVariable String module,
+        @PathVariable long id,
+        @RequestBody(required = false) Map<String, String> body,
+        Authentication authentication
+    ) {
+        String reason = body == null ? "" : Objects.toString(body.get("reason"), "");
+        return decide(module, id, "HOLD", reason, authentication);
+    }
+
+    // =========================================================
     // APPROVE / REJECT LOGIC
     // =========================================================
 
@@ -379,6 +408,30 @@ public class MobileRequestReviewController {
 
         Actor actor = actor(authentication);
         if (!actor.checker()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Checker role is required to verify or reject requests.");
+
+        final String requestTable;
+        final String requestType;
+        final Map<String, Object> requestMeta;
+        if (module.equals("kyc")) {
+            requestTable = "MB004016";
+            requestType = "KYC";
+            List<Map<String, Object>> metadata = db.queryForList(
+                    "select p.customer_no, (select ac.branch_code from public.\"MB002003\" ac " +
+                    "where ac.customer_no = p.customer_no and ac.account_no = p.account_no " +
+                    "order by ac.created_on desc limit 1) as branch_code " +
+                    "from public.\"MB004016\" p where p.id = ?", id);
+            if (metadata.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "KYC request not found.");
+            requestMeta = metadata.get(0);
+        } else if (module.equals("nomination") || module.equals("positive-pay")) {
+            requestTable = module.equals("nomination") ? "MB004014" : "MB004013";
+            requestType = module.equals("nomination") ? "NOMINATION" : "POSITIVE PAY";
+            List<Map<String, Object>> metadata = db.queryForList(
+                    "select customer_no, branch_code from public.\"" + requestTable + "\" where id = ?", id);
+            if (metadata.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found.");
+            requestMeta = metadata.get(0);
+        } else {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown module.");
+        }
 
         String branchScope = actor.admin
             ? ""
@@ -397,6 +450,7 @@ public class MobileRequestReviewController {
             args.add(status.equals("APPROVED"));
             args.add(status.equals("APPROVED"));
             args.add(reason);
+            args.add(status);
             args.add(id);
 
             String scope = actor.admin
@@ -422,12 +476,12 @@ public class MobileRequestReviewController {
                 "final_approved = ?, " +
                 "review_completed = ?, " +
                 "rejection_reason = ?, " +
-                "current_step = 4, " +
+                "current_step = case when ? = 'HOLD' then current_step else 4 end, " +
                 "modified_on = now() " +
 
                 "where p.id = ? " +
                 "and upper(trim(coalesce(p.kyc_status, ''))) not in ('APPROVED', 'REJECTED', 'COMPLETED') " +
-
+                (status.equals("HOLD") ? "and upper(trim(coalesce(p.kyc_status, ''))) <> 'HOLD' " : "") +
                 scope;
 
             int updated = db.update(
@@ -466,7 +520,8 @@ public class MobileRequestReviewController {
 
             String pendingStatuses =
                 " and upper(trim(coalesce(req_status, ''))) " +
-                "in ('PENDING', 'PENDING_REVIEW', 'PENDING REVIEW', 'IN_PROGRESS', 'SUBMITTED')";
+                "in ('PENDING', 'PENDING_REVIEW', 'PENDING REVIEW', 'IN_PROGRESS', 'SUBMITTED', 'HOLD')" +
+                (status.equals("HOLD") ? " and upper(trim(coalesce(req_status, ''))) <> 'HOLD'" : "");
 
             List<Object> args = new ArrayList<>();
 
@@ -527,6 +582,11 @@ public class MobileRequestReviewController {
                 "Unknown module."
             );
         }
+
+        customerNotifications.create(
+            Objects.toString(requestMeta.get("customer_no"), null),
+            Objects.toString(requestMeta.get("branch_code"), null),
+            requestType, requestTable, id, status, actor.id, reason);
 
         return Map.of(
             "status", status,

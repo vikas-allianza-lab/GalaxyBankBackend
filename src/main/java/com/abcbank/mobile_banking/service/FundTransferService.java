@@ -131,8 +131,8 @@ public class FundTransferService {
                     b.branch_name,
                     b.ifsc_code,
                     bank.bank_name
-                FROM public."MB002002" b
-                JOIN public."MB002001" bank
+                FROM public."MB008003" b
+                JOIN public."MB008002" bank
                   ON bank.bank_code = b.bank_code
                 WHERE UPPER(b.ifsc_code) = ?
                 """,

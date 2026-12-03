@@ -27,7 +27,7 @@ CREATE INDEX IF NOT EXISTS ix_mb002003_customer_status
 
 
 -- 2. Account balance integration table
-CREATE TABLE IF NOT EXISTS public."MB010002" (
+CREATE TABLE IF NOT EXISTS public.mobile_account_balances (
     account_no          varchar(30) PRIMARY KEY,
     customer_no         varchar(30) NOT NULL,
     available_balance   numeric(18,2) NOT NULL,
@@ -41,11 +41,11 @@ CREATE TABLE IF NOT EXISTS public."MB010002" (
 );
 
 CREATE INDEX IF NOT EXISTS ix_mobile_account_balances_customer
-    ON public."MB010002" (customer_no);
+    ON public.mobile_account_balances (customer_no);
 
 
 -- 3. Account transaction integration table
-CREATE TABLE IF NOT EXISTS public."MB010003" (
+CREATE TABLE IF NOT EXISTS public.mobile_account_transactions (
     txn_id          bigserial PRIMARY KEY,
     source_txn_id   varchar(80) UNIQUE,
     customer_no     varchar(30) NOT NULL,
@@ -71,11 +71,11 @@ CREATE TABLE IF NOT EXISTS public."MB010003" (
 );
 
 CREATE INDEX IF NOT EXISTS ix_mobile_txn_account_date
-    ON public."MB010003"
+    ON public.mobile_account_transactions
     (customer_no, account_no, txn_at DESC, txn_id DESC);
 
 CREATE INDEX IF NOT EXISTS ix_mobile_txn_kind_date
-    ON public."MB010003"
+    ON public.mobile_account_transactions
     (customer_no, account_no, category, txn_at DESC);
 
 
@@ -87,9 +87,9 @@ BEGIN
         FROM pg_constraint
         WHERE conname = 'ck_mobile_txn_category'
           AND conrelid =
-              'public."MB010003"'::regclass
+              'public.mobile_account_transactions'::regclass
     ) THEN
-        ALTER TABLE public."MB010003"
+        ALTER TABLE public.mobile_account_transactions
         ADD CONSTRAINT ck_mobile_txn_category
         CHECK (
             category IS NULL OR
@@ -112,9 +112,9 @@ BEGIN
         FROM pg_constraint
         WHERE conname = 'fk_mobile_balance_account'
           AND conrelid =
-              'public."MB010002"'::regclass
+              'public.mobile_account_balances'::regclass
     ) THEN
-        ALTER TABLE public."MB010002"
+        ALTER TABLE public.mobile_account_balances
         ADD CONSTRAINT fk_mobile_balance_account
         FOREIGN KEY (customer_no, account_no)
         REFERENCES public."MB002003" (customer_no, account_no)
@@ -132,9 +132,9 @@ BEGIN
         FROM pg_constraint
         WHERE conname = 'fk_mobile_txn_account'
           AND conrelid =
-              'public."MB010003"'::regclass
+              'public.mobile_account_transactions'::regclass
     ) THEN
-        ALTER TABLE public."MB010003"
+        ALTER TABLE public.mobile_account_transactions
         ADD CONSTRAINT fk_mobile_txn_account
         FOREIGN KEY (customer_no, account_no)
         REFERENCES public."MB002003" (customer_no, account_no)
@@ -145,7 +145,7 @@ END $$;
 
 
 -- 7. Account reveal access audit table
-CREATE TABLE IF NOT EXISTS public."MB010001" (
+CREATE TABLE IF NOT EXISTS public.mobile_account_access_audit (
     audit_id        bigserial PRIMARY KEY,
     customer_no     varchar(30) NOT NULL,
     account_id      uuid NOT NULL,
@@ -155,7 +155,7 @@ CREATE TABLE IF NOT EXISTS public."MB010001" (
 );
 
 CREATE INDEX IF NOT EXISTS ix_mobile_account_access_audit_customer
-    ON public."MB010001"
+    ON public.mobile_account_access_audit
     (customer_no, accessed_at DESC);
 
 

@@ -9,7 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** One "Forgot MPIN" OTP challenge. Table: public.\"MB001012\" */
+/** One "Forgot MPIN" OTP challenge. Table: public.mpin_reset_challenges */
 @Entity
 @Table(name = "\"MB001012\"", schema = "public")
 public class MpinResetChallenge {

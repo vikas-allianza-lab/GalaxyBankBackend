@@ -228,7 +228,7 @@ public class LoanLeadQueryService {
         // 7. Validate branch foreign key
         Integer branchCount = jdbc.queryForObject("""
             SELECT COUNT(*)
-            FROM public."MB002002"
+            FROM public."MB008003"
             WHERE branch_code = ?
             """,
             Integer.class,

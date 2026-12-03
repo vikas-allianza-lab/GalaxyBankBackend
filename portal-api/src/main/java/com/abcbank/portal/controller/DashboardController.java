@@ -28,9 +28,13 @@ public class DashboardController {
         REQUEST_TABLES.put("FD opening", "MB004004");
         REQUEST_TABLES.put("RD opening", "MB004005");
         REQUEST_TABLES.put("Loan EMI payment", "MB004006");
-        REQUEST_TABLES.put("Locker application", "MB004007");
         REQUEST_TABLES.put("Standing instruction", "MB004008");
+        REQUEST_TABLES.put("FD / RD closing", "MB004007");
+        REQUEST_TABLES.put("Locker application", "MB004009");
         REQUEST_TABLES.put("Fresh loan application", "MB004010");
+        REQUEST_TABLES.put("Nomination", "MB004014");
+        REQUEST_TABLES.put("Positive Pay", "MB004013");
+        REQUEST_TABLES.put("KYC Documents", "MB004016");
     }
 
     private static final long CACHE_MS = 30_000;
@@ -187,8 +191,10 @@ public class DashboardController {
 
         // One query gives both the branch list and the user count.
         List<String> branches = effectiveBranch == null
-                ? usersByBranch.keySet().stream().filter(b -> !b.isBlank()).toList()
-                : (usersByBranch.containsKey(effectiveBranch) ? List.of(effectiveBranch) : List.of());
+                ? db.queryForList("select branch_code from public.\"MB008003\" order by branch_code", String.class)
+                : (Boolean.TRUE.equals(db.queryForObject(
+                    "select exists(select 1 from public.\"MB008003\" where branch_code = ?)",
+                    Boolean.class, effectiveBranch)) ? List.of(effectiveBranch) : List.of());
         long users = effectiveBranch == null
                 ? usersByBranch.values().stream().mapToLong(Long::longValue).sum()
                 : usersByBranch.getOrDefault(effectiveBranch, 0L);
@@ -217,18 +223,34 @@ public class DashboardController {
         Map<String, Set<String>> cols = columns();
         StringBuilder sql = new StringBuilder("select (select count(*) from public.\"MB001001\") as users");
         List<String> parts = new ArrayList<>();
+        List<String> pendingParts = new ArrayList<>();
         for (String t : REQUEST_TABLES.values()) {
-            if (cols.containsKey(t)) parts.add("(select count(*) from public.\"" + t + "\")");
+            Set<String> tableColumns = cols.get(t);
+            if (tableColumns == null || tableColumns.isEmpty()) continue;
+            parts.add("(select count(*) from public.\"" + t + "\")");
+            if (tableColumns.contains("req_status")) {
+                pendingParts.add("(select count(*) from public.\"" + t + "\" where upper(req_status::text) in ('NEW','PENDING','SUBMITTED','IN_REVIEW','PENDING FOR AUTHORISATION'))");
+            } else if (tableColumns.contains("kyc_status")) {
+                pendingParts.add("(select count(*) from public.\"" + t + "\" where upper(kyc_status::text) not in ('COMPLETED','APPROVED','REJECTED'))");
+            }
         }
         sql.append(", ").append(parts.isEmpty() ? "cast(0 as bigint)" : String.join(" + ", parts)).append(" as requests");
+        sql.append(", ").append(pendingParts.isEmpty() ? "cast(0 as bigint)" : String.join(" + ", pendingParts)).append(" as pending");
         Map<String, Object> r = db.queryForMap(sql.toString());
         long users = ((Number) r.get("users")).longValue();
         long total = ((Number) r.get("requests")).longValue();
+        long pending = ((Number) r.get("pending")).longValue();
+        long banks = Objects.requireNonNullElse(
+                db.queryForObject("select count(*) from public.\"MB008002\"", Long.class), 0L);
+        long branches = Objects.requireNonNullElse(
+                db.queryForObject("select count(*) from public.\"MB008003\"", Long.class), 0L);
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("stats", List.of(
-                stat("banks", "No. of banks", 1, null, null, "banks"),
+                stat("banks", "No. of banks", banks, null, null, "banks"),
+                stat("branches", "Total branches", branches, null, null, "branches"),
                 stat("users", "No. of application users", users, null, null, "users"),
+                stat("pending", "Pending requests", pending, null, null, "requests"),
                 stat("requests", "No. of requests", total, null, null, "requests")));
         out.put("recentBanks", List.of());
         out.put("requestsByBank", List.of());

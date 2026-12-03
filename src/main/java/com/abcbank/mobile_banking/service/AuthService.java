@@ -24,7 +24,7 @@ import com.abcbank.mobile_banking.security.JwtService;
  * username + password -> MB001001 + MB001002
  *
  * App login:
- * customerId + 4-digit MPIN -> mobile_banking_users + MB001003
+ * customerId + 4-digit MPIN -> MB001005 + MB001003
  *
  * Sensitive operations:
  * MPIN verification -> MB001003
@@ -181,7 +181,7 @@ public class AuthService {
                        CEIL(EXTRACT(EPOCH FROM
                            (c.locked_until - now())) / 60.0)
                            AS lock_minutes_left
-                FROM public.\"MB001005\" m
+                FROM public."MB001005" m
                 JOIN public."MB001001" u
                     ON u.user_id = m.user_id
                 JOIN public."MB001003" c
@@ -312,7 +312,7 @@ public class AuthService {
                        m.registration_status,
                        u.status AS user_status
                 FROM public."MB001003" c
-                JOIN public.\"MB001005\" m
+                JOIN public."MB001005" m
                     ON m.user_id = c.user_id
                 JOIN public."MB001001" u
                     ON u.user_id = c.user_id

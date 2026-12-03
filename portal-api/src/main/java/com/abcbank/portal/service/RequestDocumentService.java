@@ -67,7 +67,7 @@ public class RequestDocumentService {
         if (spec == null || module == null) throw new IllegalArgumentException("No request document is defined for module " + moduleKey);
 
         Map<String, Object> row = db.queryForMap("select t.*, b.branch_name as _branch_name from " + module.qualified()
-                + " t left join public.\"MB002002\" b on b.branch_code = t.branch_code where t.id = ?", id);
+                + " t left join public.\"MB008003\" b on b.branch_code = t.branch_code where t.id = ?", id);
 
         String customerNo = val(row, "customer_no");
         String branch = val(row, "_branch_name");
@@ -118,6 +118,17 @@ public class RequestDocumentService {
 
         if (email) sendEmail(spec, customerEmail, customerName, file, txn);
         return file;
+    }
+
+    /** Creates an ephemeral PDF for a download/print request, without retaining a stored copy. */
+    public Path generateTemporary(String moduleKey, long id) {
+        Path generated = generate(moduleKey, id, false);
+        try {
+            Path temp = Files.createTempFile("request-document-", ".pdf");
+            Files.copy(generated, temp, StandardCopyOption.REPLACE_EXISTING);
+            Files.deleteIfExists(generated);
+            return temp;
+        } catch (IOException e) { try { Files.deleteIfExists(generated); } catch (IOException ignored) {} throw new IllegalStateException("Unable to prepare temporary PDF", e); }
     }
 
     private static String fileName(RequestDocumentForms.Spec spec, long id) { return String.format("%s-%06d.pdf", spec.prefix(), id); }

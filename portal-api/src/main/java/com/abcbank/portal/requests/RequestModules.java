@@ -203,9 +203,9 @@ public final class RequestModules {
                         integer("tenure", "tenure").req().min("1"),
                         str("frequency", "frequency").req().oneOf("Daily", "Weekly", "Monthly", "Quarterly", "Half-yearly", "Yearly"),
                         date("expiry_date", "expiryDate", "expiry"),
-                        str("cr_acid", "creditAccount").req().mask().re(ACCOUNT, "Enter a valid credit account number."),
+                        str("cr_acid", "creditAccount", "beneficiaryAccountNo", "beneficiaryAccountNumber").req().re(ACCOUNT, "Enter a valid credit account number."),
                         str("cr_ac_status", "creditStatus").max(20),
-                        str("cr_ac_name", "creditName").max(150),
+                        str("cr_ac_name", "creditName", "beneficiaryName", "beneficiaryAccountName").max(150),
                         str("account_status", "debitStatus", "accountStatus").ro()));
         add(si, "standing-instructions");
 

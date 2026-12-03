@@ -19,7 +19,7 @@ public class ContentConfigService {
         this.jdbc = jdbc;
     }
 
-    // CNT-01: Bank information from MB002001
+    // CNT-01: Bank information from MB008002
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getBankInfo() {
 
@@ -29,7 +29,7 @@ public class ContentConfigService {
                    address, add1, add2, add3,
                    city, state, pincode,
                    working_time_from, working_time_to
-              FROM public."MB002001"
+              FROM public."MB008002"
              ORDER BY bank_name
             """);
     }
@@ -41,7 +41,7 @@ public class ContentConfigService {
         return jdbc.queryForList("""
             SELECT banner_id, title, description, image_url,
                    target_url, display_order, starts_at, ends_at
-              FROM public.\"MB006002\"
+              FROM public."MB006002"
              WHERE status = 'ACTIVE'
                AND (starts_at IS NULL
                     OR starts_at <= CURRENT_TIMESTAMP)
@@ -76,7 +76,7 @@ public class ContentConfigService {
                        force_update, maintenance_mode,
                        maintenance_message, support_email,
                        support_mobile, privacy_policy_url, terms_url
-                  FROM public.\"MB009001\"
+                  FROM public."MB009001"
                  WHERE platform = ?
                    AND status = 'ACTIVE'
                 """, normalizedPlatform);
@@ -165,7 +165,7 @@ public class ContentConfigService {
         return jdbc.queryForList("""
             SELECT transaction_type, day_of_week,
                    cutoff_time, timezone, is_working_day
-              FROM public.\"MB009002\"
+              FROM public."MB009002"
              WHERE status = 'ACTIVE'
              ORDER BY transaction_type, day_of_week
             """);
@@ -179,7 +179,7 @@ public class ContentConfigService {
             SELECT transaction_type, minimum_amount,
                    maximum_per_transaction, daily_amount_limit,
                    daily_transaction_count, currency
-              FROM public.\"MB009003\"
+              FROM public."MB009003"
              WHERE status = 'ACTIVE'
              ORDER BY transaction_type
             """);

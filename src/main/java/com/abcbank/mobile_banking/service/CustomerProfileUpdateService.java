@@ -39,7 +39,7 @@ public class CustomerProfileUpdateService {
         } catch (EmptyResultDataAccessException ignored) { }
 
         jdbc.update("""
-            INSERT INTO public.\"MB001010\"(customer_no,gender,address,city,state,pincode,modified_by,modified_on)
+            INSERT INTO public."MB001010"(customer_no,gender,address,city,state,pincode,modified_by,modified_on)
             VALUES (?,?,?,?,?,?,?,now())
             ON CONFLICT(customer_no) DO UPDATE SET gender=EXCLUDED.gender,address=EXCLUDED.address,
               city=EXCLUDED.city,state=EXCLUDED.state,pincode=EXCLUDED.pincode,
@@ -48,7 +48,7 @@ public class CustomerProfileUpdateService {
             request.pincode(), identity.userId());
 
         jdbc.update("""
-            INSERT INTO public.\"MB001011\"(customer_no,old_values,new_values,changed_by)
+            INSERT INTO public."MB001011"(customer_no,old_values,new_values,changed_by)
             VALUES (?,
               CASE WHEN ? THEN '{}'::jsonb ELSE jsonb_build_object(
                 'gender',?,'address',?,'city',?,'state',?,'pincode',?) END,

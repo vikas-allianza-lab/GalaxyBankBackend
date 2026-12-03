@@ -20,7 +20,7 @@ COMMENT ON COLUMN public."MB004001".is_sys IS '1 = Mobile App, 2 = Control Panel
 -- is_sys is SMALLINT: FALSE is not a valid default. Mobile-app rows default to 1.
 ALTER TABLE public."MB004001" ALTER COLUMN is_sys SET DEFAULT 1;
 
-CREATE TABLE IF NOT EXISTS public."MB008006" (
+CREATE TABLE IF NOT EXISTS public.portal_auth_refresh_tokens (
   id BIGSERIAL PRIMARY KEY,
   user_id BIGINT NOT NULL,
   token_hash VARCHAR(64) NOT NULL UNIQUE,
@@ -29,4 +29,4 @@ CREATE TABLE IF NOT EXISTS public."MB008006" (
   revoked_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS idx_portal_auth_refresh_user
-  ON public."MB008006"(user_id);
+  ON public.portal_auth_refresh_tokens(user_id);

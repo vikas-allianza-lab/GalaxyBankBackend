@@ -71,7 +71,7 @@ public class CustomerMeService {
                        u.modified_on AS "modifiedAt",
                        cr.eligible_for_mobile_banking AS "eligibleForMobileBanking"
                   FROM public."MB001001" u
-                  LEFT JOIN public.\"MB001004\" cr
+                  LEFT JOIN public."MB001004" cr
                          ON cr.customer_id = u.customer_no
                  WHERE u.customer_no = ?
                    AND u.user_type = 'CU'
@@ -137,7 +137,7 @@ public class CustomerMeService {
                    b.br_city AS city,
                    b.br_state AS state,
                    b.br_pincode AS pincode
-              FROM public."MB002002" b
+              FROM public."MB008003" b
              WHERE b.branch_code = ?
             """, customer.get("homeBranch"));
 
@@ -172,9 +172,9 @@ public class CustomerMeService {
                    a.modified_on AS "modifiedAt",
                    a.synced_on AS "coreBankingSyncedAt"
               FROM public."MB002003" a
-              LEFT JOIN public."MB002002" b
+              LEFT JOIN public."MB008003" b
                      ON b.branch_code = a.branch_code
-              LEFT JOIN public.\"MB010002\" bal
+              LEFT JOIN public."MB010002" bal
                      ON bal.account_no = a.account_no
                     AND bal.customer_no = a.customer_no
              WHERE a.customer_no = ?

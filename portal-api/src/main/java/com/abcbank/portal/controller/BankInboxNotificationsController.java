@@ -159,7 +159,7 @@ public class BankInboxNotificationsController {
             }
             if (branch != null) {
                 List<Map<String, Object>> branches = db.queryForList(
-                        "SELECT branch_code, branch_name FROM public.\"MB002002\" WHERE upper(branch_code)=upper(?) OR upper(branch_name)=upper(?) LIMIT 1", branch, branch);
+                        "SELECT branch_code, branch_name FROM public.\"MB008003\" WHERE upper(branch_code)=upper(?) OR upper(branch_name)=upper(?) LIMIT 1", branch, branch);
                 if (branches.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Unknown branch.");
                 Map<String, Object> found = branches.get(0);
                 sql.append(" AND upper(coalesce(branch,'')) IN (upper(?), upper(?))");

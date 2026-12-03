@@ -100,7 +100,7 @@ public class CustomerContactChangeService {
         }
 
         int registryUpdated = jdbc.update("""
-            UPDATE public.\"MB001004\"
+            UPDATE public."MB001004"
                SET registered_mobile = ?
              WHERE customer_id = ?
             """, newMobile, customerNo);
@@ -249,7 +249,7 @@ public class CustomerContactChangeService {
             String otp) {
 
         jdbc.update("""
-            INSERT INTO public.\"MB001007\"
+            INSERT INTO public."MB001007"
                 (customer_id, contact_type, new_value, otp_hash,
                  expires_at, attempts, consumed, created_at)
             VALUES (?, ?, ?, ?, ?, 0, FALSE, CURRENT_TIMESTAMP)
@@ -276,7 +276,7 @@ public class CustomerContactChangeService {
         try {
             challenge = jdbc.queryForMap("""
                 SELECT id, otp_hash, expires_at, attempts
-                  FROM public.\"MB001007\"
+                  FROM public."MB001007"
                  WHERE customer_id = ?
                    AND contact_type = ?
                    AND new_value = ?
@@ -303,7 +303,7 @@ public class CustomerContactChangeService {
         }
 
         jdbc.update("""
-            UPDATE public.\"MB001007\"
+            UPDATE public."MB001007"
                SET attempts = attempts + 1
              WHERE id = ?
             """, id);
@@ -330,7 +330,7 @@ public class CustomerContactChangeService {
 
         Integer count = jdbc.queryForObject("""
             SELECT COUNT(*)
-              FROM public.\"MB001007\"
+              FROM public."MB001007"
              WHERE customer_id = ?
                AND contact_type = ?
                AND consumed = FALSE
@@ -350,7 +350,7 @@ public class CustomerContactChangeService {
             String contactType) {
 
         jdbc.update("""
-            UPDATE public.\"MB001007\"
+            UPDATE public."MB001007"
                SET consumed = TRUE
              WHERE customer_id = ?
                AND contact_type = ?
@@ -364,7 +364,7 @@ public class CustomerContactChangeService {
             String newValue) {
 
         jdbc.update("""
-            UPDATE public.\"MB001007\"
+            UPDATE public."MB001007"
                SET consumed = TRUE
              WHERE customer_id = ?
                AND contact_type = ?
@@ -376,7 +376,7 @@ public class CustomerContactChangeService {
     private void consumeChallenge(long id) {
 
         jdbc.update("""
-            UPDATE public.\"MB001007\"
+            UPDATE public."MB001007"
                SET consumed = TRUE
              WHERE id = ?
             """, id);
@@ -390,7 +390,7 @@ public class CustomerContactChangeService {
 
         Integer count = jdbc.queryForObject("""
             SELECT COUNT(*)
-              FROM public.\"MB001004\"
+              FROM public."MB001004"
              WHERE customer_id = ?
                AND registered_mobile = ?
             """, Integer.class, customerNo, mobile);
@@ -402,7 +402,7 @@ public class CustomerContactChangeService {
 
         Integer count = jdbc.queryForObject("""
             SELECT COUNT(*)
-              FROM public.\"MB001004\"
+              FROM public."MB001004"
              WHERE registered_mobile = ?
             """, Integer.class, mobile);
 

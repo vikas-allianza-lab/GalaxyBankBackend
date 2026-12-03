@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS public."MB001009" (
+CREATE TABLE IF NOT EXISTS public.mobile_auth_sessions (
     session_id UUID PRIMARY KEY,
     user_id BIGINT NOT NULL,
     customer_id VARCHAR(100) NOT NULL,
@@ -10,12 +10,12 @@ CREATE TABLE IF NOT EXISTS public."MB001009" (
 );
 
 CREATE INDEX IF NOT EXISTS idx_mobile_auth_sessions_user
-ON public."MB001009"(user_id);
+ON public.mobile_auth_sessions(user_id);
 
-CREATE TABLE IF NOT EXISTS public."MB001008" (
+CREATE TABLE IF NOT EXISTS public.mobile_auth_refresh_tokens (
     id BIGSERIAL PRIMARY KEY,
     session_id UUID NOT NULL
-        REFERENCES public."MB001009"(session_id),
+        REFERENCES public.mobile_auth_sessions(session_id),
     user_id BIGINT NOT NULL,
     customer_id VARCHAR(100) NOT NULL,
     device_id VARCHAR(128) NOT NULL,
@@ -27,20 +27,20 @@ CREATE TABLE IF NOT EXISTS public."MB001008" (
 );
 
 CREATE INDEX IF NOT EXISTS idx_mobile_refresh_session
-ON public."MB001008"(session_id);
+ON public.mobile_auth_refresh_tokens(session_id);
 
 CREATE INDEX IF NOT EXISTS idx_mobile_refresh_user_device
-ON public."MB001008"(user_id, device_id);
+ON public.mobile_auth_refresh_tokens(user_id, device_id);
 
 
 BEGIN;
 
-UPDATE public."MB001009"
+UPDATE public.mobile_auth_sessions
 SET revoked_at = NOW()
 WHERE session_id = 'fe4f03a0-7c9d-4d4f-915c-0b7db6e4605e'
 AND revoked_at IS NULL;
 
-UPDATE public."MB001008"
+UPDATE public.mobile_auth_refresh_tokens
 SET revoked_at = NOW()
 WHERE session_id = 'fe4f03a0-7c9d-4d4f-915c-0b7db6e4605e'
 AND revoked_at IS NULL;

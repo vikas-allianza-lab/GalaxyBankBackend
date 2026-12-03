@@ -37,12 +37,12 @@ public class RefreshTokenService {
         UUID sessionId = UUID.randomUUID();
         String token = newOpaqueToken();
         jdbc.update("""
-            INSERT INTO public.\"MB001009\"
+            INSERT INTO public."MB001009"
               (session_id, user_id, customer_id, device_id, expires_at)
             VALUES (?, ?, ?, ?, now() + (? * interval '1 second'))
             """, sessionId, userId, customerId, deviceId, IDLE_TTL_SECONDS);
         jdbc.update("""
-            INSERT INTO public.\"MB001008\"
+            INSERT INTO public."MB001008"
               (session_id, user_id, customer_id, device_id, token_hash, expires_at)
             VALUES (?, ?, ?, ?, ?, now() + (? * interval '1 second'))
             """, sessionId, userId, customerId, deviceId, hash(token), IDLE_TTL_SECONDS);
@@ -55,7 +55,7 @@ public class RefreshTokenService {
         String tokenHash = hash(presentedToken);
         List<Map<String, Object>> rows = jdbc.queryForList("""
             SELECT id, session_id, user_id, customer_id, device_id, expires_at, consumed_at, revoked_at
-            FROM public.\"MB001008\"
+            FROM public."MB001008"
             WHERE token_hash = ?
             FOR UPDATE
             """, tokenHash);
@@ -90,7 +90,7 @@ public class RefreshTokenService {
                 ((Number) row.get("id")).longValue());
         String nextToken = newOpaqueToken();
         jdbc.update("""
-            INSERT INTO public.\"MB001008\"
+            INSERT INTO public."MB001008"
               (session_id, user_id, customer_id, device_id, token_hash, expires_at)
             VALUES (?, ?, ?, ?, ?, now() + (? * interval '1 second'))
             """, sessionId, ((Number) row.get("user_id")).longValue(),

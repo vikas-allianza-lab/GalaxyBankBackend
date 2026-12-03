@@ -1,7 +1,7 @@
 -- Allianza Portal: user management, password and role/screen access support.
 -- Run once against the same PostgreSQL database that contains MB001001 and MB001002.
 
-CREATE TABLE IF NOT EXISTS public."MB008005" (
+CREATE TABLE IF NOT EXISTS public.portal_access_roles (
     id varchar(64) PRIMARY KEY,
     role_name varchar(60) NOT NULL UNIQUE,
     description varchar(250) NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS public."MB008005" (
 );
 
 CREATE INDEX IF NOT EXISTS idx_portal_access_roles_name_lower
-    ON public."MB008005" (lower(role_name));
+    ON public.portal_access_roles (lower(role_name));
 
 -- MB001001 and MB001002 are the source of truth for user records and password hashes.
 -- No plaintext passwords are stored. The API writes BCrypt hashes to MB001002.
@@ -23,7 +23,7 @@ CREATE INDEX IF NOT EXISTS idx_portal_access_roles_name_lower
 
 -- Default role-to-screen grants. Administrators can subsequently create custom roles
 -- and adjust individual screen permissions in Settings > Roles and Access Control.
-INSERT INTO public."MB008005" (id, role_name, description, active, system_role, permissions)
+INSERT INTO public.portal_access_roles (id, role_name, description, active, system_role, permissions)
 VALUES
 ('system-super-admin', 'SUPER_ADMIN', 'System administrator with access to all portal screens.', true, true,
  '[{"module":"Dashboard","actions":["view"]},{"module":"Request Handling","actions":["view"]},{"module":"Masters","actions":["view"]},{"module":"Mobile Utilities","actions":["view"]},{"module":"User Management","actions":["view"]},{"module":"Reports","actions":["view"]},{"module":"Settings","actions":["view"]},{"module":"Bank Master","actions":["view","create","edit","delete"]},{"module":"Branch Master","actions":["view","create","edit","delete"]},{"module":"User Master","actions":["view","create","edit"]},{"module":"Assign Password","actions":["view","edit"]},{"module":"Payments","actions":["view","create","edit","approve"]},{"module":"Cheque Book","actions":["view","create","edit","approve"]},{"module":"Stop Payment","actions":["view","create","edit","approve"]},{"module":"FD Opening","actions":["view","create","edit","approve"]},{"module":"RD Opening","actions":["view","create","edit","approve"]},{"module":"FD / RD Closing","actions":["view","create","edit","approve"]},{"module":"Locker Application","actions":["view","create","edit","approve"]},{"module":"Standing Instructions","actions":["view","create","edit","approve"]},{"module":"Fresh Loan Application","actions":["view","create","edit","approve"]},{"module":"Loan EMI Payment","actions":["view","create","edit","approve"]},{"module":"Image Uploading","actions":["view","create","edit","delete"]},{"module":"Push Notification","actions":["view","create","edit","delete"]},{"module":"Device Reset","actions":["view","create","edit"]},{"module":"Requests","actions":["view"]},{"module":"User Master Report","actions":["view"]},{"module":"Notification","actions":["view"]},{"module":"Change Password","actions":["view","edit"]},{"module":"Profile","actions":["view","edit"]},{"module":"Roles and Access Control","actions":["view","create","edit","delete"]},{"module":"Change Colour Theme","actions":["view","edit"]},{"module":"Banners & Content","actions":["view","create","edit","delete"]}]'::jsonb),

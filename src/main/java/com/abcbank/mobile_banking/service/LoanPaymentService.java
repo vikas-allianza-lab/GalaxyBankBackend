@@ -484,7 +484,7 @@ public class LoanPaymentService {
 
         String mobile = jdbc.queryForObject("""
                 SELECT registered_mobile
-                FROM public.\"MB001004\"
+                FROM public."MB001004"
                 WHERE customer_id = ?
                 """,
                 String.class,

@@ -16,7 +16,7 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ---------- 1. Customer registry (from app: mb001001cr) --------
 -- Seeded ONLY from core banking. Never from the client.
-CREATE TABLE IF NOT EXISTS public."MB001004" (
+CREATE TABLE IF NOT EXISTS public.mb001001cr (
     customer_id                  VARCHAR(30) PRIMARY KEY,
     eligible_for_mobile_banking  BOOLEAN     NOT NULL DEFAULT TRUE,
     registered_mobile            VARCHAR(20) NOT NULL,
@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS public."MB001001" (
 DO $$ BEGIN
   ALTER TABLE public."MB001001"
     ADD CONSTRAINT fk_mb001001_customer
-    FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id)
+    FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id)
     ON UPDATE CASCADE ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
@@ -160,7 +160,7 @@ CREATE TABLE IF NOT EXISTS public."MB001003" (
 -- ---------- 5. Registration flow (from app) ---------------------------
 -- Enrolment record: which customer has a mobile-banking login.
 -- The MPIN hash lives ONLY in MB001003 (single source of truth).
-CREATE TABLE IF NOT EXISTS public."MB001005" (
+CREATE TABLE IF NOT EXISTS public.mobile_banking_users (
     customer_id         VARCHAR(30) PRIMARY KEY,
     user_id             BIGINT      NOT NULL UNIQUE,
     registration_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'
@@ -168,12 +168,12 @@ CREATE TABLE IF NOT EXISTS public."MB001005" (
     created_at          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_mbu_customer FOREIGN KEY (customer_id)
-        REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+        REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mbu_user FOREIGN KEY (user_id)
         REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS public."MB001006" (
+CREATE TABLE IF NOT EXISTS public.registration_challenges (
     id          BIGSERIAL PRIMARY KEY,
     customer_id VARCHAR(30) NOT NULL,
     otp_hash    VARCHAR(100) NOT NULL,
@@ -182,12 +182,12 @@ CREATE TABLE IF NOT EXISTS public."MB001006" (
     consumed    BOOLEAN NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_registration_challenges_customer FOREIGN KEY (customer_id)
-        REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+        REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT chk_registration_challenge_attempts CHECK (attempts >= 0 AND attempts <= 5)
 );
-CREATE INDEX IF NOT EXISTS idx_reg_challenge_customer ON public."MB001006" (customer_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_reg_challenge_expiry   ON public."MB001006" (expires_at);
-CREATE INDEX IF NOT EXISTS idx_reg_challenge_active   ON public."MB001006" (customer_id, consumed, expires_at);
+CREATE INDEX IF NOT EXISTS idx_reg_challenge_customer ON public.registration_challenges (customer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reg_challenge_expiry   ON public.registration_challenges (expires_at);
+CREATE INDEX IF NOT EXISTS idx_reg_challenge_active   ON public.registration_challenges (customer_id, consumed, expires_at);
 
 -- ---------- 6. Setup masters (MB002xxx) --------------------------------
 -- MB002001 Bank Master  (Excel column "add" is a reserved word -> "address")
@@ -264,7 +264,7 @@ CREATE TABLE IF NOT EXISTS public."MB002003" (
     modified_on    TIMESTAMPTZ,
     synced_on      TIMESTAMPTZ,
     CONSTRAINT uq_mb002003_account_customer UNIQUE (account_no, customer_no),
-    CONSTRAINT fk_mb002003_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mb002003_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb002003_branch   FOREIGN KEY (branch_code) REFERENCES public."MB002002"(branch_code) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS idx_mb002003_customer ON public."MB002003"(customer_no);
@@ -278,7 +278,7 @@ CREATE TABLE IF NOT EXISTS public."MB003001" (
     is_read      BOOLEAN NOT NULL DEFAULT FALSE,           -- added
     created_on   TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- added
     CONSTRAINT fk_mb003001_branch   FOREIGN KEY (branch_code) REFERENCES public."MB002002"(branch_code) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_mb003001_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT
+    CONSTRAINT fk_mb003001_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS idx_mb003001_customer_unread ON public."MB003001"(customer_no, is_read, created_on DESC);
 
@@ -295,7 +295,7 @@ CREATE TABLE IF NOT EXISTS public."MB003002" (
     modified_on TIMESTAMPTZ,
     verified_by BIGINT,
     verified_on TIMESTAMPTZ,
-    CONSTRAINT fk_mb003002_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mb003002_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb003002_created  FOREIGN KEY (created_by)  REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb003002_modified FOREIGN KEY (modified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb003002_verified FOREIGN KEY (verified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -670,7 +670,7 @@ CREATE TABLE IF NOT EXISTS public."MB004010" (
     verified_by  BIGINT,
     verified_on  TIMESTAMPTZ,
     CONSTRAINT fk_mb004010_branch FOREIGN KEY (branch_code) REFERENCES public."MB002002"(branch_code) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_mb004010_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mb004010_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb004010_created  FOREIGN KEY (created_by)  REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb004010_modified FOREIGN KEY (modified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb004010_verified FOREIGN KEY (verified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -716,7 +716,7 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 -- ---------- 1. Customer registry (from app: mb001001cr) --------
 -- Seeded ONLY from core banking. Never from the client.
-CREATE TABLE IF NOT EXISTS public."MB001004" (
+CREATE TABLE IF NOT EXISTS public.mb001001cr (
     customer_id                  VARCHAR(30) PRIMARY KEY,
     eligible_for_mobile_banking  BOOLEAN     NOT NULL DEFAULT TRUE,
     registered_mobile            VARCHAR(20) NOT NULL,
@@ -791,7 +791,7 @@ CREATE TABLE IF NOT EXISTS public."MB001001" (
 DO $$ BEGIN
   ALTER TABLE public."MB001001"
     ADD CONSTRAINT fk_mb001001_customer
-    FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id)
+    FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id)
     ON UPDATE CASCADE ON DELETE RESTRICT;
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
@@ -860,7 +860,7 @@ CREATE TABLE IF NOT EXISTS public."MB001003" (
 -- ---------- 5. Registration flow (from app) ---------------------------
 -- Enrolment record: which customer has a mobile-banking login.
 -- The MPIN hash lives ONLY in MB001003 (single source of truth).
-CREATE TABLE IF NOT EXISTS public."MB001005" (
+CREATE TABLE IF NOT EXISTS public.mobile_banking_users (
     customer_id         VARCHAR(30) PRIMARY KEY,
     user_id             BIGINT      NOT NULL UNIQUE,
     registration_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE'
@@ -868,12 +868,12 @@ CREATE TABLE IF NOT EXISTS public."MB001005" (
     created_at          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_mbu_customer FOREIGN KEY (customer_id)
-        REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+        REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mbu_user FOREIGN KEY (user_id)
         REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
-CREATE TABLE IF NOT EXISTS public."MB001006" (
+CREATE TABLE IF NOT EXISTS public.registration_challenges (
     id          BIGSERIAL PRIMARY KEY,
     customer_id VARCHAR(30) NOT NULL,
     otp_hash    VARCHAR(100) NOT NULL,
@@ -882,12 +882,12 @@ CREATE TABLE IF NOT EXISTS public."MB001006" (
     consumed    BOOLEAN NOT NULL DEFAULT FALSE,
     created_at  TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_registration_challenges_customer FOREIGN KEY (customer_id)
-        REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+        REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT chk_registration_challenge_attempts CHECK (attempts >= 0 AND attempts <= 5)
 );
-CREATE INDEX IF NOT EXISTS idx_reg_challenge_customer ON public."MB001006" (customer_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_reg_challenge_expiry   ON public."MB001006" (expires_at);
-CREATE INDEX IF NOT EXISTS idx_reg_challenge_active   ON public."MB001006" (customer_id, consumed, expires_at);
+CREATE INDEX IF NOT EXISTS idx_reg_challenge_customer ON public.registration_challenges (customer_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reg_challenge_expiry   ON public.registration_challenges (expires_at);
+CREATE INDEX IF NOT EXISTS idx_reg_challenge_active   ON public.registration_challenges (customer_id, consumed, expires_at);
 
 -- ---------- 6. Setup masters (MB002xxx) --------------------------------
 -- MB002001 Bank Master  (Excel column "add" is a reserved word -> "address")
@@ -964,7 +964,7 @@ CREATE TABLE IF NOT EXISTS public."MB002003" (
     modified_on    TIMESTAMPTZ,
     synced_on      TIMESTAMPTZ,
     CONSTRAINT uq_mb002003_account_customer UNIQUE (account_no, customer_no),
-    CONSTRAINT fk_mb002003_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mb002003_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb002003_branch   FOREIGN KEY (branch_code) REFERENCES public."MB002002"(branch_code) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS idx_mb002003_customer ON public."MB002003"(customer_no);
@@ -978,7 +978,7 @@ CREATE TABLE IF NOT EXISTS public."MB003001" (
     is_read      BOOLEAN NOT NULL DEFAULT FALSE,           -- added
     created_on   TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP, -- added
     CONSTRAINT fk_mb003001_branch   FOREIGN KEY (branch_code) REFERENCES public."MB002002"(branch_code) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_mb003001_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT
+    CONSTRAINT fk_mb003001_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT
 );
 CREATE INDEX IF NOT EXISTS idx_mb003001_customer_unread ON public."MB003001"(customer_no, is_read, created_on DESC);
 
@@ -995,7 +995,7 @@ CREATE TABLE IF NOT EXISTS public."MB003002" (
     modified_on TIMESTAMPTZ,
     verified_by BIGINT,
     verified_on TIMESTAMPTZ,
-    CONSTRAINT fk_mb003002_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mb003002_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb003002_created  FOREIGN KEY (created_by)  REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb003002_modified FOREIGN KEY (modified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb003002_verified FOREIGN KEY (verified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -1370,7 +1370,7 @@ CREATE TABLE IF NOT EXISTS public."MB004010" (
     verified_by  BIGINT,
     verified_on  TIMESTAMPTZ,
     CONSTRAINT fk_mb004010_branch FOREIGN KEY (branch_code) REFERENCES public."MB002002"(branch_code) ON UPDATE CASCADE ON DELETE RESTRICT,
-    CONSTRAINT fk_mb004010_customer FOREIGN KEY (customer_no) REFERENCES public."MB001004"(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+    CONSTRAINT fk_mb004010_customer FOREIGN KEY (customer_no) REFERENCES public.mb001001cr(customer_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb004010_created  FOREIGN KEY (created_by)  REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb004010_modified FOREIGN KEY (modified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
     CONSTRAINT fk_mb004010_verified FOREIGN KEY (verified_by) REFERENCES public."MB001001"(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -1399,10 +1399,10 @@ BEGIN
   END LOOP;
 END $$;
 
-Table: public."MB001006"
+Table: public.registration_challenges
 -- Purpose: Store OTP verification challenges for customer registration.
 
-CREATE TABLE IF NOT EXISTS public."MB001006" (
+CREATE TABLE IF NOT EXISTS public.registration_challenges (
     id BIGSERIAL PRIMARY KEY,
 
     customer_id VARCHAR(30) NOT NULL,
@@ -1419,7 +1419,7 @@ CREATE TABLE IF NOT EXISTS public."MB001006" (
 
     CONSTRAINT fk_registration_challenges_customer
         FOREIGN KEY (customer_id)
-        REFERENCES public."MB001004"(customer_id)
+        REFERENCES public.mb001001cr(customer_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
 
@@ -1429,30 +1429,30 @@ CREATE TABLE IF NOT EXISTS public."MB001006" (
 
 -- Supports retrieving a customer's challenges, newest first.
 CREATE INDEX IF NOT EXISTS idx_reg_challenge_customer
-    ON public."MB001006"
+    ON public.registration_challenges
     (customer_id, created_at DESC);
 
 -- Supports finding expired challenges for cleanup.
 CREATE INDEX IF NOT EXISTS idx_reg_challenge_expiry
-    ON public."MB001006" (expires_at);
+    ON public.registration_challenges (expires_at);
 
 -- Supports finding unused challenges during verification.
 CREATE INDEX IF NOT EXISTS idx_reg_challenge_active
-    ON public."MB001006" (customer_id, consumed, expires_at);
+    ON public.registration_challenges (customer_id, consumed, expires_at);
 
 
 -- Confirm with your bank's existing customer master before applying.
 -- Seed mb001001cr from a trusted core-banking source; do NOT accept client-created customer/mobile pairs.
-CREATE TABLE IF NOT EXISTS "MB001004"(
+CREATE TABLE IF NOT EXISTS mb001001cr(
     customer_id VARCHAR(30) PRIMARY KEY,
     registered_mobile VARCHAR(20) NOT NULL,
     eligible_for_mobile_banking BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT chk_customer_mobile CHECK (registered_mobile ~ '^[6-9][0-9]{9}$')
 );
 
-CREATE TABLE IF NOT EXISTS "MB001006" (
+CREATE TABLE IF NOT EXISTS registration_challenges (
     id BIGSERIAL PRIMARY KEY,
-    customer_id VARCHAR(30) NOT NULL REFERENCES "MB001004"(customer_id),
+    customer_id VARCHAR(30) NOT NULL REFERENCES mb001001cr(customer_id),
     otp_hash VARCHAR(100) NOT NULL,
     expires_at TIMESTAMPTZ NOT NULL,
     attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0 AND attempts <= 5),
@@ -1460,7 +1460,7 @@ CREATE TABLE IF NOT EXISTS "MB001006" (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_reg_challenge_customer 
-ON "MB001006"(customer_id, created_at DESC);
+ON registration_challenges(customer_id, created_at DESC);
 
 
 
@@ -1889,7 +1889,7 @@ CREATE TABLE IF NOT EXISTS public."MB004011" (
 
     CONSTRAINT fk_mb004011_customer
         FOREIGN KEY (customer_no)
-        REFERENCES public."MB001004"(customer_id),
+        REFERENCES public.mb001001cr(customer_id),
 
     CONSTRAINT fk_mb004011_created
         FOREIGN KEY (created_by)
@@ -1940,7 +1940,7 @@ CREATE TABLE IF NOT EXISTS public."MB004012" (
 
     CONSTRAINT fk_mb004012_customer
         FOREIGN KEY (customer_no)
-        REFERENCES public."MB001004"(customer_id)
+        REFERENCES public.mb001001cr(customer_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_mb004012_beneficiary

@@ -31,7 +31,7 @@ public class PaymentDocumentService {
     public PaymentDocumentService(JdbcTemplate db, ObjectProvider<JavaMailSender> mailSender) { this.db=db; this.mailSender=mailSender; }
 
     public Path generateAndEmail(long id) {
-        Map<String,Object> r=db.queryForMap("select t.*, b.branch_name as _branch_name from public.\"MB004001\" t left join public.\"MB002002\" b on b.branch_code=t.branch_code where t.id=?", id);
+        Map<String,Object> r=db.queryForMap("select t.*, b.branch_name as _branch_name from public.\"MB004001\" t left join public.\"MB008003\" b on b.branch_code=t.branch_code where t.id=?", id);
         String customerNo=val(r,"customer_no"), account=val(r,"account_no"), branch=val(r,"_branch_name"), mode=val(r,"pay_mode");
         if (branch.isBlank()) branch = lookupBranchName(val(r,"branch_code"));
         mode = mode.trim().toUpperCase(Locale.ROOT);
@@ -67,9 +67,19 @@ public class PaymentDocumentService {
             }
             Files.write(file, pdfBytes, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
         } catch(Exception ex) { throw new IllegalStateException("Failed to create payment confirmation PDF",ex); }
-        sendEmail(email,customerName,file,id);
         return file;
     }
+    /** Generates an ephemeral PDF and removes the conventional stored file afterwards. */
+    public Path generateTemporary(long id) {
+        Path generated = generateAndEmail(id);
+        try {
+            Path temp = Files.createTempFile("payment-document-", ".pdf");
+            Files.copy(generated, temp, StandardCopyOption.REPLACE_EXISTING);
+            Files.deleteIfExists(generated);
+            return temp;
+        } catch (IOException e) { try { Files.deleteIfExists(generated); } catch (IOException ignored) {} throw new IllegalStateException("Unable to prepare temporary payment PDF", e); }
+    }
+
     public Path find(long id) {
         Path p=Paths.get(directory).toAbsolutePath().normalize().resolve(String.format("PAY-%06d.pdf",id));
         try { return Files.isRegularFile(p) && Files.size(p) >= 500 ? p : null; }
@@ -78,7 +88,7 @@ public class PaymentDocumentService {
 
     private String lookupBranchName(String branchCode) {
         if (branchCode == null || branchCode.isBlank()) return "";
-        try { return db.queryForObject("select branch_name from public.\"MB002002\" where branch_code = ?", String.class, branchCode); }
+        try { return db.queryForObject("select branch_name from public.\"MB008003\" where branch_code = ?", String.class, branchCode); }
         catch (Exception e) { LOG.warning("Branch name lookup failed for code=" + branchCode + ": " + e.getMessage()); return branchCode; }
     }
     private String beneficiaryMobile(Map<String,Object> row) {

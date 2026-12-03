@@ -42,7 +42,7 @@ public class Themecontroller {
                            theme_json::text AS theme_json,
                            updated_at,
                            bank_id
-                    FROM public.\"MB008007\"
+                    FROM public."MB008007"
                     WHERE code = ?
                     """,
                     (rs, rowNum) -> {
