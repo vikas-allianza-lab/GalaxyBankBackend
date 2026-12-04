@@ -31,7 +31,7 @@ public class AccountRepository {
                     b.branch_name,
                     b.ifsc_code
                 FROM public."MB002003" a
-                LEFT JOIN public."MB008003" b
+                LEFT JOIN public."MB002002" b
                     ON b.branch_code = a.branch_code
                 WHERE a.customer_no = ?
                   AND (
@@ -60,7 +60,7 @@ public class AccountRepository {
                     b.branch_name,
                     b.ifsc_code
                 FROM public."MB002003" a
-                LEFT JOIN public."MB008003" b
+                LEFT JOIN public."MB002002" b
                     ON b.branch_code = a.branch_code
                 WHERE a.customer_no = ?
                   AND a.account_id = CAST(? AS uuid)

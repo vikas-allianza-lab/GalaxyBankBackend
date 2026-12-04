@@ -191,9 +191,9 @@ public class DashboardController {
 
         // One query gives both the branch list and the user count.
         List<String> branches = effectiveBranch == null
-                ? db.queryForList("select branch_code from public.\"MB008003\" order by branch_code", String.class)
+                ? db.queryForList("select branch_code from public.\"MB002002\" order by branch_code", String.class)
                 : (Boolean.TRUE.equals(db.queryForObject(
-                    "select exists(select 1 from public.\"MB008003\" where branch_code = ?)",
+                    "select exists(select 1 from public.\"MB002002\" where branch_code = ?)",
                     Boolean.class, effectiveBranch)) ? List.of(effectiveBranch) : List.of());
         long users = effectiveBranch == null
                 ? usersByBranch.values().stream().mapToLong(Long::longValue).sum()
@@ -241,9 +241,9 @@ public class DashboardController {
         long total = ((Number) r.get("requests")).longValue();
         long pending = ((Number) r.get("pending")).longValue();
         long banks = Objects.requireNonNullElse(
-                db.queryForObject("select count(*) from public.\"MB008002\"", Long.class), 0L);
+                db.queryForObject("select count(*) from public.\"MB002001\"", Long.class), 0L);
         long branches = Objects.requireNonNullElse(
-                db.queryForObject("select count(*) from public.\"MB008003\"", Long.class), 0L);
+                db.queryForObject("select count(*) from public.\"MB002002\"", Long.class), 0L);
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("stats", List.of(

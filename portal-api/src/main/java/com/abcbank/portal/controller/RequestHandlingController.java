@@ -63,7 +63,7 @@ public class RequestHandlingController {
     private static final String NAME_JOIN =
             "left join (select distinct on (customer_no) customer_no, full_name, mobile from public.\"MB001001\" "
                     + "where customer_no is not null order by customer_no) u on u.customer_no = %1$s.customer_no "
-                    + "left join public.\"MB008003\" b on b.branch_code = %1$s.branch_code";
+                    + "left join public.\"MB002002\" b on b.branch_code = %1$s.branch_code";
 
     private final JdbcTemplate db;
     private final PaymentDocumentService paymentDocuments;
@@ -671,7 +671,7 @@ public class RequestHandlingController {
             case "PAY": {
                 // The remitting branch's IFSC comes from the branch master, not from the browser.
                 if (create && cols.contains("ifsc_code") && v.get("branch_code") != null) {
-                    List<String> ifsc = db.query("select ifsc_code::text from public.\"MB008003\" where branch_code = ?",
+                    List<String> ifsc = db.query("select ifsc_code::text from public.\"MB002002\" where branch_code = ?",
                             (rs, n) -> rs.getString(1), v.get("branch_code"));
                     if (!ifsc.isEmpty() && ifsc.get(0) != null) v.put("ifsc_code", ifsc.get(0));
                 }

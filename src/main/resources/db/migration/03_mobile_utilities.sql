@@ -9,7 +9,7 @@
 --   Image Uploading       MB006001  (new)
 --   Push Notification     MB003003  (new: campaigns)  ->  delivers into MB003001 (customer inbox, existing)
 --   Device Reset          MB003004  (new: reset history) + MB003002 (existing: device registration)
---   Change Colour Theme   portal_bank_theme (already created by the API / 02_request_handling_additions.sql)
+--   Change Colour Theme   MB008007 (already created by the API / 02_request_handling_additions.sql)
 -- =====================================================================================
 
 -- 1. Mobile application images ---------------------------------------------------------

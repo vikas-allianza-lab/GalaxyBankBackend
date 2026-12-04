@@ -95,7 +95,7 @@ public class PaymentService {
         identities.resolve(principal);
         return jdbc.queryForList("""
             SELECT biller_id AS \"billerId\", category, biller_name AS name
-              FROM public."MB004017"
+              FROM public.mobile_billers
              WHERE status='ACTIVE' AND (CAST(? AS varchar) IS NULL OR UPPER(category)=UPPER(CAST(? AS varchar)))
              ORDER BY category,biller_name
             """, category, category);
@@ -107,7 +107,7 @@ public class PaymentService {
         mpinVerifier.verify(principal, request.mpin());
         String accountNo = ownedAccountNo(identity.customerNo(), request.accountId());
         Map<String,Object> biller;
-        try { biller = jdbc.queryForMap("SELECT partner_biller_code,biller_name FROM public.\"MB004017\" WHERE biller_id=? AND status='ACTIVE'", request.billerId()); }
+        try { biller = jdbc.queryForMap("SELECT partner_biller_code,biller_name FROM public.mobile_billers WHERE biller_id=? AND status='ACTIVE'", request.billerId()); }
         catch (EmptyResultDataAccessException ex) { throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Active biller not found."); }
         String fingerprint = fingerprint("BILL|"+request.billerId()+"|"+request.consumerNo()+"|"+accountNo+"|"+request.amount());
         Map<String,Object> prior = existing(identity.customerNo(), idempotencyKey, fingerprint);

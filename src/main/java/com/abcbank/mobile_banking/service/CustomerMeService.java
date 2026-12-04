@@ -137,7 +137,7 @@ public class CustomerMeService {
                    b.br_city AS city,
                    b.br_state AS state,
                    b.br_pincode AS pincode
-              FROM public."MB008003" b
+              FROM public."MB002002" b
              WHERE b.branch_code = ?
             """, customer.get("homeBranch"));
 
@@ -172,7 +172,7 @@ public class CustomerMeService {
                    a.modified_on AS "modifiedAt",
                    a.synced_on AS "coreBankingSyncedAt"
               FROM public."MB002003" a
-              LEFT JOIN public."MB008003" b
+              LEFT JOIN public."MB002002" b
                      ON b.branch_code = a.branch_code
               LEFT JOIN public."MB010002" bal
                      ON bal.account_no = a.account_no

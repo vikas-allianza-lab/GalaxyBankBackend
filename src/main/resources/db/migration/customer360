@@ -6,7 +6,7 @@ SELECT
     u.user_type,
     u.status
 FROM public."MB001001" u
-JOIN public.mb001001cr cr
+JOIN public."MB001004" cr
     ON cr.customer_id = u.customer_no
 WHERE u.user_type = 'CU'
   AND u.status = 'ACTIVE';

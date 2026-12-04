@@ -1,7 +1,7 @@
 -- Admin / Staff Control Panel login email OTP challenge storage.
 -- Safe to run multiple times. AuthController also creates this table on startup.
 
-CREATE TABLE IF NOT EXISTS public.portal_login_otp_challenges (
+CREATE TABLE IF NOT EXISTS public."MB008008" (
     challenge_id varchar(36) PRIMARY KEY,
     user_id bigint NOT NULL,
     otp_hash varchar(100) NOT NULL,
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.portal_login_otp_challenges (
 );
 
 CREATE INDEX IF NOT EXISTS idx_portal_login_otp_user
-    ON public.portal_login_otp_challenges(user_id);
+    ON public."MB008008"(user_id);
 
 CREATE INDEX IF NOT EXISTS idx_portal_login_otp_expiry
-    ON public.portal_login_otp_challenges(expires_at);
+    ON public."MB008008"(expires_at);

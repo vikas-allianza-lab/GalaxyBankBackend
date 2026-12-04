@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS public."MB004011" (
 
     CONSTRAINT fk_mb004011_customer
         FOREIGN KEY (customer_no)
-        REFERENCES public.mb001001cr(customer_id),
+        REFERENCES public."MB001004"(customer_id),
 
     CONSTRAINT fk_mb004011_created
         FOREIGN KEY (created_by)
@@ -93,7 +93,7 @@ CREATE TABLE IF NOT EXISTS public."MB004012" (
 
     CONSTRAINT fk_mb004012_customer
         FOREIGN KEY (customer_no)
-        REFERENCES public.mb001001cr(customer_id)
+        REFERENCES public."MB001004"(customer_id)
 );
 
 CREATE INDEX IF NOT EXISTS idx_mb004012_beneficiary

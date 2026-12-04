@@ -67,7 +67,7 @@ public class RequestDocumentService {
         if (spec == null || module == null) throw new IllegalArgumentException("No request document is defined for module " + moduleKey);
 
         Map<String, Object> row = db.queryForMap("select t.*, b.branch_name as _branch_name from " + module.qualified()
-                + " t left join public.\"MB008003\" b on b.branch_code = t.branch_code where t.id = ?", id);
+                + " t left join public.\"MB002002\" b on b.branch_code = t.branch_code where t.id = ?", id);
 
         String customerNo = val(row, "customer_no");
         String branch = val(row, "_branch_name");

@@ -31,7 +31,7 @@ public class PaymentDocumentService {
     public PaymentDocumentService(JdbcTemplate db, ObjectProvider<JavaMailSender> mailSender) { this.db=db; this.mailSender=mailSender; }
 
     public Path generateAndEmail(long id) {
-        Map<String,Object> r=db.queryForMap("select t.*, b.branch_name as _branch_name from public.\"MB004001\" t left join public.\"MB008003\" b on b.branch_code=t.branch_code where t.id=?", id);
+        Map<String,Object> r=db.queryForMap("select t.*, b.branch_name as _branch_name from public.\"MB004001\" t left join public.\"MB002002\" b on b.branch_code=t.branch_code where t.id=?", id);
         String customerNo=val(r,"customer_no"), account=val(r,"account_no"), branch=val(r,"_branch_name"), mode=val(r,"pay_mode");
         if (branch.isBlank()) branch = lookupBranchName(val(r,"branch_code"));
         mode = mode.trim().toUpperCase(Locale.ROOT);
@@ -88,7 +88,7 @@ public class PaymentDocumentService {
 
     private String lookupBranchName(String branchCode) {
         if (branchCode == null || branchCode.isBlank()) return "";
-        try { return db.queryForObject("select branch_name from public.\"MB008003\" where branch_code = ?", String.class, branchCode); }
+        try { return db.queryForObject("select branch_name from public.\"MB002002\" where branch_code = ?", String.class, branchCode); }
         catch (Exception e) { LOG.warning("Branch name lookup failed for code=" + branchCode + ": " + e.getMessage()); return branchCode; }
     }
     private String beneficiaryMobile(Map<String,Object> row) {

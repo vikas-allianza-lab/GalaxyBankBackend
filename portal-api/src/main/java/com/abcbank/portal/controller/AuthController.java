@@ -162,8 +162,8 @@ public class AuthController {
                         .readTree(themes.get(0)).path("name").asText("");
                 String userBranch = Objects.toString(u.get("branch"), "");
                 List<String> userBanks = db.query(
-                        "select k.bank_name from public.\"MB008003\" b " +
-                                "join public.\"MB008002\" k on k.bank_code=b.bank_code " +
+                        "select k.bank_name from public.\"MB002002\" b " +
+                                "join public.\"MB002001\" k on k.bank_code=b.bank_code " +
                                 "where b.branch_code=?",
                         (rs, n) -> rs.getString(1), userBranch);
 

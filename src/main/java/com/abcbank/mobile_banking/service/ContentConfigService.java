@@ -19,7 +19,7 @@ public class ContentConfigService {
         this.jdbc = jdbc;
     }
 
-    // CNT-01: Bank information from MB008002
+    // CNT-01: Bank information from MB002001
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getBankInfo() {
 
@@ -29,7 +29,7 @@ public class ContentConfigService {
                    address, add1, add2, add3,
                    city, state, pincode,
                    working_time_from, working_time_to
-              FROM public."MB008002"
+              FROM public."MB002001"
              ORDER BY bank_name
             """);
     }

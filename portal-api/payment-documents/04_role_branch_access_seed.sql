@@ -67,7 +67,7 @@ END $$;
 
 
 -- Ensure the role catalogue exists before inserting built-in roles.
-CREATE TABLE IF NOT EXISTS public.portal_access_roles (
+CREATE TABLE IF NOT EXISTS public."MB008005" (
     id varchar(64) PRIMARY KEY,
     role_name varchar(60) NOT NULL UNIQUE,
     description varchar(250) NOT NULL,
@@ -81,14 +81,14 @@ CREATE TABLE IF NOT EXISTS public.portal_access_roles (
 );
 
 -- Built-in role catalogue entries for the portal's Manage Access screen.
-INSERT INTO public.portal_access_roles(id, role_name, description, active, system_role, permissions)
+INSERT INTO public."MB008005"(id, role_name, description, active, system_role, permissions)
 SELECT v.id, v.role_name, v.description, true, true, '[]'::jsonb
   FROM (VALUES
     ('BASE-SUPER-ADMIN', 'Super Admin', 'Full platform administration across all banks and branches.'),
     ('BASE-BANK-ADMIN', 'Bank Admin', 'Bank staff role; branch-scoped and controlled by Maker or Checker system role.'),
     ('BASE-BANK-USER', 'Bank User', 'Bank user role; branch-scoped and controlled by Maker or Checker system role.')
   ) AS v(id, role_name, description)
- WHERE NOT EXISTS (SELECT 1 FROM public.portal_access_roles r WHERE lower(r.role_name)=lower(v.role_name));
+ WHERE NOT EXISTS (SELECT 1 FROM public."MB008005" r WHERE lower(r.role_name)=lower(v.role_name));
 
 -- Demo Super Admin + four STAFF role combinations. Existing users are not overwritten.
 WITH branch_rows AS (

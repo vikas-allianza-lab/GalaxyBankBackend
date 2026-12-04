@@ -21,7 +21,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 
 /**
- * Bank Master (MB008002) and Branch Master (MB008003).
+ * Bank Master (MB002001) and Branch Master (MB002002).
  *
  *  - Everyone with a portal role can read; only ADMIN / SUPER_ADMIN can create or edit.
  *  - Only the fields listed below can be written; values are validated and bound as parameters.
@@ -98,16 +98,16 @@ public class MastersController {
                                          @RequestParam(defaultValue = "50") int pageSize,
                                          @RequestParam(required = false) String search, Authentication auth) {
         Who caller = who(auth);
-        Set<String> cols = columns("MB008002");
+        Set<String> cols = columns("MB002001");
         int size = Math.min(Math.max(pageSize, 1), 200), pg = Math.max(page, 1);
         List<Object> args = new ArrayList<>();
         String where = searchClause(search, args, "b.bank_code", "b.bank_name", "b.bank_type", "b.city", "b.ifsc_code::text");
-        if (!caller.admin()) { where += (where.isBlank() ? " where " : " and ") + "exists (select 1 from public.\"MB008003\" bx where bx.bank_code=b.bank_code and bx.branch_code=?)"; args.add(caller.branch()); }
+        if (!caller.admin()) { where += (where.isBlank() ? " where " : " and ") + "exists (select 1 from public.\"MB002002\" bx where bx.bank_code=b.bank_code and bx.branch_code=?)"; args.add(caller.branch()); }
         args.add(size);
         args.add((long) (pg - 1) * size);
         List<Map<String, Object>> rows = db.queryForList(
-                "select b.*, (select count(*) from public.\"MB008003\" x where x.bank_code = b.bank_code) as _branches, count(*) over() as _total "
-                        + "from public.\"MB008002\" b" + where + " order by b.bank_name limit ? offset ?", args.toArray());
+                "select b.*, (select count(*) from public.\"MB002002\" x where x.bank_code = b.bank_code) as _branches, count(*) over() as _total "
+                        + "from public.\"MB002001\" b" + where + " order by b.bank_name limit ? offset ?", args.toArray());
         return page(rows, BANK, cols, pg, size, true);
     }
 
@@ -115,28 +115,27 @@ public class MastersController {
     public Map<String, Object> getBank(@PathVariable String code, Authentication auth) {
         Who caller = who(auth);
         List<Object> args = new ArrayList<>(List.of(code));
-        String scope = caller.admin() ? "" : " and exists (select 1 from public.\"MB008003\" bx where bx.bank_code=b.bank_code and bx.branch_code=?)";
+        String scope = caller.admin() ? "" : " and exists (select 1 from public.\"MB002002\" bx where bx.bank_code=b.bank_code and bx.branch_code=?)";
         if (!caller.admin()) args.add(caller.branch());
         List<Map<String, Object>> rows = db.queryForList(
-                "select b.*, (select count(*) from public.\"MB008003\" x where x.bank_code = b.bank_code) as _branches "
-                        + "from public.\"MB008002\" b where b.bank_code = ?" + scope, args.toArray());
+                "select b.*, (select count(*) from public.\"MB002002\" x where x.bank_code = b.bank_code) as _branches "
+                        + "from public.\"MB002001\" b where b.bank_code = ?" + scope, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Bank not found.");
-        return bankRecord(rows.get(0), columns("MB008002"));
+        return bankRecord(rows.get(0), columns("MB002001"));
     }
 
     @PostMapping("/banks")
     @Transactional
     public ResponseEntity<Map<String, Object>> createBank(@RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
         Who who = writer(auth);
-        Set<String> cols = columns("MB008002");
+        Set<String> cols = columns("MB002001");
         Map<String, String> errors = new LinkedHashMap<>();
         Map<String, Object> v = parse(BANK, cols, body, true, errors);
         checkHours(v, errors);
-        if (errors.isEmpty()) checkSponsor(v.get("sponsor_bank"), (String) v.get("bank_code"), errors);
         fail(errors);
         v.put("created_by", who.id());
-        List<Map<String, Object>> rows = write("insert into public.\"MB008002\" (" + quoted(v.keySet()) + ") values ("
-                        + String.join(",", Collections.nCopies(v.size(), "?")) + ")", v.values().toArray(), "MB008002", null);
+        List<Map<String, Object>> rows = write("insert into public.\"MB002001\" (" + quoted(v.keySet()) + ") values ("
+                        + String.join(",", Collections.nCopies(v.size(), "?")) + ")", v.values().toArray(), "MB002001", null);
         syncBankTheme(Objects.toString(v.get("bank_code")), Objects.toString(v.get("bank_name")), true);
         audit(who, http, "CREATE", "bank-master", "code=" + v.get("bank_code"));
         return ResponseEntity.status(HttpStatus.CREATED).body(bankRecord(rows.get(0), cols));
@@ -146,15 +145,14 @@ public class MastersController {
     @Transactional
     public Map<String, Object> updateBank(@PathVariable String code, @RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
         Who who = writer(auth);
-        Set<String> cols = columns("MB008002");
+        Set<String> cols = columns("MB002001");
         Map<String, String> errors = new LinkedHashMap<>();
         Map<String, Object> v = parse(BANK, cols, body, false, errors);
         checkHours(v, errors);
-        if (errors.isEmpty()) checkSponsor(v.get("sponsor_bank"), code, errors);
         if (v.containsKey("bank_name") && v.get("bank_name") == null) errors.put("name", "Bank name is required.");
         fail(errors);
         if (v.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "No editable fields were supplied.");
-        List<Map<String, Object>> rows = update("MB008002", "bank_code", code, v, who);
+        List<Map<String, Object>> rows = update("MB002001", "bank_code", code, v, who);
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Bank not found.");
         String currentName = Objects.toString(v.getOrDefault("bank_name", rows.get(0).get("bank_name")), "");
         syncBankTheme(code, currentName, false);
@@ -162,7 +160,7 @@ public class MastersController {
         return bankRecord(rows.get(0), cols);
     }
 
-    /** Keeps one theme record linked to each bank master record. Bank ID is bank_code in MB008002. */
+    /** Keeps one theme record linked to each bank master record. Bank ID is bank_code in MB002001. */
     private void syncBankTheme(String bankCode, String bankName, boolean created) {
         db.execute("create table if not exists public.\"MB008007\" (code varchar(100) primary key, theme_json text not null, updated_at timestamptz default now())");
         db.execute("alter table public.\"MB008007\" add column if not exists bank_id varchar(100)");
@@ -203,7 +201,7 @@ public class MastersController {
                                             @RequestParam(required = false) String search,
                                             @RequestParam(required = false) String status, Authentication auth) {
         Who caller = who(auth);
-        Set<String> cols = columns("MB008003");
+        Set<String> cols = columns("MB002002");
         int size = Math.min(Math.max(pageSize, 1), 200), pg = Math.max(page, 1);
         if ("inactive".equalsIgnoreCase(status)) {
             // The branch table has no status column: every branch is active.
@@ -215,14 +213,14 @@ public class MastersController {
         args.add(size);
         args.add((long) (pg - 1) * size);
         List<Map<String, Object>> rows = db.queryForList(
-                "select b.*, " + BRANCH_EXTRAS + ", count(*) over() as _total from public.\"MB008003\" b" + where
+                "select b.*, " + BRANCH_EXTRAS + ", count(*) over() as _total from public.\"MB002002\" b" + where
                         + " order by b.branch_name limit ? offset ?", args.toArray());
         return page(rows, BRANCH, cols, pg, size, false);
     }
 
     private static final String BRANCH_EXTRAS =
             "(select count(distinct a.customer_no) from public.\"MB002003\" a where a.branch_code = b.branch_code) as _customers, "
-                    + "(select k.bank_name from public.\"MB008002\" k where k.bank_code = b.bank_code) as _bank_name";
+                    + "(select k.bank_name from public.\"MB002001\" k where k.bank_code = b.bank_code) as _bank_name";
 
     @GetMapping("/branches/{code}")
     public Map<String, Object> getBranch(@PathVariable String code, Authentication auth) {
@@ -231,33 +229,33 @@ public class MastersController {
         String scope = caller.admin() ? "" : " and b.branch_code = ?";
         if (!caller.admin()) args.add(caller.branch());
         List<Map<String, Object>> rows = db.queryForList(
-                "select b.*, " + BRANCH_EXTRAS + " from public.\"MB008003\" b where b.branch_code = ?" + scope, args.toArray());
+                "select b.*, " + BRANCH_EXTRAS + " from public.\"MB002002\" b where b.branch_code = ?" + scope, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Branch not found.");
-        return branchRecord(rows.get(0), columns("MB008003"));
+        return branchRecord(rows.get(0), columns("MB002002"));
     }
 
     @PostMapping("/branches")
     @Transactional
     public ResponseEntity<Map<String, Object>> createBranch(@RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
         Who who = writer(auth);
-        Set<String> cols = columns("MB008003");
+        Set<String> cols = columns("MB002002");
         Map<String, String> errors = new LinkedHashMap<>();
         Map<String, Object> v = parse(BRANCH, cols, body, true, errors);
         if (errors.isEmpty()) {
             Object bank = v.get("bank_code");
             if (bank == null) {
-                List<String> banks = db.query("select bank_code from public.\"MB008002\" order by bank_code limit 2", (rs, n) -> rs.getString(1));
+                List<String> banks = db.query("select bank_code from public.\"MB002001\" order by bank_code limit 2", (rs, n) -> rs.getString(1));
                 if (banks.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "Create a bank in Bank Master first.");
                 if (banks.size() > 1) errors.put("bankCode", "Select the bank this branch belongs to.");
                 else v.put("bank_code", banks.get(0));
-            } else if (count("select count(*) from public.\"MB008002\" where bank_code = ?", bank) == 0) {
+            } else if (count("select count(*) from public.\"MB002001\" where bank_code = ?", bank) == 0) {
                 errors.put("bankCode", "Bank not found.");
             }
         }
         fail(errors);
         v.put("created_by", who.id());
-        List<Map<String, Object>> rows = write("insert into public.\"MB008003\" (" + quoted(v.keySet()) + ") values ("
-                        + String.join(",", Collections.nCopies(v.size(), "?")) + ")", v.values().toArray(), "MB008003", BRANCH_EXTRAS_CTE);
+        List<Map<String, Object>> rows = write("insert into public.\"MB002002\" (" + quoted(v.keySet()) + ") values ("
+                        + String.join(",", Collections.nCopies(v.size(), "?")) + ")", v.values().toArray(), "MB002002", BRANCH_EXTRAS_CTE);
         audit(who, http, "CREATE", "branch-master", "code=" + v.get("branch_code"));
         return ResponseEntity.status(HttpStatus.CREATED).body(branchRecord(rows.get(0), cols));
     }
@@ -266,14 +264,14 @@ public class MastersController {
     @Transactional
     public Map<String, Object> updateBranch(@PathVariable String code, @RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
         Who who = writer(auth);
-        Set<String> cols = columns("MB008003");
+        Set<String> cols = columns("MB002002");
         Map<String, String> errors = new LinkedHashMap<>();
         Map<String, Object> v = parse(BRANCH, cols, body, false, errors);
         if (v.containsKey("branch_name") && v.get("branch_name") == null) errors.put("name", "Branch name is required.");
         if (v.containsKey("ifsc_code") && v.get("ifsc_code") == null) errors.put("ifsc", "IFSC code is required.");
         fail(errors);
         if (v.isEmpty()) throw new ApiException(HttpStatus.BAD_REQUEST, "No editable fields were supplied.");
-        List<Map<String, Object>> rows = update("MB008003", "branch_code", code, v, who);
+        List<Map<String, Object>> rows = update("MB002002", "branch_code", code, v, who);
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Branch not found.");
         audit(who, http, "UPDATE", "branch-master", "code=" + code + " fields=" + String.join(",", v.keySet()));
         return branchRecord(rows.get(0), cols);
@@ -281,7 +279,7 @@ public class MastersController {
 
     private static final String BRANCH_EXTRAS_CTE =
             "(select count(distinct a.customer_no) from public.\"MB002003\" a where a.branch_code = r.branch_code) as _customers, "
-                    + "(select k.bank_name from public.\"MB008002\" k where k.bank_code = r.bank_code) as _bank_name";
+                    + "(select k.bank_name from public.\"MB002001\" k where k.bank_code = r.bank_code) as _bank_name";
 
     // ================================================================== caller
 
@@ -312,7 +310,7 @@ public class MastersController {
         Map<String, Set<String>> c = columnCache;
         if (c == null) {
             Map<String, Set<String>> tmp = new HashMap<>();
-            db.query("select table_name, column_name from information_schema.columns where table_schema='public' and table_name in ('MB008002','MB008003')",
+            db.query("select table_name, column_name from information_schema.columns where table_schema='public' and table_name in ('MB002001','MB002002')",
                     (RowCallbackHandler) rs -> tmp.computeIfAbsent(rs.getString(1), k -> new HashSet<>()).add(rs.getString(2)));
             if (!tmp.isEmpty()) columnCache = tmp;
             c = tmp;
@@ -345,7 +343,7 @@ public class MastersController {
     private List<Map<String, Object>> write(String insertSql, Object[] args, String table, String extras) {
         try {
             String select = extras == null
-                    ? "select r.*, (select count(*) from public.\"MB008003\" x where x.bank_code = r.bank_code) as _branches from ins r"
+                    ? "select r.*, (select count(*) from public.\"MB002002\" x where x.bank_code = r.bank_code) as _branches from ins r"
                     : "select r.*, " + extras + " from ins r";
             return db.queryForList("with ins as (" + insertSql + " returning *) " + select, args);
         } catch (DuplicateKeyException e) {
@@ -364,8 +362,8 @@ public class MastersController {
         args.add(who.id());
         sets.add("\"modified_on\" = now()");
         args.add(code);
-        String extras = table.equals("MB008002")
-                ? "(select count(*) from public.\"MB008003\" x where x.bank_code = r.bank_code) as _branches"
+        String extras = table.equals("MB002001")
+                ? "(select count(*) from public.\"MB002002\" x where x.bank_code = r.bank_code) as _branches"
                 : BRANCH_EXTRAS_CTE;
         try {
             return db.queryForList("with upd as (update public.\"" + table + "\" set " + String.join(", ", sets)
@@ -435,14 +433,6 @@ public class MastersController {
     private void checkHours(Map<String, Object> v, Map<String, String> errors) {
         if (v.get("working_time_from") instanceof LocalTime a && v.get("working_time_to") instanceof LocalTime b && !b.isAfter(a)) {
             errors.put("workingTo", "Working end time must be after start time.");
-        }
-    }
-
-    private void checkSponsor(Object sponsor, String ownCode, Map<String, String> errors) {
-        if (sponsor == null) return;
-        if (sponsor.equals(ownCode)) { errors.put("sponsorBank", "A bank cannot be its own sponsor."); return; }
-        if (count("select count(*) from public.\"MB008002\" where bank_code = ?", sponsor) == 0) {
-            errors.put("sponsorBank", "Sponsor bank must be an existing bank code.");
         }
     }
 

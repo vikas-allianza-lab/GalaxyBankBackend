@@ -52,7 +52,7 @@ public class PushNotificationsController {
         this.tx = new TransactionTemplate(tm);
     }
 
-    private static final String SELECT = "select n.*, b.branch_name from public.\"MB003003\" n left join public.\"MB008003\" b on b.branch_code = n.branch_code";
+    private static final String SELECT = "select n.*, b.branch_name from public.\"MB003003\" n left join public.\"MB002002\" b on b.branch_code = n.branch_code";
 
     @GetMapping
     public Map<String, Object> list(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "50") int pageSize,
@@ -76,7 +76,7 @@ public class PushNotificationsController {
         args.add(size);
         args.add((long) (pg - 1) * size);
         List<Map<String, Object>> rows = db.queryForList("select n.*, b.branch_name, count(*) over() as _total from public.\"MB003003\" n "
-                + "left join public.\"MB008003\" b on b.branch_code = n.branch_code" + where
+                + "left join public.\"MB002002\" b on b.branch_code = n.branch_code" + where
                 + " order by coalesce(n.sent_on, n.scheduled_for, n.created_on) desc, n.id desc limit ? offset ?", args.toArray());
         long total = 0;
         List<Map<String, Object>> items = new ArrayList<>();
@@ -292,7 +292,7 @@ public class PushNotificationsController {
     private String resolveBranch(String wanted, Map<String, String> errors) {
         if (wanted.isEmpty()) { errors.put("branch", "Select a branch."); return null; }
         if (wanted.equalsIgnoreCase("ALL") || wanted.equalsIgnoreCase("All branches")) return null;
-        List<String> codes = db.query("select branch_code from public.\"MB008003\" where upper(branch_code) = upper(?) or upper(branch_name) = upper(?) "
+        List<String> codes = db.query("select branch_code from public.\"MB002002\" where upper(branch_code) = upper(?) or upper(branch_name) = upper(?) "
                 + "order by (upper(branch_code) = upper(?)) desc limit 1", (rs, i) -> rs.getString(1), wanted, wanted, wanted);
         if (codes.isEmpty()) { errors.put("branch", "Unknown branch."); return null; }
         return codes.get(0);
