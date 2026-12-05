@@ -14,10 +14,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.abcbank.mobile_banking.dto.request.EmiPaymentRequest;
 import com.abcbank.mobile_banking.dto.request.LoanLeadRequest;
 import com.abcbank.mobile_banking.service.LoanLeadQueryService;
-import com.abcbank.mobile_banking.service.LoanPaymentService;
 
 import jakarta.validation.Valid;
 
@@ -26,13 +24,9 @@ import jakarta.validation.Valid;
 public class LoanLeadQueryController {
 
     private final LoanLeadQueryService service;
-    private final LoanPaymentService loanPaymentService;
 
-    public LoanLeadQueryController(
-            LoanLeadQueryService service,
-            LoanPaymentService loanPaymentService) {
+    public LoanLeadQueryController(LoanLeadQueryService service) {
         this.service = service;
-        this.loanPaymentService = loanPaymentService;
     }
 
     // Validate logged-in customer
@@ -61,44 +55,6 @@ public class LoanLeadQueryController {
         return ResponseEntity.ok(
                 service.getLoanHistory(getCustomerNo(authentication))
         );
-    }
-
-    // EMI: Display loan and EMI details
-    @GetMapping("/emi-details")
-    public ResponseEntity<Map<String, Object>> getEmiDetails(
-            Authentication authentication) {
-
-        return ResponseEntity.ok(
-                service.getEmiDetails(getCustomerNo(authentication))
-        );
-    }
-
-    // EMI: Display available debit accounts
-    @GetMapping("/debit-accounts")
-    public ResponseEntity<Map<String, Object>> getEmiDebitAccounts(
-            Authentication authentication) {
-
-        return ResponseEntity.ok(
-                service.getEmiDebitAccounts(getCustomerNo(authentication))
-        );
-    }
-
-    // EMI-03: Create EMI payment request
-    @PostMapping("/emi-payments")
-    public ResponseEntity<Map<String, Object>> createEmiPayment(
-            Authentication authentication,
-            @Valid @RequestBody EmiPaymentRequest request) {
-
-        String customerNo = getCustomerNo(authentication);
-
-        Map<String, Object> response =
-                loanPaymentService.createEmiPayment(
-                        customerNo,
-                        request
-                );
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(response);
     }
 
     // Get previously used loan product codes
@@ -145,7 +101,8 @@ public class LoanLeadQueryController {
 
         return ResponseEntity.ok(
                 service.getLoanApplication(
-                        getCustomerNo(authentication), id
+                        getCustomerNo(authentication),
+                        id
                 )
         );
     }
@@ -157,20 +114,6 @@ public class LoanLeadQueryController {
 
         return ResponseEntity.ok(
                 service.getLoanHistory(getCustomerNo(authentication))
-        );
-    }
-
-    // Get EMI payment request history
-    @GetMapping("/history/{loanAccountNo}/emi-requests")
-    public ResponseEntity<Map<String, Object>> getEmiRequests(
-            Authentication authentication,
-            @PathVariable String loanAccountNo) {
-
-        return ResponseEntity.ok(
-                service.getEmiRequests(
-                        getCustomerNo(authentication),
-                        loanAccountNo
-                )
         );
     }
 }
