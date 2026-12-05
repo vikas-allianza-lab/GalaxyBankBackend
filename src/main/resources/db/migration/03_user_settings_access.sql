@@ -1,3 +1,4 @@
+-- SQLBook: Code
 -- Allianza Portal: user management, password and role/screen access support.
 -- Run once against the same PostgreSQL database that contains MB001001 and MB001002.
 
@@ -40,3 +41,63 @@ ON CONFLICT (role_name) DO NOTHING;
 ALTER TABLE public."MB001001"
     ALTER COLUMN idle_timeout TYPE integer
     USING idle_timeout::integer;
+
+
+
+    CREATE OR REPLACE FUNCTION public.fn_usermaster_after_insert()
+RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+    v_branch_code text;
+    v_gender      text;
+BEGIN
+    IF NEW.user_type <> 'CU' THEN RETURN NEW; END IF;
+
+    -- MB001004: customer master
+    INSERT INTO public."MB001004"
+        (customer_id, user_id, eligible_for_mobile_banking, registered_mobile)
+    VALUES (NEW.customer_no, NEW.user_id, TRUE, NEW.mobile)
+    ON CONFLICT DO NOTHING;
+
+    -- MB002003: account master
+    IF NEW.account_no IS NOT NULL THEN
+        SELECT branch_code INTO v_branch_code FROM public."MB002002"
+         WHERE branch_code = NEW.branch OR lower(branch_name) = lower(NEW.branch) LIMIT 1;
+        IF v_branch_code IS NULL THEN
+            RAISE EXCEPTION 'Branch "%" not found in MB002002', NEW.branch;
+        END IF;
+        INSERT INTO public."MB002003"
+            (account_no, customer_no, branch_code, account_type, account_status)
+        VALUES (NEW.account_no, NEW.customer_no, v_branch_code, 'SAVINGS', NEW.status)
+        ON CONFLICT DO NOTHING;
+    END IF;
+
+    -- MB003002: contact details
+    INSERT INTO public."MB003002" (customer_no, mobile, email, is_active, created_by)
+    SELECT NEW.customer_no, NEW.mobile, NEW.email, TRUE, NEW.user_id
+     WHERE NOT EXISTS (SELECT 1 FROM public."MB003002" c
+                        WHERE c.customer_no = NEW.customer_no AND c.is_active);
+
+    -- MB001010: profile, always created directly (never overwritten if it exists)
+    IF NEW.gender IS NULL OR NEW.address IS NULL OR NEW.city IS NULL
+       OR NEW.state IS NULL OR NEW.pincode IS NULL THEN
+        RAISE EXCEPTION 'MB001010 profile needs gender, address, city, state and pincode in MB001001';
+    END IF;
+
+    v_gender := initcap(trim(NEW.gender));            -- male -> Male
+    IF v_gender NOT IN ('Female','Male','Other') THEN
+        RAISE EXCEPTION 'gender must be Male, Female or Other (got "%")', NEW.gender;
+    END IF;
+
+    -- add the state to the states list if it is missing, so the foreign key passes
+    INSERT INTO public."MB010004" (state_name)
+    SELECT NEW.state
+     WHERE NOT EXISTS (SELECT 1 FROM public."MB010004" WHERE state_name = NEW.state);
+
+    INSERT INTO public."MB001010"
+        (customer_no, gender, address, city, state, pincode, modified_by)
+    VALUES (NEW.customer_no, v_gender, NEW.address, NEW.city,
+            NEW.state, NEW.pincode, NEW.user_id)
+    ON CONFLICT (customer_no) DO NOTHING;
+
+    RETURN NEW;
+END $$;
