@@ -31,9 +31,14 @@ public class DepositService {
             new MathContext(18, RoundingMode.HALF_UP);
 
     private final DepositRepository repository;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
-    public DepositService(DepositRepository repository) {
+    public DepositService(DepositRepository repository,
+            RequestNotificationService notificationService) {
         this.repository = repository;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     private Long userId(String customerNo) {
@@ -183,6 +188,12 @@ public class DepositService {
                 maker,
                 Date.valueOf(maturityDate),
                 maturityValue);
+
+        // ADDED - MB003001 NOTIFICATION: FD/RD opening request saved.
+        notificationService.createRequestNotification(
+                customerNo, String.valueOf(debit.get("branch_code")),
+                type + " opening request #" + id + " submitted successfully.",
+                "SERVICE_REQUEST", type + "_OPEN", id);
 
         return new DepositResponse(
                 type + " opening request submitted successfully",
@@ -377,6 +388,12 @@ public class DepositService {
                 req.beneficiaryIfsc(),
                 req.remarks(),
                 maker);
+
+        // ADDED - MB003001 NOTIFICATION: FD/RD closure request saved.
+        notificationService.createRequestNotification(
+                customerNo, String.valueOf(settlement.get("branch_code")),
+                type + " closure request #" + requestId + " submitted successfully.",
+                "SERVICE_REQUEST", type + "_CLOSE", requestId);
 
         Map<String, Object> result = new LinkedHashMap<>();
 

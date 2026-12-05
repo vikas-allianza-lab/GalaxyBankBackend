@@ -18,9 +18,14 @@ import com.abcbank.mobile_banking.repository.NomineeRepository;
 public class NomineeService {
 
     private final NomineeRepository repository;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
-    public NomineeService(NomineeRepository repository) {
+    public NomineeService(NomineeRepository repository,
+            RequestNotificationService notificationService) {
         this.repository = repository;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     private Long getUserId(String customerNo) {
@@ -130,6 +135,12 @@ public class NomineeService {
             request.getGuardianName(),
             userId
         );
+
+        // ADDED - MB003001 NOTIFICATION: nominee record saved.
+        notificationService.createRequestNotification(
+            customerNo, String.valueOf(account.get("branch_code")),
+            "Nominee addition request #" + nomineeId + " submitted successfully.",
+            "SERVICE_REQUEST", "NOMINEE", nomineeId);
 
         Map<String, Object> nominee =
             repository.findById(nomineeId, customerNo)

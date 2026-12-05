@@ -15,9 +15,14 @@ import com.abcbank.mobile_banking.dto.response.StopPaymentResponse;
 public class StopPaymentService {
 
     private final JdbcTemplate jdbc;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
-    public StopPaymentService(JdbcTemplate jdbc) {
+    public StopPaymentService(JdbcTemplate jdbc,
+            RequestNotificationService notificationService) {
         this.jdbc = jdbc;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -88,7 +93,7 @@ public class StopPaymentService {
         }
 
         // 4. Insert stop payment request
-        return jdbc.queryForObject("""
+        StopPaymentResponse response = jdbc.queryForObject("""
             INSERT INTO public."MB004003" (
                 branch_code,
                 customer_no,
@@ -144,5 +149,12 @@ public class StopPaymentService {
             request.reason(),
             createdBy
         );
+
+        // ADDED - MB003001 NOTIFICATION: stop-payment request saved.
+        notificationService.createRequestNotification(
+                customerId, String.valueOf(account.get("branch_code")),
+                "Stop payment request #" + response.id() + " submitted successfully.",
+                "SERVICE_REQUEST", "STOP_PAYMENT", response.id());
+        return response;
     }
 }

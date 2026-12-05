@@ -18,9 +18,14 @@ import com.abcbank.mobile_banking.dto.request.LoanLeadRequest;
 public class LoanLeadQueryService {
 
     private final JdbcTemplate jdbc;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
-    public LoanLeadQueryService(JdbcTemplate jdbc) {
+    public LoanLeadQueryService(JdbcTemplate jdbc,
+            RequestNotificationService notificationService) {
         this.jdbc = jdbc;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     // LON-07: GET PREVIOUSLY USED PRODUCT CODES
@@ -366,6 +371,12 @@ public class LoanLeadQueryService {
             request.householdExpense(),
             createdBy
         );
+
+        // ADDED - MB003001 NOTIFICATION: fresh loan application saved.
+        notificationService.createRequestNotification(
+                customerNo, branchCode,
+                "Fresh loan application request #" + application.get("request_id") + " submitted successfully.",
+                "SERVICE_REQUEST", "LOAN_APPLICATION", application.get("request_id"));
 
         // 16. Prepare response
         Map<String, Object> response = new LinkedHashMap<>();

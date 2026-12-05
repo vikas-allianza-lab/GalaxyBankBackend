@@ -34,9 +34,14 @@ public class LoanPaymentService {
             );
 
     private final JdbcTemplate jdbc;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
-    public LoanPaymentService(JdbcTemplate jdbc) {
+    public LoanPaymentService(JdbcTemplate jdbc,
+            RequestNotificationService notificationService) {
         this.jdbc = jdbc;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     // ------------------------------------------------
@@ -352,6 +357,12 @@ public class LoanPaymentService {
 
                 userId
         );
+
+        // ADDED - MB003001 NOTIFICATION: EMI payment request saved.
+        notificationService.createRequestNotification(
+                customerNo, String.valueOf(debit.get("branch_code")),
+                "EMI payment request #" + requestId + " submitted successfully.",
+                "SERVICE_REQUEST", "EMI_PAYMENT", requestId);
 
         // 8. Return response
 

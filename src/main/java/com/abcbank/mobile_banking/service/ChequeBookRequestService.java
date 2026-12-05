@@ -16,9 +16,14 @@ import com.abcbank.mobile_banking.dto.response.ChequeBookResponse;
 public class ChequeBookRequestService {
 
     private final JdbcTemplate jdbc;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
-    public ChequeBookRequestService(JdbcTemplate jdbc) {
+    public ChequeBookRequestService(JdbcTemplate jdbc,
+            RequestNotificationService notificationService) {
         this.jdbc = jdbc;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     @Transactional
@@ -150,7 +155,7 @@ public class ChequeBookRequestService {
         }
 
         // 7. Insert cheque book request
-        return jdbc.queryForObject("""
+        ChequeBookResponse response = jdbc.queryForObject("""
             INSERT INTO public."MB004002" (
                 branch_code,
                 customer_no,
@@ -195,5 +200,12 @@ public class ChequeBookRequestService {
                 delivery,
                 createdBy
         );
+
+        // ADDED - MB003001 NOTIFICATION: cheque-book request saved.
+        notificationService.createRequestNotification(
+                normalizedCustomerId, String.valueOf(account.get("branch_code")),
+                "Cheque book request #" + response.id() + " submitted successfully.",
+                "SERVICE_REQUEST", "CHEQUE_BOOK", response.id());
+        return response;
     }
 }

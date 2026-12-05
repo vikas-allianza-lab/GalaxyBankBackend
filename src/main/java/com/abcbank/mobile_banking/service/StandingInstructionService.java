@@ -22,9 +22,14 @@ public class StandingInstructionService {
 
     private static final ZoneId BANK_ZONE = ZoneId.of("Asia/Kolkata");
     private final StandingInstructionRepository repository;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
-    public StandingInstructionService(StandingInstructionRepository repository) {
+    public StandingInstructionService(StandingInstructionRepository repository,
+            RequestNotificationService notificationService) {
         this.repository = repository;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     private Long userIdFor(String customerNo) {
@@ -136,6 +141,12 @@ public class StandingInstructionService {
                 request.creditAccountId(),
                 creditStatus,
                 userId);
+
+        // ADDED - MB003001 NOTIFICATION: request insert completed.
+        notificationService.createRequestNotification(
+                customerNo, String.valueOf(debit.get("branch_code")),
+                "Standing instruction request #" + requestId + " submitted successfully.",
+                "SERVICE_REQUEST", "STANDING_INSTRUCTION", requestId);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Standing instruction request submitted successfully");

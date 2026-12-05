@@ -24,6 +24,8 @@ import com.abcbank.mobile_banking.repository.KycRepository;
 public class KycService {
 
     private final KycRepository repository;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
     @Value("${app.kyc.storage-location:uploads/kyc}")
     private String storageLocation;
@@ -45,13 +47,16 @@ public class KycService {
             "SELFIE"
     );
 
-    public KycService(KycRepository repository) {
+    public KycService(KycRepository repository,
+            RequestNotificationService notificationService) {
         this.repository = repository;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
-    private void validateAccount(String customerNo, String accountNo) {
+    private Map<String, Object> validateAccount(String customerNo, String accountNo) {
         try {
-            repository.findAccount(customerNo, accountNo);
+            return repository.findAccount(customerNo, accountNo);
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage());
         }
@@ -341,7 +346,7 @@ public class KycService {
             String customerNo,
             String accountNo) {
 
-        validateAccount(customerNo, accountNo);
+        Map<String, Object> account = validateAccount(customerNo, accountNo);
 
         int updated = repository.submitKyc(customerNo, accountNo);
 
@@ -351,6 +356,12 @@ public class KycService {
                     "Complete document upload and details verification before submitting KYC"
             );
         }
+
+        // ADDED - MB003001 NOTIFICATION: KYC submission accepted for review.
+        notificationService.createRequestNotification(
+                customerNo, String.valueOf(account.get("branch_code")),
+                "KYC documents for account " + accountNo + " submitted for review.",
+                "SERVICE_REQUEST", "KYC", accountNo);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("success", true);

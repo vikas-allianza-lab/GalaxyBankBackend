@@ -18,13 +18,18 @@ public class BeneficiaryService {
 
     private final BeneficiaryRepository repository;
     private final BeneficiaryOtpService otpService;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
     public BeneficiaryService(
             BeneficiaryRepository repository,
-            BeneficiaryOtpService otpService) {
+            BeneficiaryOtpService otpService,
+            RequestNotificationService notificationService) {
 
         this.repository = repository;
         this.otpService = otpService;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     // Add beneficiary and send OTP to customer's registered email
@@ -69,6 +74,12 @@ public class BeneficiaryService {
                 request.singleTransactionLimit(),
                 request.beneficiaryEmail(),
                 userId);
+
+        // ADDED - MB003001 NOTIFICATION: beneficiary request is now saved.
+        notificationService.createRequestNotification(
+                customerNo, request.branchCode(),
+                "Beneficiary addition request #" + beneficiaryId + " submitted successfully.",
+                "SERVICE_REQUEST", "BENEFICIARY", beneficiaryId);
 
         // Send OTP to customer's registered email
         otpService.generateAndSendOtp(

@@ -28,17 +28,22 @@ public class CustomerContactChangeService {
     private final JdbcTemplate jdbc;
     private final PasswordEncoder encoder;
     private final OtpDeliveryService otpDelivery;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
     private final SecureRandom random = new SecureRandom();
 
     public CustomerContactChangeService(
             JdbcTemplate jdbc,
             PasswordEncoder encoder,
-            OtpDeliveryService otpDelivery) {
+            OtpDeliveryService otpDelivery,
+            RequestNotificationService notificationService) {
 
         this.jdbc = jdbc;
         this.encoder = encoder;
         this.otpDelivery = otpDelivery;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     // ---------------------------------------------------------
@@ -200,6 +205,18 @@ public class CustomerContactChangeService {
         }
 
         consumeLatestChallenge(customerNo, "EMAIL", newEmail);
+
+        // ADDED - MB003001 NOTIFICATION: email address update succeeded.
+        String branchCode = jdbc.query(
+                "SELECT branch_code FROM public.\"MB002003\" WHERE customer_no = ? ORDER BY account_no LIMIT 1",
+                rs -> rs.next() ? rs.getString("branch_code") : null,
+                customerNo);
+        if (branchCode != null) {
+            notificationService.createRequestNotification(
+                    customerNo, branchCode,
+                    "Your registered email address was updated successfully.",
+                    "SERVICE_REQUEST", "EMAIL_CHANGE", null);
+        }
 
         return new MessageResponse(
                 "Email address updated successfully.");

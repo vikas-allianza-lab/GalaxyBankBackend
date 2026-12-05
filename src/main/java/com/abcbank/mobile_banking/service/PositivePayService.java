@@ -21,13 +21,18 @@ public class PositivePayService {
 
     private final PositivePayRepository repository;
     private final JdbcTemplate jdbc;
+    // ADDED - MB003001 NOTIFICATION
+    private final RequestNotificationService notificationService;
 
     public PositivePayService(
             PositivePayRepository repository,
-            JdbcTemplate jdbc) {
+            JdbcTemplate jdbc,
+            RequestNotificationService notificationService) {
 
         this.repository = repository;
         this.jdbc = jdbc;
+        // ADDED - MB003001 NOTIFICATION
+        this.notificationService = notificationService;
     }
 
     // 1. GET CUSTOMER ACCOUNTS
@@ -177,6 +182,12 @@ public class PositivePayService {
                     request.payeeName().trim(),
                     request.remarks()
                 );
+
+            // ADDED - MB003001 NOTIFICATION: Positive Pay request saved.
+            notificationService.createRequestNotification(
+                customerNo, String.valueOf(account.get("branch_code")),
+                "Positive Pay request #" + inserted.id() + " submitted successfully.",
+                "SERVICE_REQUEST", "POSITIVE_PAY", inserted.id());
 
             return new PositivePayResponse(
                 inserted.id(),
