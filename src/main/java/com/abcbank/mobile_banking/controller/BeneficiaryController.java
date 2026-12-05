@@ -82,10 +82,11 @@ public class BeneficiaryController {
 
         String customerNo = String.valueOf(customer.get("customer_no"));
 
-        String message = service.verifyBeneficiaryOtp(
-                request.beneficiaryId(),
-                customerNo,
-                request.otp());
+        // Only {"otp":"123456"} is needed. beneficiaryId is optional.
+        String message = (request.beneficiaryId() == null)
+                ? service.verifyBeneficiaryOtp(customerNo, request.otp())
+                : service.verifyBeneficiaryOtp(
+                        request.beneficiaryId(), customerNo, request.otp());
 
         return ResponseEntity.ok(Map.of("message", message));
     }

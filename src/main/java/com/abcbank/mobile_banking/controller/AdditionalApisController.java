@@ -102,7 +102,8 @@ public class AdditionalApisController {
             Authentication authentication,
             @PathVariable Long beneficiaryId,
             @Valid @RequestBody VerifyBeneficiaryOtpRequest request) {
-        if (!beneficiaryId.equals(request.beneficiaryId())) {
+        if (request.beneficiaryId() != null
+                && !beneficiaryId.equals(request.beneficiaryId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Path beneficiaryId and request beneficiaryId must match");
         }

@@ -192,6 +192,23 @@ public class BeneficiaryRepository {
         return count != null && count > 0;
     }
 
+    // Latest PENDING beneficiary of the customer (used when OTP is sent without an id)
+    public Optional<Long> findLatestPendingBeneficiaryId(String customerNo) {
+
+        List<Long> ids = jdbc.query("""
+            SELECT id
+            FROM public."MB004011"
+            WHERE customer_no = ?
+              AND req_status = 'PENDING'
+            ORDER BY created_on DESC, id DESC
+            LIMIT 1
+            """,
+            (rs, rowNum) -> rs.getLong("id"),
+            customerNo);
+
+        return ids.stream().findFirst();
+    }
+
     // List customer beneficiaries
     public List<BeneficiaryResponse> findAllByCustomer(
             String customerNo) {

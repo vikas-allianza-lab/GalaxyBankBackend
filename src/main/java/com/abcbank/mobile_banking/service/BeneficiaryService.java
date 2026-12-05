@@ -79,6 +79,21 @@ public class BeneficiaryService {
         return "Beneficiary submitted successfully. OTP sent to customer's registered email.";
     }
 
+    // Verify OTP only (no beneficiary id): uses the latest PENDING beneficiary
+    @Transactional
+    public String verifyBeneficiaryOtp(
+            String customerNo,
+            String otp) {
+
+        Long beneficiaryId = repository
+                .findLatestPendingBeneficiaryId(customerNo)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "No pending beneficiary found. Add a beneficiary first."));
+
+        return verifyBeneficiaryOtp(beneficiaryId, customerNo, otp);
+    }
+
     // Verify beneficiary OTP
     @Transactional
     public String verifyBeneficiaryOtp(

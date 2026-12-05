@@ -2,12 +2,12 @@
 package com.abcbank.mobile_banking.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 public record VerifyBeneficiaryOtpRequest(
 
-        @NotNull(message = "Beneficiary ID is required")
+        // Optional. If omitted, the OTP is verified against the customer's
+        // latest PENDING beneficiary.
         Long beneficiaryId,
 
         @NotBlank(message = "OTP is required")
