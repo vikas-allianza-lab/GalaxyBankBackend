@@ -1,4 +1,3 @@
-
 package com.abcbank.mobile_banking.service;
 
 import java.util.LinkedHashMap;
@@ -210,36 +209,42 @@ public class LoanLeadQueryService {
                         ? ""
                         : customer.get("branch").toString().trim();
 
-        if (customerBranch.isBlank()) {
+        // 6. Resolve the customer's branch in the branch master (MB002002).
+        //    The customer's branch (MB001001.branch) is the branch master code,
+        //    e.g. PROG001001 / PROG001002 - same as /api/v1/customers/me.
+        //    Old demo code PUNE001 is still accepted as an alias of BR001.
+        if (customerBranch.isEmpty()) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Customer branch code is missing"
+                    "Customer has no branch assigned"
             );
         }
 
-        // 6. Use actual customer branch code
-        // Example: PROG001002
-        String branchCode = customerBranch;
+        String lookupCode = "PUNE001".equalsIgnoreCase(customerBranch)
+                ? "BR001"
+                : customerBranch;
 
-        // 7. Validate branch against MB002002
-        Integer branchCount = jdbc.queryForObject("""
-            SELECT COUNT(*)
+        // 7. Validate branch foreign key (and use the exact stored code)
+        List<String> branchCodes = jdbc.queryForList("""
+            SELECT branch_code
             FROM public."MB002002"
-            WHERE branch_code = ?
+            WHERE UPPER(branch_code) = UPPER(?)
             """,
-            Integer.class,
-            branchCode
+            String.class,
+            lookupCode
         );
 
-        if (branchCount == null || branchCount == 0) {
+        if (branchCodes.isEmpty()) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Customer branch does not exist in branch master: "
-                            + branchCode
+                    "Customer branch " + customerBranch
+                            + " is not present in the branch master (MB002002)"
             );
         }
+
+        String branchCode = branchCodes.get(0);
 
         // 8. Validate loan product type
         if (request.productType() == null

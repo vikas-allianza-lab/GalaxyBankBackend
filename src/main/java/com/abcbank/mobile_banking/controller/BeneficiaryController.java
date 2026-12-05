@@ -1,4 +1,3 @@
-
 package com.abcbank.mobile_banking.controller;
 
 import java.util.List;
@@ -18,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.abcbank.mobile_banking.dto.request.BeneficiaryRequest;
 import com.abcbank.mobile_banking.dto.request.DeleteBeneficiaryRequest;
+import com.abcbank.mobile_banking.dto.request.ResendBeneficiaryOtpRequest;
 import com.abcbank.mobile_banking.dto.request.UpdateBeneficiaryRequest;
 import com.abcbank.mobile_banking.dto.request.VerifyBeneficiaryOtpRequest;
 import com.abcbank.mobile_banking.dto.response.BeneficiaryResponse;
@@ -45,8 +45,12 @@ public class BeneficiaryController {
     }
 
     // ---------------------------------------------------------
-    // ADD BENEFICIARY
+    // ADD BENEFICIARY - STEP 1 (request OTP)
     // POST /api/v1/beneficiaries
+    // The beneficiary is NOT saved yet. The details are kept with an OTP
+    // (MB004019) and the OTP is sent to the customer's registered email.
+    // Response: { message, requestId, otpSentTo, expiresAt,
+    //             expiresInSeconds, resendCount, maxResends, resendsRemaining }
     // ---------------------------------------------------------
 
     @PostMapping
@@ -60,16 +64,36 @@ public class BeneficiaryController {
         String customerNo = String.valueOf(customer.get("customer_no"));
         Long userId = ((Number) customer.get("user_id")).longValue();
 
-        String message = service.addBeneficiary(
-                request, customerNo, userId);
-
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(Map.of("message", message));
+        return ResponseEntity.ok(
+                service.requestAddBeneficiaryOtp(request, customerNo, userId));
     }
 
     // ---------------------------------------------------------
-    // VERIFY BENEFICIARY OTP
+    // ADD BENEFICIARY - RESEND OTP
+    // POST /api/v1/beneficiaries/resend-otp   { "requestId": 12 }
+    // Allowed only after the 5-minute OTP has expired, max 3 times.
+    // ---------------------------------------------------------
+
+    @PostMapping("/resend-otp")
+    public ResponseEntity<Map<String, Object>> resendBeneficiaryOtp(
+            Authentication authentication,
+            @Valid @RequestBody ResendBeneficiaryOtpRequest request) {
+
+        Map<String, Object> customer =
+                repository.customerByPrincipal(authentication.getName());
+
+        String customerNo = String.valueOf(customer.get("customer_no"));
+
+        return ResponseEntity.ok(
+                service.resendAddBeneficiaryOtp(request.requestId(), customerNo));
+    }
+
+    // ---------------------------------------------------------
+    // ADD BENEFICIARY - STEP 2 (verify OTP -> beneficiary is saved)
     // POST /api/v1/beneficiaries/verify-otp
+    //   { "requestId": 12, "otp": "123456" }
+    // Legacy (already saved PENDING beneficiary):
+    //   { "beneficiaryId": 5, "otp": "123456" } or { "otp": "123456" }
     // ---------------------------------------------------------
 
     @PostMapping("/verify-otp")
@@ -82,7 +106,12 @@ public class BeneficiaryController {
 
         String customerNo = String.valueOf(customer.get("customer_no"));
 
-        // Only {"otp":"123456"} is needed. beneficiaryId is optional.
+        if (request.requestId() != null) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(
+                    service.verifyAddBeneficiaryOtp(
+                            request.requestId(), customerNo, request.otp()));
+        }
+
         String message = (request.beneficiaryId() == null)
                 ? service.verifyBeneficiaryOtp(customerNo, request.otp())
                 : service.verifyBeneficiaryOtp(

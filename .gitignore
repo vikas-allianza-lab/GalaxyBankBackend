@@ -33,3 +33,16 @@ build/
 
 ### VS Code ###
 .vscode/
+# Application logs
+logs/*.log
+
+# KYC uploaded documents
+uploads/kyc/*
+
+# Build files
+target/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
