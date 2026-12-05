@@ -36,7 +36,7 @@ public class UserManagementController {
         String q = search == null ? "" : search.trim();
         StringBuilder where = new StringBuilder(" where user_type in ('STAFF','ADMIN') ");
         List<Object> args = new ArrayList<>();
-        if (isBankAdminStaff(auth)) { where.append(" and branch = ? and lower(user_role) not like '%admin%' and user_type = 'STAFF' "); args.add(callerBranch(auth)); }
+        if (isBankAdminStaff(auth)) { where.append(" and branch = ? and user_type = 'STAFF' "); args.add(callerBranch(auth)); }
         if (!q.isBlank()) {
             where.append(" and (coalesce(emp_no,'') ilike ? or coalesce(full_name,'') ilike ? or coalesce(user_name,'') ilike ? or coalesce(email,'') ilike ? or coalesce(branch,'') ilike ?) ");
             String like = "%" + q + "%"; for (int i=0;i<5;i++) args.add(like);
@@ -68,23 +68,57 @@ public class UserManagementController {
     @Transactional
     public Map<String,Object> create(@RequestBody Map<String,Object> body, Authentication auth) {
         requireAdminOrMaker(auth);
-        if (isBankAdminMaker(auth)) { body.put("role", "Bank User"); body.put("systemRole", "Maker"); body.put("branchId", callerBranch(auth)); body.put("multiBranchAccess", false); }
+        if (isBankAdminMaker(auth)) {
+            body.put("branchId", callerBranch(auth));
+            body.put("multiBranchAccess", false);
+        }
         validate(body, null);
         String selectedRole = role(body);
         if (!Set.of("Bank Admin", "Bank User").contains(selectedRole)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only Bank Admin and Bank User accounts can be created here.");
         String initialPassword = Objects.toString(body.get("password"), "");
         validatePassword(initialPassword);
         String userType = "STAFF";
-        long id = db.queryForObject("insert into public.\"MB001001\" (emp_no,title,user_type,first_name,middle_name,last_name,designation,dob,email,mobile,user_name,disp_name,user_role,sys_role,branch,status,multi_branch,idle_timeout,bad_login,\"2fa_login\",authentication,created_by) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?) returning user_id",
-                Long.class, val(body,"employeeId"), titleDb(body), userType, val(body,"firstName"), emptyNull(val(body,"middleName")), val(body,"lastName"), emptyNull(val(body,"designation")), dateOrNull(val(body,"dateOfBirth")), emptyNull(val(body,"email")), emptyNull(val(body,"mobile")), val(body,"userName"), emptyNull(val(body,"displayName")), selectedRole, val(body,"systemRole"), val(body,"branchId"), "PENDING", bool(body,"multiBranchAccess"), intOrNull(body.get("idleTimeoutSeconds")), bool(body,"twoFactorLogin"), emptyNull(val(body,"authenticationType")), userId(auth));
-        db.update("insert into public.\"MB001002\" (user_id,password_hash,must_reset,created_by) values (?,?,true,?)", id, passwords.encode(initialPassword), userId(auth));
-        return load(id);
+      long id = db.queryForObject(
+    "insert into public.\"MB001001\" (emp_no,title,user_type,first_name,middle_name,last_name,designation,dob,email,mobile,user_name,user_role,sys_role,branch,status,multi_branch,idle_timeout,bad_login,\"2fa_login\",authentication,created_by) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?) returning user_id",
+    Long.class,
+    val(body,"employeeId"),
+    titleDb(body),
+    userType,
+    val(body,"firstName"),
+    emptyNull(val(body,"middleName")),
+    val(body,"lastName"),
+    emptyNull(val(body,"designation")),
+    dateOrNull(val(body,"dateOfBirth")),
+    emptyNull(val(body,"email")),
+    emptyNull(val(body,"mobile")),
+    val(body,"userName"),
+    selectedRole,
+    val(body,"systemRole"),
+    val(body,"branchId"),
+    "PENDING",
+    bool(body,"multiBranchAccess"),
+    intOrNull(body.get("idleTimeoutSeconds")),
+    bool(body,"twoFactorLogin"),
+    emptyNull(val(body,"authenticationType")),
+    userId(auth)
+);
+
+db.update("insert into public.\"MB001002\" (user_id,password_hash,must_reset,created_by) values (?,?,true,?)", id, passwords.encode(initialPassword), userId(auth));
+
+return load(id);
     }
 
     @PutMapping("/{id}")
     @Transactional
     public Map<String,Object> update(@PathVariable long id, @RequestBody Map<String,Object> body, Authentication auth) {
-        requireAdmin(auth); validate(body, id);
+        requireAdminOrBankAdminStaff(auth);
+        if (isBankAdminStaff(auth)) {
+            String branch = callerBranch(auth);
+            if (!existsInBranch(id, branch)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only edit users belonging to your login branch.");
+            body.put("branchId", branch);
+            body.put("multiBranchAccess", false);
+        }
+        validate(body, id);
         if (db.queryForObject("select count(*) from public.\"MB001001\" where user_id=? and user_type='ADMIN'", Integer.class, id) > 0) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Super Admin accounts cannot be modified here.");
         int changed = db.update("update public.\"MB001001\" set emp_no=?,title=?,user_type=?,first_name=?,middle_name=?,last_name=?,designation=?,dob=?,email=?,mobile=?,user_name=?,disp_name=?,user_role=?,sys_role=?,branch=?,status=?,multi_branch=?,idle_timeout=?,bad_login=?,inop_date=?,\"2fa_login\"=?,authentication=?,modified_by=?,modified_on=now() where user_id=? and user_type = 'STAFF'",
                 val(body,"employeeId"), titleDb(body), "STAFF", val(body,"firstName"), emptyNull(val(body,"middleName")), val(body,"lastName"), emptyNull(val(body,"designation")), dateOrNull(val(body,"dateOfBirth")), emptyNull(val(body,"email")), emptyNull(val(body,"mobile")), val(body,"userName"), emptyNull(val(body,"displayName")), role(body), emptyNull(val(body,"systemRole")), emptyNull(val(body,"branchId")), statusDb(val(body,"status")), bool(body,"multiBranchAccess"), intOrNull(body.get("idleTimeoutSeconds")), intOrNull(body.get("badLoginCount")), dateOrNull(val(body,"inoperativeDate")), bool(body,"twoFactorLogin"), emptyNull(val(body,"authenticationType")), userId(auth), id);
@@ -166,10 +200,9 @@ public class UserManagementController {
         if (duplicate != null && duplicate > 0) throw new ResponseStatusException(HttpStatus.CONFLICT,"Employee ID, username or email is already in use.");
     }
     /**
-     * Recognizes a branch-scoped Bank Admin staff session. The JWT's role claim
-     * is commonly STAFF, while userRole carries Bank Admin and sysRole carries
-     * Maker/Checker. Also accept the normalized Spring authority as a fallback
-     * for role claim variants, but never without a Maker/Checker sysRole.
+     * Recognizes an active branch-scoped staff session. Both Bank User and
+     * Bank Admin staff can view/edit users in their own branch. Creation is
+     * restricted to Maker system-role users. Super Admin remains unrestricted.
      */
     /**
      * Role data is resolved from MB001001 so a token issued before a role/seed
@@ -186,22 +219,38 @@ public class UserManagementController {
     private boolean isBankAdminStaff(Authentication a) {
         Map<String, Object> u = currentStaffRecord(a);
         if (u == null) return false;
-        return "STAFF".equalsIgnoreCase(Objects.toString(u.get("user_type"), ""))
-                && "ACTIVE".equalsIgnoreCase(Objects.toString(u.get("status"), ""))
-                && "Bank Admin".equalsIgnoreCase(Objects.toString(u.get("user_role"), ""))
-                && Set.of("maker", "checker").contains(
-                    Objects.toString(u.get("sys_role"), "").toLowerCase(Locale.ROOT).trim())
-                && !Objects.toString(u.get("branch"), "").isBlank();
+        String accountType = normalizeRole(Objects.toString(u.get("user_type"), ""));
+        String accountStatus = normalizeRole(Objects.toString(u.get("status"), ""));
+        String accountRole = normalizeRole(Objects.toString(u.get("user_role"), ""));
+        String systemRole = normalizeRole(Objects.toString(u.get("sys_role"), ""));
+        String branch = Objects.toString(u.get("branch"), "").trim();
+
+        // Both branch staff roles are permitted for branch-scoped User Master.
+        boolean branchStaffRole = Set.of("bank admin", "admin user", "bank user").contains(accountRole);
+        boolean active = Set.of("active", "operative").contains(accountStatus);
+        boolean validSystemRole = Set.of("maker", "checker").contains(systemRole);
+
+        return "staff".equals(accountType) && active && branchStaffRole
+                && validSystemRole && !branch.isEmpty();
     }
 
     private boolean isBankAdminMaker(Authentication a) {
         Map<String, Object> u = currentStaffRecord(a);
         if (u == null) return false;
-        return "STAFF".equalsIgnoreCase(Objects.toString(u.get("user_type"), ""))
-                && "ACTIVE".equalsIgnoreCase(Objects.toString(u.get("status"), ""))
-                && "Bank Admin".equalsIgnoreCase(Objects.toString(u.get("user_role"), ""))
-                && "maker".equalsIgnoreCase(Objects.toString(u.get("sys_role"), "").trim())
-                && !Objects.toString(u.get("branch"), "").isBlank();
+        String accountType = normalizeRole(Objects.toString(u.get("user_type"), ""));
+        String accountStatus = normalizeRole(Objects.toString(u.get("status"), ""));
+        String accountRole = normalizeRole(Objects.toString(u.get("user_role"), ""));
+        String systemRole = normalizeRole(Objects.toString(u.get("sys_role"), ""));
+        String branch = Objects.toString(u.get("branch"), "").trim();
+        return "staff".equals(accountType)
+                && Set.of("active", "operative").contains(accountStatus)
+                && Set.of("bank admin", "admin user", "bank user").contains(accountRole)
+                && "maker".equals(systemRole) && !branch.isEmpty();
+    }
+
+    private static String normalizeRole(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT)
+                .replace('_', ' ').replace('-', ' ').replaceAll("\\s+", " ");
     }
 
     private String callerBranch(Authentication a) {
@@ -215,7 +264,7 @@ public class UserManagementController {
         return branch;
     }
     private boolean existsInBranch(long id, String branch) {
-        Integer count = db.queryForObject("select count(*) from public.\"MB001001\" where user_id=? and branch=? and user_type='STAFF' and lower(user_role) not like '%admin%'", Integer.class, id, branch);
+        Integer count = db.queryForObject("select count(*) from public.\"MB001001\" where user_id=? and branch=? and user_type='STAFF'", Integer.class, id, branch);
         return count != null && count > 0;
     }
     private void requireAdminOrBankAdminStaff(Authentication a) {

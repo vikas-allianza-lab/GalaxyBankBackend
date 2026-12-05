@@ -65,12 +65,21 @@ public class MastersController {
             F.time("working_time_from", "workingFrom"),
             F.time("working_time_to", "workingTo"),
             F.text("micr_code", "micr", 9).re(Pattern.compile("^[0-9]{9}$"), "MICR code must be 9 digits."),
-            // The dump names this column "address"; a database built from the sheet may call it "add". Whichever exists is used.
-            F.text("address", "address", 150), F.text("add", "address", 150),
-            F.text("add1", "address1", 150), F.text("add2", "address2", 150), F.text("add3", "address3", 150),
-            F.text("city", "city", 80), F.text("state", "state", 80),
+            // These names match the supplied MB002001 schema.
+            F.text("address", "address", 150),
+            F.text("add1", "address1", 150),
+            F.text("add2", "address2", 150),
+            F.text("add3", "address3", 150),
+            F.text("gala_unit_shop_no", "galaUnitShopNo", 100),
+            F.text("street_name", "streetName", 120),
+            F.text("landmark", "landmark", 120),
+            F.text("city", "city", 80),
+            F.text("state", "state", 80),
             F.text("pincode", "pincode", 6).re(PIN, "Enter a valid 6-digit pincode."),
-            F.text("cut_off_timings", "cutOffTimings", 50));   // optional column (sql/02)
+            F.text("contact", "contact", 20),
+            F.text("contact1", "contact1", 20),
+            F.text("email", "email", 120),
+            F.text("cut_off_timings", "cutOffTimings", 50));
 
     private static final List<F> BRANCH = List.of(
             F.text("branch_code", "code", 20).req().up().imm().re(CODE, "Branch code may contain letters, digits, - and _ (2-20 characters)."),
@@ -79,11 +88,23 @@ public class MastersController {
             F.text("rbi_license", "registrationLicense", 50),
             F.text("micr_code", "micr", 9).re(Pattern.compile("^[0-9]{9}$"), "MICR code must be 9 digits."),
             F.text("ifsc_code", "ifsc", 11).req().up().re(IFSC, "Enter a valid 11-character IFSC code (e.g. HDFC0001234)."),
-            F.text("br_add", "address", 150), F.text("br_add1", "address1", 150),
-            F.text("br_add2", "address2", 150), F.text("br_add3", "address3", 150),
-            F.text("br_city", "city", 80), F.text("br_state", "state", 80),
+            F.text("br_add", "address", 150),
+            F.text("br_add1", "address1", 150),
+            F.text("br_add2", "address2", 150),
+            F.text("br_add3", "address3", 150),
+            F.text("gala_unit_shop_no", "galaUnitShopNo", 100),
+            F.text("street_name", "streetName", 120),
+            F.text("landmark", "landmark", 120),
+            F.text("br_city", "city", 80),
+            F.text("br_state", "state", 80),
             F.text("br_pincode", "pincode", 6).re(PIN, "Enter a valid 6-digit pincode."),
-            F.text("br_phone", "phone", 15).re(Pattern.compile("^[0-9+\\-\\s]{7,15}$"), "Enter a valid phone number."));  // optional column (sql/02)
+            // The supplied database uses `phone`, not `br_phone`.
+            F.text("phone", "phone", 15).re(Pattern.compile("^[0-9+\\-\\s]{7,15}$"), "Enter a valid phone number."),
+            F.time("working_time_from", "workingTimingsFrom"),
+            F.time("working_time_to", "workingTimingsTo"),
+            F.text("contact", "contact", 20),
+            F.text("contact1", "contact1", 20),
+            F.text("email", "email", 120));
 
     private final JdbcTemplate db;
     private volatile Map<String, Set<String>> columnCache;
@@ -237,10 +258,11 @@ public class MastersController {
     @PostMapping("/branches")
     @Transactional
     public ResponseEntity<Map<String, Object>> createBranch(@RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
-        Who who = writer(auth);
+        Who who = branchWriter(auth, "create");
         Set<String> cols = columns("MB002002");
         Map<String, String> errors = new LinkedHashMap<>();
         Map<String, Object> v = parse(BRANCH, cols, body, true, errors);
+        checkHours(v, errors);
         if (errors.isEmpty()) {
             Object bank = v.get("bank_code");
             if (bank == null) {
@@ -263,10 +285,11 @@ public class MastersController {
     @PutMapping("/branches/{code}")
     @Transactional
     public Map<String, Object> updateBranch(@PathVariable String code, @RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
-        Who who = writer(auth);
+        Who who = branchWriter(auth, "edit");
         Set<String> cols = columns("MB002002");
         Map<String, String> errors = new LinkedHashMap<>();
         Map<String, Object> v = parse(BRANCH, cols, body, false, errors);
+        checkHours(v, errors);
         if (v.containsKey("branch_name") && v.get("branch_name") == null) errors.put("name", "Branch name is required.");
         if (v.containsKey("ifsc_code") && v.get("ifsc_code") == null) errors.put("ifsc", "IFSC code is required.");
         fail(errors);
@@ -300,7 +323,25 @@ public class MastersController {
 
     private Who writer(Authentication auth) {
         Who w = who(auth);
-        if (!w.admin()) throw new ApiException(HttpStatus.FORBIDDEN, "Only Super Admin can change bank or branch master data.");
+        if (!w.admin()) throw new ApiException(HttpStatus.FORBIDDEN, "Only Super Admin can change bank master data.");
+        return w;
+    }
+
+    /** Branch Master is permission-driven: Super Admin bypasses grants; bank roles need an explicit action grant. */
+    private Who branchWriter(Authentication auth, String action) {
+        Who w = who(auth);
+        if (w.role().equals("ADMIN") || w.role().equals("SUPER_ADMIN")) return w;
+        if (!(auth.getDetails() instanceof Map<?, ?> claims))
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Authentication required.");
+        String userRole = Objects.toString(claims.get("userRole"), "Bank User").trim();
+        String sysRole = Objects.toString(claims.get("sysRole"), "Maker").trim();
+        String roleName = userRole + " - " + sysRole;
+        List<String> grants = db.query(
+                "select coalesce(p->'actions','[]'::jsonb)::text from public.\"MB008005\" r, jsonb_array_elements(r.permissions) p " +
+                "where lower(r.role_name)=lower(?) and r.active=true and p->>'module'='Branch Master'",
+                (rs, n) -> rs.getString(1), roleName);
+        boolean allowed = grants.stream().anyMatch(json -> json != null && json.matches("(?s).*\\\"" + action + "\\\".*"));
+        if (!allowed) throw new ApiException(HttpStatus.FORBIDDEN, "You do not have " + action + " permission for Branch Master.");
         return w;
     }
 
@@ -465,7 +506,9 @@ public class MastersController {
             if (!cols.contains(f.column())) continue;
             Object v = row.get(f.column());
             if (v == null) { m.putIfAbsent(f.key(), ""); continue; }
-            m.put(f.key(), v instanceof java.sql.Time t ? t.toLocalTime().format(HHMM) : v.toString());
+            if (v instanceof java.sql.Time t) m.put(f.key(), t.toLocalTime().format(HHMM));
+            else if (v instanceof LocalTime t) m.put(f.key(), t.format(HHMM));
+            else m.put(f.key(), v.toString());
         }
         return m;
     }
@@ -475,7 +518,8 @@ public class MastersController {
         m.put("id", row.get("bank_code").toString());
         m.putAll(fieldsOf(BANK, cols, row));
         for (String k : List.of("type", "sponsorBank", "pan", "cutOffTimings", "address", "address1", "address2", "address3", "city", "state",
-                "pincode", "sponsorAccountId", "registrationLicense", "ifsc", "gst", "workingFrom", "workingTo", "micr")) m.putIfAbsent(k, "");
+                "pincode", "sponsorAccountId", "registrationLicense", "ifsc", "gst", "workingFrom", "workingTo", "micr",
+                "galaUnitShopNo", "streetName", "landmark", "contact", "contact1", "email")) m.putIfAbsent(k, "");
         Object n = row.get("_branches");
         m.put("branches", n == null ? "0" : n.toString());
         return m;
@@ -489,9 +533,23 @@ public class MastersController {
         m.put("code", f.getOrDefault("code", ""));
         m.put("ifsc", f.getOrDefault("ifsc", ""));
         m.put("address", f.getOrDefault("address", ""));
+        m.put("address1", f.getOrDefault("address1", ""));
+        m.put("address2", f.getOrDefault("address2", ""));
+        m.put("address3", f.getOrDefault("address3", ""));
         m.put("city", f.getOrDefault("city", ""));
+        m.put("state", f.getOrDefault("state", ""));
         m.put("pincode", f.getOrDefault("pincode", ""));
         m.put("phone", f.getOrDefault("phone", ""));
+        m.put("registrationLicense", f.getOrDefault("registrationLicense", ""));
+        m.put("micr", f.getOrDefault("micr", ""));
+        m.put("workingTimingsFrom", f.getOrDefault("workingTimingsFrom", ""));
+        m.put("workingTimingsTo", f.getOrDefault("workingTimingsTo", ""));
+        m.put("galaUnitShopNo", f.getOrDefault("galaUnitShopNo", ""));
+        m.put("streetName", f.getOrDefault("streetName", ""));
+        m.put("landmark", f.getOrDefault("landmark", ""));
+        m.put("contact", f.getOrDefault("contact", ""));
+        m.put("contact1", f.getOrDefault("contact1", ""));
+        m.put("email", f.getOrDefault("email", ""));
         m.put("customers", row.get("_customers") instanceof Number n ? n.longValue() : 0L);
         m.put("status", "active");
         m.put("bankCode", f.getOrDefault("bankCode", ""));

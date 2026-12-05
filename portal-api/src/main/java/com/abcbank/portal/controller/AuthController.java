@@ -528,10 +528,11 @@ public class AuthController {
     @GetMapping("/profile")
     public Map<String, Object> profile(org.springframework.security.core.Authentication auth) {
         Map<String, Object> r = db.queryForMap(
-                "select user_id,user_name,full_name,first_name,middle_name,last_name,emp_no," +
-                        "designation,dob,user_role,user_type,sys_role,branch,email,mobile,status," +
-                        "multi_branch,idle_timeout,login_time,logout_time " +
-                        "from public.\"MB001001\" where user_id=?",
+                "select u.user_id,u.user_name,u.full_name,u.first_name,u.middle_name,u.last_name,u.emp_no," +
+                        "u.designation,u.dob,u.user_role,u.user_type,u.sys_role,u.branch," +
+                        "coalesce(b.branch_name,u.branch) as branch_name,u.email,u.mobile,u.status," +
+                        "u.multi_branch,u.idle_timeout,u.login_time,u.logout_time " +
+                        "from public.\"MB001001\" u left join public.\"MB002002\" b on b.branch_code=u.branch where u.user_id=?",
                 Long.parseLong(auth.getName()));
 
         Map<String, Object> out = new LinkedHashMap<>();
@@ -555,6 +556,7 @@ public class AuthController {
         out.put("systemRole", Objects.toString(r.get("sys_role"), ""));
         out.put("loginBranch", Objects.toString(r.get("branch"), ""));
         out.put("branchId", Objects.toString(r.get("branch"), ""));
+        out.put("branchName", Objects.toString(r.get("branch_name"), Objects.toString(r.get("branch"), "")));
         out.put("allowMultiBranch", Boolean.TRUE.equals(r.get("multi_branch")));
         out.put("allowLoginOnHolidays", false);
         out.put("permittedLoginTime", "");
