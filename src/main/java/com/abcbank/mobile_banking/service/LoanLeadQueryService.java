@@ -18,13 +18,15 @@ import com.abcbank.mobile_banking.dto.request.LoanLeadRequest;
 public class LoanLeadQueryService {
 
     private final JdbcTemplate jdbc;
-    // ADDED - MB003001 NOTIFICATION
+
+    // MB003001 NOTIFICATION
     private final RequestNotificationService notificationService;
 
-    public LoanLeadQueryService(JdbcTemplate jdbc,
+    public LoanLeadQueryService(
+            JdbcTemplate jdbc,
             RequestNotificationService notificationService) {
+
         this.jdbc = jdbc;
-        // ADDED - MB003001 NOTIFICATION
         this.notificationService = notificationService;
     }
 
@@ -208,29 +210,19 @@ public class LoanLeadQueryService {
                         ? ""
                         : customer.get("branch").toString().trim();
 
-        // 6. Map customer branch to branch master code
-        String branchCode;
-
-        if ("PUNE001".equalsIgnoreCase(customerBranch)) {
-
-            branchCode = "BR001";
-
-        } else if ("BR001".equalsIgnoreCase(customerBranch)
-                || "BR002".equalsIgnoreCase(customerBranch)
-                || "BR003".equalsIgnoreCase(customerBranch)) {
-
-            branchCode = customerBranch.toUpperCase();
-
-        } else {
+        if (customerBranch.isBlank()) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Customer branch has no configured branch master mapping: "
-                            + customerBranch
+                    "Customer branch code is missing"
             );
         }
 
-        // 7. Validate branch foreign key
+        // 6. Use actual customer branch code
+        // Example: PROG001002
+        String branchCode = customerBranch;
+
+        // 7. Validate branch against MB002002
         Integer branchCount = jdbc.queryForObject("""
             SELECT COUNT(*)
             FROM public."MB002002"
@@ -244,7 +236,8 @@ public class LoanLeadQueryService {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid branch code: " + branchCode
+                    "Customer branch does not exist in branch master: "
+                            + branchCode
             );
         }
 
@@ -372,13 +365,19 @@ public class LoanLeadQueryService {
             createdBy
         );
 
-        // ADDED - MB003001 NOTIFICATION: fresh loan application saved.
+        // 16. Create customer notification in MB003001
         notificationService.createRequestNotification(
-                customerNo, branchCode,
-                "Fresh loan application request #" + application.get("request_id") + " submitted successfully.",
-                "SERVICE_REQUEST", "LOAN_APPLICATION", application.get("request_id"));
+                customerNo,
+                branchCode,
+                "Fresh loan application request #"
+                        + application.get("request_id")
+                        + " submitted successfully.",
+                "SERVICE_REQUEST",
+                "LOAN_APPLICATION",
+                application.get("request_id")
+        );
 
-        // 16. Prepare response
+        // 17. Prepare response
         Map<String, Object> response = new LinkedHashMap<>();
 
         response.put("customerNo", customerNo);

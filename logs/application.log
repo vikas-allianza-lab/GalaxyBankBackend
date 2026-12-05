@@ -53,3 +53,1024 @@ This generated password is for development use only. Your security configuration
 2026-12-05 12:16:58.463 INFO  [] o.s.web.servlet.DispatcherServlet - Completed initialization in 3 ms
 2026-12-05 12:16:58.467 INFO  [ea9d79df] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
 2026-12-05 12:16:58.474 WARN  [ea9d79df] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 14:40:12.816 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 26196 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 14:40:12.822 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 14:40:12.943 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 14:40:12.944 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 14:40:13.328 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 14:40:14.887 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 14:40:15.057 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 147 ms. Found 6 JPA repository interfaces.
+2026-12-05 14:40:16.695 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 14:40:16.728 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 14:40:16.733 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 14:40:16.734 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 14:40:16.855 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 3908 ms
+2026-12-05 14:40:17.494 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 14:40:17.609 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 14:40:18.429 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 14:40:18.515 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 14:40:23.143 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@2d72514b
+2026-12-05 14:40:23.152 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 14:40:25.103 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 14:40:27.547 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 14:40:27.567 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 14:40:27.838 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 14:40:29.791 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: d0a00d01-095a-4050-94e3-d1ce2baac284
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 14:40:29.815 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 14:40:31.299 INFO  [] o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2026-12-05 14:40:31.438 INFO  [] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2026-12-05 14:40:31.480 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-12-05 14:40:31.498 INFO  [] c.a.m.MobileBankingApplication - Started MobileBankingApplication in 20.224 seconds (process running for 21.655)
+2026-12-05 14:40:51.761 INFO  [] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05 14:40:51.766 INFO  [] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-12-05 14:40:51.770 INFO  [] o.s.web.servlet.DispatcherServlet - Completed initialization in 4 ms
+2026-12-05 14:40:51.857 INFO  [1d63890a] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/LOAN100010001/emi-payments
+2026-12-05 14:40:52.252 WARN  [1d63890a] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 14:41:19.659 INFO  [ddb14de7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 14:41:19.662 WARN  [ddb14de7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 14:42:14.780 INFO  [5b803fb8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/LOAN100010001/emi-payments
+2026-12-05 14:42:14.786 INFO  [5b803fb8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 14:42:14.786 INFO  [5b803fb8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 14:42:14.786 INFO  [5b803fb8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 14:42:14.789 INFO  [5b803fb8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 14:42:14.789 INFO  [5b803fb8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 14:42:14.840 WARN  [5b803fb8] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/v1/loans/LOAN100010001/emi-payments for request '/api/v1/loans/LOAN100010001/emi-payments'.]
+2026-12-05 14:56:40.659 INFO  [2d0ae82f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/LOAN100010001/emi-payments
+2026-12-05 14:56:40.666 WARN  [2d0ae82f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 14:56:53.297 INFO  [6cbe1ce6] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 14:56:53.299 WARN  [6cbe1ce6] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 14:57:31.637 INFO  [d4927d43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/LOAN100010001/emi-payments
+2026-12-05 14:57:31.639 INFO  [d4927d43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 14:57:31.639 INFO  [d4927d43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 14:57:31.639 INFO  [d4927d43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 14:57:31.641 INFO  [d4927d43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 14:57:31.641 INFO  [d4927d43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 14:57:31.669 WARN  [d4927d43] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.servlet.resource.NoResourceFoundException: No static resource api/v1/loans/LOAN100010001/emi-payments for request '/api/v1/loans/LOAN100010001/emi-payments'.]
+2026-12-05 14:59:04.330 INFO  [9fd58f14] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/emi-payments
+2026-12-05 14:59:04.330 INFO  [9fd58f14] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 14:59:04.330 INFO  [9fd58f14] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 14:59:04.368 INFO  [9fd58f14] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 14:59:04.395 INFO  [9fd58f14] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 14:59:04.401 INFO  [9fd58f14] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 14:59:04.598 WARN  [9fd58f14] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [1] in public org.springframework.http.ResponseEntity<java.util.Map<java.lang.String, java.lang.Object>> com.abcbank.mobile_banking.controller.LoanLeadQueryController.createEmiPayment(org.springframework.security.core.Authentication,com.abcbank.mobile_banking.dto.request.EmiPaymentRequest) with 2 errors: [Field error in object 'emiPaymentRequest' on field 'installmentAmount': rejected value [null]; codes [NotNull.emiPaymentRequest.installmentAmount,NotNull.installmentAmount,NotNull.java.math.BigDecimal,NotNull]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [emiPaymentRequest.installmentAmount,installmentAmount]; arguments []; default message [installmentAmount]]; default message [must not be null]] [Field error in object 'emiPaymentRequest' on field 'loanAccountNo': rejected value [null]; codes [NotBlank.emiPaymentRequest.loanAccountNo,NotBlank.loanAccountNo,NotBlank.java.lang.String,NotBlank]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [emiPaymentRequest.loanAccountNo,loanAccountNo]; arguments []; default message [loanAccountNo]]; default message [must not be blank]] ]
+2026-12-05 15:20:40.761 INFO  [82005ae0] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 15:20:40.768 WARN  [82005ae0] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 15:21:09.642 INFO  [a928abdb] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/emi-payments
+2026-12-05 15:21:09.645 INFO  [a928abdb] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 15:21:09.647 INFO  [a928abdb] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 15:21:09.647 INFO  [a928abdb] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 15:21:09.647 INFO  [a928abdb] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 15:21:09.647 INFO  [a928abdb] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 15:21:09.656 ERROR [a928abdb] c.a.m.exception.ApiExceptionHandler - Unhandled API error at /api/v1/loans/emi-payments
+org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported
+	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.handleNoMatch(RequestMappingInfoHandlerMapping.java:260)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lookupHandlerMethod(AbstractHandlerMethodMapping.java:432)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.getHandlerInternal(AbstractHandlerMethodMapping.java:376)
+	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.getHandlerInternal(RequestMappingInfoHandlerMapping.java:116)
+	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.getHandlerInternal(RequestMappingInfoHandlerMapping.java:68)
+	at org.springframework.web.servlet.handler.AbstractHandlerMapping.getHandler(AbstractHandlerMapping.java:544)
+	at org.springframework.web.servlet.DispatcherServlet.getHandler(DispatcherServlet.java:1157)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:951)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000)
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:892)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at com.abcbank.mobile_banking.logging.ActivityUserCaptureFilter.doFilterInternal(ActivityUserCaptureFilter.java:44)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235)
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:491)
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:353)
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:84)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:131)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:101)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at com.abcbank.mobile_banking.security.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:91)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:336)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at com.abcbank.mobile_banking.logging.ActivityLogFilter.doFilterInternal(ActivityLogFilter.java:60)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:947)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:481)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:74)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2026-12-05 15:21:09.674 WARN  [a928abdb] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-05 15:28:14.005 INFO  [ee322b0e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 15:28:14.008 WARN  [ee322b0e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 15:28:53.213 INFO  [ba16d1bc] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/emi-payments
+2026-12-05 15:28:53.214 INFO  [ba16d1bc] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 15:28:53.216 INFO  [ba16d1bc] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 15:28:53.216 INFO  [ba16d1bc] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 15:28:53.216 INFO  [ba16d1bc] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 15:28:53.216 INFO  [ba16d1bc] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 15:28:53.222 ERROR [ba16d1bc] c.a.m.exception.ApiExceptionHandler - Unhandled API error at /api/v1/loans/emi-payments
+org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported
+	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.handleNoMatch(RequestMappingInfoHandlerMapping.java:260)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lookupHandlerMethod(AbstractHandlerMethodMapping.java:432)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.getHandlerInternal(AbstractHandlerMethodMapping.java:376)
+	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.getHandlerInternal(RequestMappingInfoHandlerMapping.java:116)
+	at org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping.getHandlerInternal(RequestMappingInfoHandlerMapping.java:68)
+	at org.springframework.web.servlet.handler.AbstractHandlerMapping.getHandler(AbstractHandlerMapping.java:544)
+	at org.springframework.web.servlet.DispatcherServlet.getHandler(DispatcherServlet.java:1157)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:951)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000)
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:892)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:110)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at com.abcbank.mobile_banking.logging.ActivityUserCaptureFilter.doFilterInternal(ActivityUserCaptureFilter.java:44)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:108)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235)
+	at org.springframework.security.web.ObservationFilterChainDecorator$FilterObservation$SimpleFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:491)
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$1(ObservationFilterChainDecorator.java:353)
+	at org.springframework.security.web.ObservationFilterChainDecorator.lambda$wrapSecured$0(ObservationFilterChainDecorator.java:84)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:131)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:101)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at com.abcbank.mobile_banking.security.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:149)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:91)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:230)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.wrapFilter(ObservationFilterChainDecorator.java:243)
+	at org.springframework.security.web.ObservationFilterChainDecorator$AroundFilterObservation$SimpleAroundFilterObservation.lambda$wrap$0(ObservationFilterChainDecorator.java:336)
+	at org.springframework.security.web.ObservationFilterChainDecorator$ObservationFilter.doFilter(ObservationFilterChainDecorator.java:227)
+	at org.springframework.security.web.ObservationFilterChainDecorator$VirtualFilterChain.doFilter(ObservationFilterChainDecorator.java:140)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:113)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at com.abcbank.mobile_banking.logging.ActivityLogFilter.doFilterInternal(ActivityLogFilter.java:60)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.ServerHttpObservationFilter.doFilterInternal(ServerHttpObservationFilter.java:110)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:947)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:481)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:74)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+2026-12-05 15:28:53.226 WARN  [ba16d1bc] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.HttpRequestMethodNotSupportedException: Request method 'GET' is not supported]
+2026-12-05 15:34:18.073 INFO  [] o.s.b.d.a.LocalDevToolsAutoConfiguration$RestartingClassPathChangeChangedEventListener - Restarting due to 1 class path change (0 additions, 0 deletions, 1 modification)
+2026-12-05 15:34:18.117 INFO  [] o.s.boot.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-05 15:34:18.146 INFO  [] o.a.coyote.http11.Http11NioProtocol - Pausing ProtocolHandler ["http-nio-8080"]
+2026-12-05 15:34:18.169 INFO  [] o.s.boot.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-05 15:34:18.182 INFO  [] o.a.coyote.http11.Http11NioProtocol - Stopping ProtocolHandler ["http-nio-8080"]
+2026-12-05 15:34:18.224 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 15:34:18.271 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-05 15:34:22.230 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-05 15:34:22.744 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 26196 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 15:34:22.747 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 15:34:24.544 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 15:34:24.619 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 72 ms. Found 6 JPA repository interfaces.
+2026-12-05 15:34:25.560 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 15:34:25.568 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 15:34:25.568 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 15:34:25.574 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 15:34:25.719 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 2932 ms
+2026-12-05 15:34:26.038 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 15:34:26.166 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 15:34:26.171 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Starting...
+2026-12-05 15:34:31.300 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@403c52ba
+2026-12-05 15:34:31.300 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Start completed.
+2026-12-05 15:34:34.113 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 15:34:34.615 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 15:34:34.626 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 15:34:37.654 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 555b16cb-a771-4a05-b01b-ac7bfbc7a2ed
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 15:34:37.664 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 15:34:38.457 INFO  [] o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2026-12-05 15:34:38.532 INFO  [] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2026-12-05 15:34:38.547 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-12-05 15:34:38.560 INFO  [] c.a.m.MobileBankingApplication - Started MobileBankingApplication in 16.094 seconds (process running for 3268.717)
+2026-12-05 15:34:38.566 INFO  [] o.s.b.d.a.ConditionEvaluationDeltaLoggingListener - Condition evaluation unchanged
+2026-12-05 15:34:52.748 INFO  [] o.s.b.d.a.LocalDevToolsAutoConfiguration$RestartingClassPathChangeChangedEventListener - Restarting due to 1 class path change (0 additions, 0 deletions, 1 modification)
+2026-12-05 15:34:52.752 INFO  [] o.s.boot.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-05 15:34:52.753 INFO  [] o.a.coyote.http11.Http11NioProtocol - Pausing ProtocolHandler ["http-nio-8080"]
+2026-12-05 15:34:52.767 INFO  [] o.s.boot.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-05 15:34:52.768 INFO  [] o.a.coyote.http11.Http11NioProtocol - Stopping ProtocolHandler ["http-nio-8080"]
+2026-12-05 15:34:52.778 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 15:34:52.790 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown initiated...
+2026-12-05 15:34:55.652 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown completed.
+2026-12-05 15:34:55.912 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 26196 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 15:34:55.913 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 15:34:57.601 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 15:34:57.685 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 79 ms. Found 6 JPA repository interfaces.
+2026-12-05 16:04:09.134 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 23264 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 16:04:09.140 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 16:04:09.300 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 16:04:09.300 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 16:04:10.056 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 16:04:13.099 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 16:04:13.309 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 142 ms. Found 6 JPA repository interfaces.
+2026-12-05 16:04:15.497 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 16:04:15.528 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:04:15.534 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 16:04:15.535 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 16:04:15.692 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 6389 ms
+2026-12-05 16:04:16.595 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 16:04:16.867 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 16:04:18.141 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 16:04:18.232 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 16:04:22.334 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@62ec202c
+2026-12-05 16:04:22.342 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 16:04:24.410 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 16:04:27.879 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 16:04:27.902 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:04:28.192 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 16:04:29.918 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: a4e7fd24-4fbe-4199-b181-eaed607a059e
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 16:04:29.947 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 16:04:30.756 WARN  [] o.s.b.w.s.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getLoanApplications(Authentication)
+to {GET [/api/v1/loans/leads]}: There is already 'loanController' bean method
+com.abcbank.mobile_banking.controller.LoanController#getLoanApplications(Authentication) mapped.
+2026-12-05 16:04:30.760 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:04:30.772 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-05 16:04:32.827 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-05 16:04:32.838 INFO  [] o.a.catalina.core.StandardService - Stopping service [Tomcat]
+2026-12-05 16:04:32.906 INFO  [] o.s.b.a.l.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-05 16:04:32.969 ERROR [] o.s.boot.SpringApplication - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getLoanApplications(Authentication)
+to {GET [/api/v1/loans/leads]}: There is already 'loanController' bean method
+com.abcbank.mobile_banking.controller.LoanController#getLoanApplications(Authentication) mapped.
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1815)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:601)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.instantiateSingleton(DefaultListableBeanFactory.java:1225)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingleton(DefaultListableBeanFactory.java:1191)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:1121)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:994)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:744)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:433)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1353)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1342)
+	at com.abcbank.mobile_banking.MobileBankingApplication.main(MobileBankingApplication.java:10)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:40)
+Caused by: java.lang.IllegalStateException: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getLoanApplications(Authentication)
+to {GET [/api/v1/loans/leads]}: There is already 'loanController' bean method
+com.abcbank.mobile_banking.controller.LoanController#getLoanApplications(Authentication) mapped.
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.validateMethodMapping(AbstractHandlerMethodMapping.java:644)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.register(AbstractHandlerMethodMapping.java:604)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.registerHandlerMethod(AbstractHandlerMethodMapping.java:327)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:460)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:80)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lambda$detectHandlerMethods$1(AbstractHandlerMethodMapping.java:294)
+	at java.base/java.util.LinkedHashMap.forEach(LinkedHashMap.java:986)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.detectHandlerMethods(AbstractHandlerMethodMapping.java:292)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.processCandidateBean(AbstractHandlerMethodMapping.java:261)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.initHandlerMethods(AbstractHandlerMethodMapping.java:220)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.afterPropertiesSet(AbstractHandlerMethodMapping.java:208)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.afterPropertiesSet(RequestMappingHandlerMapping.java:158)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1862)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1811)
+	... 21 common frames omitted
+2026-12-05 16:05:05.096 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 9740 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 16:05:05.106 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 16:05:05.251 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 16:05:05.251 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 16:05:05.751 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 16:05:08.593 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 16:05:08.839 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 213 ms. Found 6 JPA repository interfaces.
+2026-12-05 16:05:11.611 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 16:05:11.664 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:05:11.664 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 16:05:11.675 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 16:05:11.866 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 6605 ms
+2026-12-05 16:05:12.722 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 16:05:12.874 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 16:05:14.197 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 16:05:14.321 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 16:05:18.607 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@62ec202c
+2026-12-05 16:05:18.617 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 16:05:20.538 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 16:05:24.558 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 16:05:24.581 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:05:24.900 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 16:05:26.695 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 553e4a89-f33c-4578-8a9b-8534ba6cf37a
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 16:05:26.717 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 16:05:27.452 WARN  [] o.s.b.w.s.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getEmiRequests(Authentication, String)
+to {GET [/api/v1/loans/history/{loanAccountNo}/emi-requests]}: There is already 'emiPaymentController' bean method
+com.abcbank.mobile_banking.controller.EmiPaymentController#getEmiRequests(Authentication, String) mapped.
+2026-12-05 16:05:27.455 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:05:27.469 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-05 16:05:29.065 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-05 16:05:29.075 INFO  [] o.a.catalina.core.StandardService - Stopping service [Tomcat]
+2026-12-05 16:05:29.138 INFO  [] o.s.b.a.l.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-05 16:05:29.222 ERROR [] o.s.boot.SpringApplication - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getEmiRequests(Authentication, String)
+to {GET [/api/v1/loans/history/{loanAccountNo}/emi-requests]}: There is already 'emiPaymentController' bean method
+com.abcbank.mobile_banking.controller.EmiPaymentController#getEmiRequests(Authentication, String) mapped.
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1815)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:601)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.instantiateSingleton(DefaultListableBeanFactory.java:1225)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingleton(DefaultListableBeanFactory.java:1191)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:1121)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:994)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:744)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:433)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1353)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1342)
+	at com.abcbank.mobile_banking.MobileBankingApplication.main(MobileBankingApplication.java:10)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:40)
+Caused by: java.lang.IllegalStateException: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getEmiRequests(Authentication, String)
+to {GET [/api/v1/loans/history/{loanAccountNo}/emi-requests]}: There is already 'emiPaymentController' bean method
+com.abcbank.mobile_banking.controller.EmiPaymentController#getEmiRequests(Authentication, String) mapped.
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.validateMethodMapping(AbstractHandlerMethodMapping.java:644)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.register(AbstractHandlerMethodMapping.java:604)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.registerHandlerMethod(AbstractHandlerMethodMapping.java:327)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:460)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:80)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lambda$detectHandlerMethods$1(AbstractHandlerMethodMapping.java:294)
+	at java.base/java.util.LinkedHashMap.forEach(LinkedHashMap.java:986)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.detectHandlerMethods(AbstractHandlerMethodMapping.java:292)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.processCandidateBean(AbstractHandlerMethodMapping.java:261)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.initHandlerMethods(AbstractHandlerMethodMapping.java:220)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.afterPropertiesSet(AbstractHandlerMethodMapping.java:208)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.afterPropertiesSet(RequestMappingHandlerMapping.java:158)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1862)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1811)
+	... 21 common frames omitted
+2026-12-05 16:06:38.652 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 5208 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 16:06:38.657 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 16:06:38.777 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 16:06:38.777 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 16:06:39.095 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 16:06:40.885 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 16:06:41.094 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 178 ms. Found 6 JPA repository interfaces.
+2026-12-05 16:06:42.708 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 16:06:42.746 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:06:42.751 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 16:06:42.752 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 16:06:42.871 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 4092 ms
+2026-12-05 16:06:43.676 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 16:06:43.806 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 16:06:44.721 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 16:06:44.780 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 16:06:48.763 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@584df617
+2026-12-05 16:06:48.771 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 16:06:50.728 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 16:06:53.340 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 16:06:53.369 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:06:53.637 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 16:06:55.622 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 815ef9f5-daa6-4a24-892c-e316beef234f
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 16:06:55.642 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 16:06:56.348 WARN  [] o.s.b.w.s.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getLoans(Authentication)
+to {GET [/api/v1/loans]}: There is already 'loanController' bean method
+com.abcbank.mobile_banking.controller.LoanController#getLoans(Authentication) mapped.
+2026-12-05 16:06:56.351 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:06:56.366 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-05 16:06:57.845 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-05 16:06:57.859 INFO  [] o.a.catalina.core.StandardService - Stopping service [Tomcat]
+2026-12-05 16:06:57.941 INFO  [] o.s.b.a.l.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-05 16:06:58.042 ERROR [] o.s.boot.SpringApplication - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getLoans(Authentication)
+to {GET [/api/v1/loans]}: There is already 'loanController' bean method
+com.abcbank.mobile_banking.controller.LoanController#getLoans(Authentication) mapped.
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1815)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:601)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.instantiateSingleton(DefaultListableBeanFactory.java:1225)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingleton(DefaultListableBeanFactory.java:1191)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:1121)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:994)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:744)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:433)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1353)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1342)
+	at com.abcbank.mobile_banking.MobileBankingApplication.main(MobileBankingApplication.java:10)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:40)
+Caused by: java.lang.IllegalStateException: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getLoans(Authentication)
+to {GET [/api/v1/loans]}: There is already 'loanController' bean method
+com.abcbank.mobile_banking.controller.LoanController#getLoans(Authentication) mapped.
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.validateMethodMapping(AbstractHandlerMethodMapping.java:644)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.register(AbstractHandlerMethodMapping.java:604)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.registerHandlerMethod(AbstractHandlerMethodMapping.java:327)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:460)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:80)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lambda$detectHandlerMethods$1(AbstractHandlerMethodMapping.java:294)
+	at java.base/java.util.LinkedHashMap.forEach(LinkedHashMap.java:986)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.detectHandlerMethods(AbstractHandlerMethodMapping.java:292)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.processCandidateBean(AbstractHandlerMethodMapping.java:261)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.initHandlerMethods(AbstractHandlerMethodMapping.java:220)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.afterPropertiesSet(AbstractHandlerMethodMapping.java:208)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.afterPropertiesSet(RequestMappingHandlerMapping.java:158)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1862)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1811)
+	... 21 common frames omitted
+2026-12-05 16:09:41.335 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 10032 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 16:09:41.345 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 16:09:41.474 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 16:09:41.474 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 16:09:41.810 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 16:09:43.626 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 16:09:43.777 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 128 ms. Found 6 JPA repository interfaces.
+2026-12-05 16:09:45.453 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 16:09:45.481 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:09:45.486 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 16:09:45.487 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 16:09:45.597 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 4122 ms
+2026-12-05 16:09:46.222 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 16:09:46.363 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 16:09:47.436 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 16:09:47.522 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 16:09:51.440 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@28cf2fbf
+2026-12-05 16:09:51.447 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 16:09:53.295 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 16:09:55.859 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 16:09:55.878 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:09:56.139 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 16:09:57.804 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 8b3553a5-92d7-4140-8d84-6e5fd46ecbd1
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 16:09:57.824 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 16:09:58.420 WARN  [] o.s.b.w.s.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getEmiRequests(Authentication, String)
+to {GET [/api/v1/loans/history/{loanAccountNo}/emi-requests]}: There is already 'emiPaymentController' bean method
+com.abcbank.mobile_banking.controller.EmiPaymentController#getEmiRequests(Authentication, String) mapped.
+2026-12-05 16:09:58.425 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:09:58.442 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-05 16:10:01.287 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-05 16:10:01.298 INFO  [] o.a.catalina.core.StandardService - Stopping service [Tomcat]
+2026-12-05 16:10:01.361 INFO  [] o.s.b.a.l.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-12-05 16:10:01.440 ERROR [] o.s.boot.SpringApplication - Application run failed
+org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'requestMappingHandlerMapping' defined in class path resource [org/springframework/boot/webmvc/autoconfigure/WebMvcAutoConfiguration$EnableWebMvcConfiguration.class]: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getEmiRequests(Authentication, String)
+to {GET [/api/v1/loans/history/{loanAccountNo}/emi-requests]}: There is already 'emiPaymentController' bean method
+com.abcbank.mobile_banking.controller.EmiPaymentController#getEmiRequests(Authentication, String) mapped.
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1815)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:601)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:523)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333)
+	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.instantiateSingleton(DefaultListableBeanFactory.java:1225)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingleton(DefaultListableBeanFactory.java:1191)
+	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:1121)
+	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:994)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621)
+	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:131)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:744)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:433)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:309)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1353)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1342)
+	at com.abcbank.mobile_banking.MobileBankingApplication.main(MobileBankingApplication.java:10)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:40)
+Caused by: java.lang.IllegalStateException: Ambiguous mapping. Cannot map 'loanLeadQueryController' method 
+com.abcbank.mobile_banking.controller.LoanLeadQueryController#getEmiRequests(Authentication, String)
+to {GET [/api/v1/loans/history/{loanAccountNo}/emi-requests]}: There is already 'emiPaymentController' bean method
+com.abcbank.mobile_banking.controller.EmiPaymentController#getEmiRequests(Authentication, String) mapped.
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.validateMethodMapping(AbstractHandlerMethodMapping.java:644)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping$MappingRegistry.register(AbstractHandlerMethodMapping.java:604)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.registerHandlerMethod(AbstractHandlerMethodMapping.java:327)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:460)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.registerHandlerMethod(RequestMappingHandlerMapping.java:80)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.lambda$detectHandlerMethods$1(AbstractHandlerMethodMapping.java:294)
+	at java.base/java.util.LinkedHashMap.forEach(LinkedHashMap.java:986)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.detectHandlerMethods(AbstractHandlerMethodMapping.java:292)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.processCandidateBean(AbstractHandlerMethodMapping.java:261)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.initHandlerMethods(AbstractHandlerMethodMapping.java:220)
+	at org.springframework.web.servlet.handler.AbstractHandlerMethodMapping.afterPropertiesSet(AbstractHandlerMethodMapping.java:208)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.afterPropertiesSet(RequestMappingHandlerMapping.java:158)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.invokeInitMethods(AbstractAutowireCapableBeanFactory.java:1862)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.initializeBean(AbstractAutowireCapableBeanFactory.java:1811)
+	... 21 common frames omitted
+2026-12-05 16:16:55.760 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 17772 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 16:16:55.773 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 16:16:55.917 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 16:16:55.917 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 16:16:56.430 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 16:16:58.928 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 16:16:59.119 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 171 ms. Found 6 JPA repository interfaces.
+2026-12-05 16:17:01.591 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 16:17:01.636 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:17:01.644 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 16:17:01.644 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 16:17:01.781 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 5864 ms
+2026-12-05 16:17:02.919 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 16:17:03.202 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 16:17:04.548 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 16:17:04.647 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 16:17:09.244 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4abe0977
+2026-12-05 16:17:09.254 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 16:17:11.315 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 16:17:13.966 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 16:17:13.985 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:17:14.285 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 16:17:16.097 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 1b8280fe-2517-4018-acbe-cdfc0d9f7cb3
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 16:17:16.125 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 16:17:18.079 INFO  [] o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2026-12-05 16:17:18.331 INFO  [] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:17:18.404 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-12-05 16:17:18.434 INFO  [] c.a.m.MobileBankingApplication - Started MobileBankingApplication in 24.557 seconds (process running for 26.07)
+2026-12-05 16:18:00.745 INFO  [] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05 16:18:00.745 INFO  [] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-12-05 16:18:00.745 INFO  [] o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+2026-12-05 16:18:00.816 INFO  [d6e002f3] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 16:18:01.400 WARN  [d6e002f3] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 16:18:26.739 INFO  [a603ba69] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/emi-payments
+2026-12-05 16:18:26.750 INFO  [a603ba69] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 16:18:26.750 INFO  [a603ba69] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 16:18:26.752 INFO  [a603ba69] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 16:18:26.756 INFO  [a603ba69] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 16:18:26.756 INFO  [a603ba69] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 16:18:28.925 WARN  [a603ba69] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.server.ResponseStatusException: 409 CONFLICT "EMI installment details are not available for this loan"]
+2026-12-05 16:29:51.409 INFO  [d2bc4667] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 16:29:51.413 WARN  [d2bc4667] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 16:30:13.236 INFO  [00bc447f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/emi-payments
+2026-12-05 16:30:13.238 INFO  [00bc447f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 16:30:13.239 INFO  [00bc447f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 16:30:13.239 INFO  [00bc447f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 16:30:13.241 INFO  [00bc447f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 16:30:13.241 INFO  [00bc447f] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 16:30:14.899 WARN  [00bc447f] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.server.ResponseStatusException: 409 CONFLICT "EMI installment details are not available for this loan"]
+2026-12-05 16:34:48.350 INFO  [7d8c773d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 16:34:48.353 WARN  [7d8c773d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 16:35:15.939 INFO  [81a7b0e7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/emi-payments
+2026-12-05 16:35:15.939 INFO  [81a7b0e7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 16:35:15.939 INFO  [81a7b0e7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 16:35:15.939 INFO  [81a7b0e7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 16:35:15.939 INFO  [81a7b0e7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 16:35:15.939 INFO  [81a7b0e7] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 16:39:24.766 INFO  [1ea56fd8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 16:39:24.769 WARN  [1ea56fd8] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 16:39:41.331 INFO  [a142f02d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/customers/me
+2026-12-05 16:39:41.337 INFO  [a142f02d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 16:39:41.339 INFO  [a142f02d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 16:39:41.351 INFO  [a142f02d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 16:39:41.359 INFO  [a142f02d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 16:39:41.368 INFO  [a142f02d] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 16:57:28.087 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 14020 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 16:57:28.091 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 16:57:28.142 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 16:57:28.143 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 16:57:28.301 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 16:57:29.087 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 16:57:29.167 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 69 ms. Found 6 JPA repository interfaces.
+2026-12-05 16:57:29.875 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 16:57:29.889 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:57:29.892 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 16:57:29.893 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 16:57:29.945 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1802 ms
+2026-12-05 16:57:30.244 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 16:57:30.310 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 16:57:30.789 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 16:57:30.824 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 16:57:34.306 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6d55a6e8
+2026-12-05 16:57:34.308 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 16:57:36.816 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 16:57:37.983 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 16:57:37.992 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 16:57:38.113 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 16:57:39.011 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 3cd7abd7-6ad0-4502-8a94-bf6e63e0343c
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 16:57:39.019 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 16:57:39.674 INFO  [] o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2026-12-05 16:57:39.734 INFO  [] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2026-12-05 16:57:39.754 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-12-05 16:57:39.762 INFO  [] c.a.m.MobileBankingApplication - Started MobileBankingApplication in 12.351 seconds (process running for 12.899)
+2026-12-05 16:57:44.167 INFO  [] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05 16:57:44.169 INFO  [] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-12-05 16:57:44.173 INFO  [] o.s.web.servlet.DispatcherServlet - Completed initialization in 4 ms
+2026-12-05 16:57:44.219 INFO  [036633a3] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 16:57:44.440 WARN  [036633a3] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 16:58:31.814 INFO  [c00125fd] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/leads
+2026-12-05 16:58:31.817 INFO  [c00125fd] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1003
+2026-12-05 16:58:31.817 INFO  [c00125fd] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 16:58:31.817 INFO  [c00125fd] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 16:58:31.820 INFO  [c00125fd] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 16:58:31.820 INFO  [c00125fd] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 16:58:32.844 WARN  [c00125fd] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.server.ResponseStatusException: 400 BAD_REQUEST "Customer branch has no configured branch master mapping: PROG001002"]
+2026-12-05 16:58:55.082 INFO  [38f20b43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 16:58:55.086 WARN  [38f20b43] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 17:03:37.574 INFO  [8b567bca] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/auth/mpin/login
+2026-12-05 17:03:37.580 WARN  [8b567bca] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Token expired
+2026-12-05 17:03:59.063 INFO  [238f5051] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/leads
+2026-12-05 17:03:59.063 INFO  [238f5051] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1002
+2026-12-05 17:03:59.063 INFO  [238f5051] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 17:03:59.063 INFO  [238f5051] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 17:03:59.063 INFO  [238f5051] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 17:03:59.063 INFO  [238f5051] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
+2026-12-05 17:04:00.020 WARN  [238f5051] o.s.w.s.m.m.a.ExceptionHandlerExceptionResolver - Resolved [org.springframework.web.server.ResponseStatusException: 400 BAD_REQUEST "Customer branch has no configured branch master mapping: PROG001001"]
+2026-12-05 17:06:02.441 INFO  [] o.s.b.d.a.LocalDevToolsAutoConfiguration$RestartingClassPathChangeChangedEventListener - Restarting due to 1 class path change (0 additions, 0 deletions, 1 modification)
+2026-12-05 17:06:02.483 INFO  [] o.s.boot.tomcat.GracefulShutdown - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-05 17:06:02.492 INFO  [] o.a.coyote.http11.Http11NioProtocol - Pausing ProtocolHandler ["http-nio-8080"]
+2026-12-05 17:06:02.512 INFO  [] o.s.boot.tomcat.GracefulShutdown - Graceful shutdown complete
+2026-12-05 17:06:02.512 INFO  [] o.a.coyote.http11.Http11NioProtocol - Stopping ProtocolHandler ["http-nio-8080"]
+2026-12-05 17:06:02.540 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 17:06:02.578 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+2026-12-05 17:06:05.599 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+2026-12-05 17:06:05.877 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 14020 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 17:06:05.878 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 17:06:06.469 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 17:06:06.515 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 43 ms. Found 6 JPA repository interfaces.
+2026-12-05 17:06:06.741 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 17:06:06.743 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 17:06:06.743 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 17:06:06.743 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 17:06:06.769 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 885 ms
+2026-12-05 17:06:06.891 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 17:06:06.938 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 17:06:06.940 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Starting...
+2026-12-05 17:06:38.001 INFO  [] c.a.m.MobileBankingApplication - Starting MobileBankingApplication using Java 21.0.12.1 with PID 14208 (C:\mobile-banking_Online\GalaxyBankBackend\target\classes started by zbook in C:\mobile-banking_Online\GalaxyBankBackend)
+2026-12-05 17:06:38.005 INFO  [] c.a.m.MobileBankingApplication - No active profile set, falling back to 1 default profile: "default"
+2026-12-05 17:06:38.056 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - Devtools property defaults active! Set 'spring.devtools.add-properties' to 'false' to disable
+2026-12-05 17:06:38.057 INFO  [] o.s.b.d.e.DevToolsPropertyDefaultsPostProcessor - For additional web related logging consider setting the 'logging.level.web' property to 'DEBUG'
+2026-12-05 17:06:38.204 INFO  [] o.h.validator.internal.util.Version - HV000001: Hibernate Validator 9.1.5.Final
+2026-12-05 17:06:38.947 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-05 17:06:39.022 INFO  [] o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 64 ms. Found 6 JPA repository interfaces.
+2026-12-05 17:06:39.709 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-12-05 17:06:39.722 INFO  [] o.a.coyote.http11.Http11NioProtocol - Initializing ProtocolHandler ["http-nio-8080"]
+2026-12-05 17:06:39.724 INFO  [] o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-12-05 17:06:39.726 INFO  [] o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-05 17:06:39.775 INFO  [] o.s.b.w.c.s.WebApplicationContextInitializer - Root WebApplicationContext: initialization completed in 1718 ms
+2026-12-05 17:06:40.055 INFO  [] org.hibernate.orm.jpa - HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-05 17:06:40.116 INFO  [] org.hibernate.orm.core - HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-05 17:06:40.560 INFO  [] o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-05 17:06:40.596 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+2026-12-05 17:06:44.656 INFO  [] com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@6cd37fd7
+2026-12-05 17:06:44.658 INFO  [] com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+2026-12-05 17:06:46.596 INFO  [] o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://dpg-dc4m4ge1egvs738vlbmg-a.ohio-postgres.render.com/nexbank_db]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 18.7
+	Default catalog/schema: nexbank_db/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-05 17:06:47.760 INFO  [] org.hibernate.orm.core - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-05 17:06:47.772 INFO  [] o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-05 17:06:47.888 INFO  [] o.s.d.j.r.q.QueryEnhancerFactories - Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-05 17:06:48.756 WARN  [] o.s.b.s.a.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 5823ed25-f4c0-4b23-95ab-f5e7a4a22938
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-05 17:06:48.765 INFO  [] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-05 17:06:49.437 INFO  [] o.s.b.a.e.web.EndpointLinksResolver - Exposing 1 endpoint beneath base path '/actuator'
+2026-12-05 17:06:49.495 INFO  [] o.a.coyote.http11.Http11NioProtocol - Starting ProtocolHandler ["http-nio-8080"]
+2026-12-05 17:06:49.515 INFO  [] o.s.boot.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-12-05 17:06:49.522 INFO  [] c.a.m.MobileBankingApplication - Started MobileBankingApplication in 12.138 seconds (process running for 12.821)
+2026-12-05 17:07:06.106 INFO  [] o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-05 17:07:06.107 INFO  [] o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-12-05 17:07:06.110 INFO  [] o.s.web.servlet.DispatcherServlet - Completed initialization in 3 ms
+2026-12-05 17:07:06.152 INFO  [cfe11f4e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Request URL: /api/v1/loans/leads
+2026-12-05 17:07:06.310 INFO  [cfe11f4e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG subject: PROGCUST1002
+2026-12-05 17:07:06.310 INFO  [cfe11f4e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG user_type: CU
+2026-12-05 17:07:06.310 INFO  [cfe11f4e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG scope: access
+2026-12-05 17:07:06.310 INFO  [cfe11f4e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Customer authentication accepted
+2026-12-05 17:07:06.310 INFO  [cfe11f4e] c.a.m.s.JwtAuthenticationFilter - JWT DEBUG: Authorities: [ROLE_CUSTOMER, SCOPE_fund:transfer]
