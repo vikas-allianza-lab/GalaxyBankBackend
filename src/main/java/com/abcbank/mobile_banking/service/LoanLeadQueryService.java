@@ -1,4 +1,3 @@
-
 package com.abcbank.mobile_banking.service;
 
 import java.util.LinkedHashMap;
@@ -18,13 +17,15 @@ import com.abcbank.mobile_banking.dto.request.LoanLeadRequest;
 public class LoanLeadQueryService {
 
     private final JdbcTemplate jdbc;
-    // ADDED - MB003001 NOTIFICATION
+
+    // MB003001 NOTIFICATION
     private final RequestNotificationService notificationService;
 
-    public LoanLeadQueryService(JdbcTemplate jdbc,
+    public LoanLeadQueryService(
+            JdbcTemplate jdbc,
             RequestNotificationService notificationService) {
+
         this.jdbc = jdbc;
-        // ADDED - MB003001 NOTIFICATION
         this.notificationService = notificationService;
     }
 
@@ -208,45 +209,42 @@ public class LoanLeadQueryService {
                         ? ""
                         : customer.get("branch").toString().trim();
 
-        // 6. Map customer branch to branch master code
-        String branchCode;
-
-        if ("PUNE001".equalsIgnoreCase(customerBranch)) {
-
-            branchCode = "BR001";
-
-        } else if ("BR001".equalsIgnoreCase(customerBranch)
-                || "BR002".equalsIgnoreCase(customerBranch)
-                || "BR003".equalsIgnoreCase(customerBranch)) {
-
-            branchCode = customerBranch.toUpperCase();
-
-        } else {
+        // 6. Resolve the customer's branch in the branch master (MB002002).
+        //    The customer's branch (MB001001.branch) is the branch master code,
+        //    e.g. PROG001001 / PROG001002 - same as /api/v1/customers/me.
+        //    Old demo code PUNE001 is still accepted as an alias of BR001.
+        if (customerBranch.isEmpty()) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Customer branch has no configured branch master mapping: "
-                            + customerBranch
+                    "Customer has no branch assigned"
             );
         }
 
-        // 7. Validate branch foreign key
-        Integer branchCount = jdbc.queryForObject("""
-            SELECT COUNT(*)
+        String lookupCode = "PUNE001".equalsIgnoreCase(customerBranch)
+                ? "BR001"
+                : customerBranch;
+
+        // 7. Validate branch foreign key (and use the exact stored code)
+        List<String> branchCodes = jdbc.queryForList("""
+            SELECT branch_code
             FROM public."MB002002"
-            WHERE branch_code = ?
+            WHERE UPPER(branch_code) = UPPER(?)
             """,
-            Integer.class,
-            branchCode
+            String.class,
+            lookupCode
         );
 
-        if (branchCount == null || branchCount == 0) {
+        if (branchCodes.isEmpty()) {
 
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid branch code: " + branchCode
+                    "Customer branch " + customerBranch
+                            + " is not present in the branch master (MB002002)"
             );
         }
+
+        String branchCode = branchCodes.get(0);
 
         // 8. Validate loan product type
         if (request.productType() == null
@@ -372,13 +370,19 @@ public class LoanLeadQueryService {
             createdBy
         );
 
-        // ADDED - MB003001 NOTIFICATION: fresh loan application saved.
+        // 16. Create customer notification in MB003001
         notificationService.createRequestNotification(
-                customerNo, branchCode,
-                "Fresh loan application request #" + application.get("request_id") + " submitted successfully.",
-                "SERVICE_REQUEST", "LOAN_APPLICATION", application.get("request_id"));
+                customerNo,
+                branchCode,
+                "Fresh loan application request #"
+                        + application.get("request_id")
+                        + " submitted successfully.",
+                "SERVICE_REQUEST",
+                "LOAN_APPLICATION",
+                application.get("request_id")
+        );
 
-        // 16. Prepare response
+        // 17. Prepare response
         Map<String, Object> response = new LinkedHashMap<>();
 
         response.put("customerNo", customerNo);

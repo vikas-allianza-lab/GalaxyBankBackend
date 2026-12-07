@@ -1,4 +1,3 @@
-
 package com.abcbank.mobile_banking.dto.request;
 
 import java.math.BigDecimal;
@@ -16,11 +15,11 @@ public record BeneficiaryRequest(
         String branchCode,
 
         @NotBlank(message = "Beneficiary name is required")
-        @Size(max = 150, message = "Beneficiary name cannot exceed 150 characters")
+        @Size(max = 100, message = "Beneficiary name cannot exceed 100 characters")
         String beneficiaryName,
 
         @NotBlank(message = "Beneficiary account number is required")
-        @Size(max = 34, message = "Account number cannot exceed 34 characters")
+        @Size(max = 30, message = "Account number cannot exceed 30 characters")
         String beneficiaryAccount,
 
         @NotBlank(message = "Beneficiary bank name is required")
@@ -39,7 +38,7 @@ public record BeneficiaryRequest(
         BigDecimal singleTransactionLimit,
 
         @Email(message = "Invalid beneficiary email")
-        @Size(max = 254, message = "Email cannot exceed 254 characters")
+        @Size(max = 150, message = "Email cannot exceed 150 characters")
         String beneficiaryEmail
 
 ) {

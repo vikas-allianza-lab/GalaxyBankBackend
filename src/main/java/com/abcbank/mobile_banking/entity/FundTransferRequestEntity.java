@@ -1,4 +1,3 @@
-
 package com.abcbank.mobile_banking.entity;
 
 import java.math.BigDecimal;

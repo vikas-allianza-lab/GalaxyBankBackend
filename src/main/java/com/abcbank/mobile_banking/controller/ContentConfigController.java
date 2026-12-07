@@ -4,8 +4,11 @@ package com.abcbank.mobile_banking.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,10 +31,34 @@ public class ContentConfigController {
         return ResponseEntity.ok(service.getBankInfo());
     }
 
-    // CNT-02: Banners
+    // CNT-02: Active banners from MB006001
     @GetMapping("/content/banners")
     public ResponseEntity<List<Map<String, Object>>> banners() {
         return ResponseEntity.ok(service.getBanners());
+    }
+
+    // CNT-02A: Retrieve banner image from MB006001
+    @GetMapping("/content/banners/{id}/image")
+    public ResponseEntity<byte[]> bannerImage(
+            @PathVariable Long id) {
+
+        Map<String, Object> image = service.getBannerImage(id);
+
+        byte[] imageData = (byte[]) image.get("file_data");
+        String mimeType = (String) image.get("file_mime");
+
+        MediaType mediaType;
+
+        try {
+            mediaType = MediaType.parseMediaType(mimeType);
+        } catch (Exception ex) {
+            mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        }
+
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .cacheControl(CacheControl.noCache())
+                .body(imageData);
     }
 
     // CNT-03: App configuration

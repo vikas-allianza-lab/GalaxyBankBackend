@@ -1,1 +1,0 @@
-2026-12-05 12:17:01.453 INFO  requestId=ea9d79df src=MOBILE user=- role=- ip=0:0:0:0:0:0:0:1 method=POST path=/api/v1/auth/mpin/login status=200 ms=2982 ua="PostmanRuntime/7.57.0"
