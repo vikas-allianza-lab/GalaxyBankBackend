@@ -34,21 +34,54 @@ public class ContentConfigService {
             """);
     }
 
-    // CNT-02: Active banners
+    // CNT-02: Active banners directly from MB006001
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getBanners() {
 
         return jdbc.queryForList("""
-            SELECT banner_id, title, description, image_url,
-                   target_url, display_order, starts_at, ends_at
-              FROM public."MB006002"
-             WHERE status = 'ACTIVE'
-               AND (starts_at IS NULL
-                    OR starts_at <= CURRENT_TIMESTAMP)
-               AND (ends_at IS NULL
-                    OR ends_at > CURRENT_TIMESTAMP)
-             ORDER BY display_order ASC, banner_id DESC
+            SELECT
+                   id AS banner_id,
+                   image_name AS title,
+                   alt_text AS description,
+                   '/api/v1/content/banners/' || id || '/image'
+                       AS image_url,
+                   NULL::varchar AS target_url,
+                   id AS display_order,
+                   NULL::timestamptz AS starts_at,
+                   NULL::timestamptz AS ends_at,
+                   image_path,
+                   platform,
+                   file_mime
+              FROM public."MB006001"
+             WHERE image_type = 'Banner'
+               AND status = 'Active'
+               AND file_data IS NOT NULL
+             ORDER BY created_on DESC, id DESC
             """);
+    }
+
+    // Retrieve actual banner image bytes from MB006001
+    @Transactional(readOnly = true)
+    public Map<String, Object> getBannerImage(Long id) {
+
+        try {
+            return jdbc.queryForMap("""
+                SELECT
+                       file_data,
+                       COALESCE(file_mime, 'application/octet-stream')
+                           AS file_mime
+                  FROM public."MB006001"
+                 WHERE id = ?
+                   AND image_type = 'Banner'
+                   AND status = 'Active'
+                   AND file_data IS NOT NULL
+                """, id);
+
+        } catch (EmptyResultDataAccessException ex) {
+            throw new IllegalStateException(
+                "Active banner image not found for ID: " + id
+            );
+        }
     }
 
     // CNT-03: App configuration and version check
