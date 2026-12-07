@@ -1,4 +1,3 @@
-
 package com.abcbank.mobile_banking.service;
 
 import java.math.BigDecimal;
@@ -164,7 +163,8 @@ public class FundTransferService {
                         createdBy
                 );
 
-        entity.setIsSys(true);
+        // Mobile App request = 1
+        entity.setIsSys(1);
 
         // 6. Save transfer request
         FundTransferRequestEntity saved =
@@ -183,8 +183,8 @@ public class FundTransferService {
                 String.valueOf(saved.getId())
         );
 
-        Integer requestSource = Boolean.TRUE.equals(saved.getIsSys())
-                ? 1 : 2;
+        // Return actual request source from database
+        Integer requestSource = saved.getIsSys();
 
         // 8. Return response
         return new FundTransferResponse(

@@ -1,4 +1,3 @@
-
 package com.abcbank.mobile_banking.entity;
 
 import java.math.BigDecimal;
@@ -70,10 +69,10 @@ public class FundTransferRequestEntity {
     @Column(name = "created_on", nullable = false)
     private Instant createdOn = Instant.now();
 
-    // true = Mobile App (1)
-    // false = Control Panel (2)
-    @Column(name = "is_sys")
-    private Boolean isSys = true;
+    // 1 = Mobile App
+    // 2 = Control Panel
+    @Column(name = "is_sys", nullable = false)
+    private Integer isSys = 1;
 
     public FundTransferRequestEntity(
             String branchCode,
@@ -104,8 +103,8 @@ public class FundTransferRequestEntity {
         this.remarks = remarks;
         this.createdBy = createdBy;
 
-        // Mobile App
-        this.isSys = true;
+        // Mobile App request
+        this.isSys = 1;
     }
 
     protected FundTransferRequestEntity() {
@@ -183,11 +182,15 @@ public class FundTransferRequestEntity {
         return createdBy;
     }
 
-    public Boolean getIsSys() {
+    public Integer getIsSys() {
         return isSys;
     }
 
-    public void setIsSys(Boolean isSys) {
+    public void setIsSys(Integer isSys) {
+        if (isSys == null || (isSys != 1 && isSys != 2)) {
+            throw new IllegalArgumentException(
+                    "Invalid request source. Allowed values are 1 and 2.");
+        }
         this.isSys = isSys;
     }
 }
