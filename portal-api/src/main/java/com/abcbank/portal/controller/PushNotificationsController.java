@@ -87,12 +87,8 @@ public class PushNotificationsController {
     @GetMapping("/header")
     public Map<String, Object> headerNotifications(Authentication auth) {
         Caller who = Caller.of(auth);
-        // Notification feed is sourced from MB004001 remittance requests.
-        // Super Admin sees every branch; all other portal users are scoped to their JWT branch.
-        String sql = "select id, branch_code, customer_no, account_no, account_status, account_type, req_status, "
-                + "ifsc_code, pay_mode, ben_name, ben_account, ben_bank, ben_ifsc, amount, remarks, created_by, created_on, "
-                + "modified_by, modified_on, verified_by, verified_on, is_sys, customer_confirmed_by, customer_confirmed_on "
-                + "from public.\"MB004001\" ";
+        String sql = "select id, branch_code, customer_no, notification, is_read, created_on, "
+                + "category, reference_type, reference_id from public.\"MB003001\" ";
         List<Map<String, Object>> rows;
         if (who.admin()) {
             rows = db.queryForList(sql + "order by created_on desc nulls last, id desc limit 100");
@@ -101,29 +97,55 @@ public class PushNotificationsController {
         }
         List<Map<String, Object>> items = new ArrayList<>();
         for (Map<String, Object> r : rows) {
-            Map<String, Object> item = new LinkedHashMap<>(r);
-            String status = Objects.toString(r.get("req_status"), "REQUEST");
-            String mode = Objects.toString(r.get("pay_mode"), "Remittance");
-            item.put("title", mode + " request " + status);
-            item.put("message", mode + " request for account " + Objects.toString(r.get("account_no"), "—")
-                    + " to " + Objects.toString(r.get("ben_name"), "beneficiary")
-                    + " | Amount: " + Objects.toString(r.get("amount"), "—")
-                    + " | Status: " + status + (r.get("remarks") == null ? "" : " | " + r.get("remarks")));
+            Map<String, Object> item = new LinkedHashMap<>();
+            String notification = Objects.toString(r.get("notification"), "");
+            int separator = notification.indexOf(':');
+            item.put("id", r.get("id"));
+            item.put("title", separator > 0 ? notification.substring(0, separator).trim() : "Notification");
+            item.put("message", separator > 0 ? notification.substring(separator + 1).trim() : notification);
             item.put("customer_id", r.get("customer_no"));
-            item.put("category", mode);
+            item.put("category", r.get("category"));
             item.put("created_at", r.get("created_on"));
             item.put("createdOn", r.get("created_on"));
             item.put("sentOn", r.get("created_on"));
-            item.put("is_read", false);
-            item.put("priority", "PENDING".equalsIgnoreCase(status) ? "High" : "Normal");
-            item.put("service_type", mode);
-            item.put("reference_id", r.get("id"));
+            item.put("is_read", Boolean.TRUE.equals(r.get("is_read")));
+            item.put("service_type", r.get("reference_type"));
+            item.put("reference_id", r.get("reference_id"));
             item.put("branch", r.get("branch_code"));
+            item.put("priority", "Normal");
             items.add(item);
         }
-        log.info("MB004001 notifications fetched: userId={}, role={}, branch={}, admin={}, count={}",
+        log.info("MB003001 notifications fetched: userId={}, role={}, branch={}, admin={}, count={}",
                 who.id(), who.role(), who.branch(), who.admin(), items.size());
         return Map.of("items", items);
+    }
+
+    /** Mark one or more branch/customer inbox notifications as read. */
+    @PostMapping("/mark-read")
+    public Map<String, Object> markRead(@RequestBody JsonNode body, Authentication auth) {
+        Caller who = Caller.of(auth);
+        JsonNode ids = body == null ? null : body.path("notificationIds");
+        if (ids == null || !ids.isArray() || ids.isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "notificationIds must be a non-empty array.");
+        }
+        List<Long> notificationIds = new ArrayList<>();
+        for (JsonNode value : ids) {
+            if (!value.canConvertToLong() || value.longValue() <= 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Every notification ID must be a positive integer.");
+            }
+            notificationIds.add(value.longValue());
+        }
+        String placeholders = String.join(",", Collections.nCopies(notificationIds.size(), "?"));
+        List<Object> args = new ArrayList<>(notificationIds);
+        String scope = "";
+        if (!who.admin()) {
+            scope = " and branch_code = ?";
+            args.add(who.branch());
+        }
+        int updated = db.update("update public.\"MB003001\" set is_read = true "
+                + "where id in (" + placeholders + ") and coalesce(is_read, false) = false" + scope,
+                args.toArray());
+        return Map.of("status", "READ", "updated", updated, "notificationIds", notificationIds);
     }
 
     @GetMapping("/{id}")
