@@ -1,0 +1,3196 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "CBS Integration Hub - PCBL API",
+    "version": "1.0.0",
+    "description": "Hub endpoints mirror the PCBL MintCore operations. The Hub authenticates with MintCore internally and forwards the provider response unchanged."
+  },
+  "servers": [
+    {
+      "url": "/api/v1/cbs/pcbl",
+      "description": "CBS Hub PCBL proxy"
+    }
+  ],
+  "paths": {
+    "/Login": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "Login",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "password",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "brancode",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetCustomerDetail": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetCustomerDetail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerDetailsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerDetailsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerDetailsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetAccountDetail": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDetailsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDetailsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDetailsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetCustomerSignature": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetCustomerSignature",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerSignatureRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerSignatureRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerSignatureRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/ChequeStatus": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "ChequeStatus",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeStatusRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeStatusRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetCTSInwardValidation": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetCTSInwardValidation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSInwardValidationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSInwardValidationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSInwardValidationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/FundTransfer": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "FundTransfer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundTransferRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundTransferRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FundTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetCharges": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetCharges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChargesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChargesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChargesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/CTSReturnCharges": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "CTSReturnCharges",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSReturnChargesRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSReturnChargesRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSReturnChargesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetTransactionDetails": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetTransactionDetails",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionDetailsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionDetailsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransactionDetailsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/ChequeBookEnquiry": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "ChequeBookEnquiry",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookEnquiryRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookEnquiryRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookEnquiryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/ChequeBookRequest": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "ChequeBookRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/ChequeBookPrinting": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "ChequeBookPrinting",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookPrintingRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookPrintingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChequeBookPrintingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/AddRTGSOutward": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "AddRTGSOutward",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RTGSOutwardRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RTGSOutwardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/RTGSOutwardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetOutward": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetOutward",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetOutwardRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetOutwardRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetOutwardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetBalanceEnquiry": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetBalanceEnquiry",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceEnquiryRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceEnquiryRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceEnquiryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/CTS_Upload_Cheque": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "CTS_Upload_Cheque",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSUploadChequeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSUploadChequeRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CTSUploadChequeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetMiniStatement": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "operationId": "GetMiniStatement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MiniStatementRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MiniStatementRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/MiniStatementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/AddPpsDetails/AddPpsDetails": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PpsDetailsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PpsDetailsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/PpsDetailsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetChequeBooks/GetChequeBooks": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChequeBooksRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChequeBooksRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChequeBooksRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/GetChequeBookPO/GetChequeBookPO": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChequeBookPORequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChequeBookPORequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetChequeBookPORequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/UpdatePendingChequeBookCBS/UpdatePendingChequeBookCBS": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePendingChequeBookCBSRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePendingChequeBookCBSRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePendingChequeBookCBSRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    },
+    "/NR_AddOutwardUTRtoCBS/NR_AddOutwardUTRtoCBS": {
+      "post": {
+        "tags": [
+          "PCBL"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NR_AddOutwardUTRtoCBSRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NR_AddOutwardUTRtoCBSRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/NR_AddOutwardUTRtoCBSRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HubApiKey": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AccountDetailsRequest": {
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "requestType": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceChannelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "networkId": {
+            "type": "string",
+            "nullable": true
+          },
+          "mac": {
+            "type": "string",
+            "nullable": true
+          },
+          "cardId": {
+            "type": "string",
+            "nullable": true
+          },
+          "machineId": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountRequest"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountRequest": {
+        "type": "object",
+        "properties": {
+          "branchCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "subAccountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullAccountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountType": {
+            "type": "string",
+            "nullable": true
+          },
+          "includeSignatories": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "includeDetails": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "reqApp": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountResponse": {
+        "type": "object",
+        "properties": {
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "openDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "balance": {
+            "type": "string",
+            "nullable": true
+          },
+          "mobileNo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AccountResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/AccountResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "BalanceEnquiryRequest": {
+        "required": [
+          "cardID",
+          "machineID",
+          "reqApp"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestType": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "productCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionRequestNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "authorizedNetworkID": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "mac": {
+            "type": "string",
+            "nullable": true
+          },
+          "cardID": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "machineID": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reqApp": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "subAccount": {
+            "type": "string",
+            "nullable": true
+          },
+          "useAlphaProduct": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "ignoreMaturityFor": {
+            "type": "string",
+            "nullable": true
+          },
+          "userFullAccNo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "BaseApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CTSInwardValidationRequest": {
+        "required": [
+          "bankBranchCd",
+          "cityCode",
+          "instAmount",
+          "instDate",
+          "instNumber",
+          "instType",
+          "requestDate",
+          "requestNumber",
+          "splSeries",
+          "stateCode"
+        ],
+        "type": "object",
+        "properties": {
+          "requestNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "instType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "instNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "instDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "instAmount": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "splSeries": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "stateCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "cityCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "bankBranchCd": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CTSReturnChargesRequest": {
+        "required": [
+          "accNo",
+          "accNoCd",
+          "accPrdCd",
+          "chargeAmt",
+          "fullAccountNoDb",
+          "lBrCode",
+          "narration",
+          "pLfullAccountNo",
+          "plAccountNo",
+          "processedDate",
+          "reasonCd",
+          "requestDate",
+          "requestNumber",
+          "serialNo"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "processedDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "lBrCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "chargeAmt": {
+            "type": "number",
+            "format": "double"
+          },
+          "accPrdCd": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accNoCd": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "subAccNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullAccountNoDb": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "plAccountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "pLfullAccountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "narration": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "serialNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reqField1": {
+            "type": "string",
+            "nullable": true
+          },
+          "reasonCd": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CTSUploadChequeRequest": {
+        "required": [
+          "amount",
+          "backTiff",
+          "chequeNo",
+          "chequeType",
+          "customerId",
+          "depositorAccNo",
+          "frontJpegImage",
+          "frontTiffImage",
+          "instrumentMICR",
+          "instrumentNo",
+          "iqaErrors",
+          "kioskIdentifierCode",
+          "mobileNo",
+          "narration",
+          "payeeName",
+          "scanBrCode",
+          "scanBrMICR",
+          "shortAccNo",
+          "uvImage"
+        ],
+        "type": "object",
+        "properties": {
+          "iqaErrors": {
+            "$ref": "#/components/schemas/IQAErrors"
+          },
+          "chequeType": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "instrumentMICR": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "frontTiffImage": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "frontJpegImage": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "backTiff": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "uvImage": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scanBrMICR": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "chequeNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "shortAccNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "scanBrCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "depositorAccNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "instrumentNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "payeeName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "narration": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "kioskIdentifierCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "mobileNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "customerId": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChequeBookEnquiryRequest": {
+        "required": [
+          "accountNo",
+          "branchCode",
+          "fromDate",
+          "requestDate",
+          "requestNo",
+          "requestType",
+          "toDate"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "toDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "fromDate": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChequeBookPrintingRequest": {
+        "required": [
+          "accountTypeCode",
+          "address1",
+          "address2",
+          "address3",
+          "areaName",
+          "branchCode",
+          "branchMicrCode",
+          "cbsAccountNumber",
+          "city",
+          "customerName",
+          "customerType",
+          "districtName",
+          "leafEndNumber",
+          "leafStartNumber",
+          "mobileNumber",
+          "numberOfBooks",
+          "pinCode",
+          "requestDate",
+          "requestNo",
+          "stateName"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountTypeCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "atPerChequeYesNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "bearerOrder": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "branchMicrCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "cbsAccountNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "address1": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "address2": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "address3": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "areaName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "city": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "districtName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "pinCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "stateName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "customerAddressList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerAddress"
+            },
+            "nullable": true
+          },
+          "customerName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "customerType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "jointHolderList": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JointHoldersDetails"
+            },
+            "nullable": true
+          },
+          "leafEndNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "leafStartNumber": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mobileNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "numberOfBooks": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "signatureAuthorityDetails": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignatureAuthorityDetails"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChequeBookRequest": {
+        "required": [
+          "accountNo",
+          "addressYN",
+          "bookSize",
+          "branchCode",
+          "mobileNo",
+          "noOfChequeBook",
+          "productCode",
+          "requestDate",
+          "requestNo",
+          "requestType"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "productCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "customerNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "noOfChequeBook": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bookSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "addressYN": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "mobileNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reqApp": {
+            "type": "string",
+            "nullable": true
+          },
+          "useAlphaProduct": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ChequeStatusRequest": {
+        "required": [
+          "accountNumber",
+          "branchCode",
+          "chequeStartNo",
+          "chequeToNo",
+          "fullAccountNo",
+          "productCode",
+          "requestDate",
+          "requestNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "requestNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "productCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "subAccountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullAccountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "chequeStartNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "chequeToNo": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CustomerAddress": {
+        "type": "object",
+        "properties": {
+          "addressType": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine1": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine2": {
+            "type": "string",
+            "nullable": true
+          },
+          "addressLine3": {
+            "type": "string",
+            "nullable": true
+          },
+          "locality": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "district": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "pinCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CustomerDetailsRequest": {
+        "required": [
+          "requestDate",
+          "requestNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "requestType": {
+            "type": "string",
+            "nullable": true
+          },
+          "networkId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceChannelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "mac": {
+            "type": "string",
+            "nullable": true
+          },
+          "cardId": {
+            "type": "string",
+            "nullable": true
+          },
+          "machineId": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "customerNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "mobileNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "includeAccounts": {
+            "type": "string",
+            "nullable": true
+          },
+          "sms": {
+            "type": "string",
+            "nullable": true
+          },
+          "reqApp": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CustomerResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "photoBase64": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CustomerResponseListApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerResponse"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CustomerSignatureRequest": {
+        "required": [
+          "imageType",
+          "requestDate",
+          "requestNumber"
+        ],
+        "type": "object",
+        "properties": {
+          "requestNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "branchCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerId": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountId": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageType": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardResponse": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/DashboardSummary"
+          },
+          "recentTransactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/DashboardResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DashboardSummary": {
+        "type": "object",
+        "properties": {
+          "dailyAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "weeklyAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "monthlyAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalTransactionsToday": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalTransactionsThisWeek": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalTransactionsThisMonth": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DeviceRegistrationRequest": {
+        "type": "object",
+        "properties": {
+          "licenseKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FundTransferRequest": {
+        "required": [
+          "instrNo",
+          "isCheck",
+          "requestDate",
+          "requestNumber",
+          "trnDt"
+        ],
+        "type": "object",
+        "properties": {
+          "requestType": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "networkId": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceChannelId": {
+            "type": "string",
+            "nullable": true
+          },
+          "mac": {
+            "type": "string",
+            "nullable": true
+          },
+          "cardId": {
+            "type": "string",
+            "nullable": true
+          },
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "machineId": {
+            "type": "string",
+            "nullable": true
+          },
+          "bankCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "entryDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "isBatch": {
+            "type": "string",
+            "nullable": true
+          },
+          "instrNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "trnDt": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "isCheck": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "encashedFlag": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionType": {
+            "type": "string",
+            "nullable": true
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "chargeflag": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundTransferTransactions"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "FundTransferTransactions": {
+        "required": [
+          "accountNo",
+          "branchCode",
+          "drCrFlag",
+          "productCode",
+          "trnAmount",
+          "trnCurrency",
+          "trnRemarks"
+        ],
+        "type": "object",
+        "properties": {
+          "trnReqId": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "productCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "subAccountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullAccountNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "batchCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "drCrFlag": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "trnType": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "trnCurrency": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "trnAmount": {
+            "type": "number",
+            "format": "double"
+          },
+          "trnRemarks": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetChargesRequest": {
+        "required": [
+          "branchCode",
+          "charges",
+          "productCode",
+          "reasonCode",
+          "requestDate",
+          "requestNo"
+        ],
+        "type": "object",
+        "properties": {
+          "requestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "productCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "reasonCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "charges": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetChequeBookPORequest": {
+        "required": [
+          "lBrCode",
+          "status",
+          "tenantId"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lBrCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "remType": {
+            "type": "string",
+            "nullable": true
+          },
+          "printStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "lBrCodes": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetChequeBooksRequest": {
+        "required": [
+          "status",
+          "tenantId"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GetOutwardRequest": {
+        "required": [
+          "benAcctNo",
+          "benAcctType",
+          "benIFSCCd",
+          "benName",
+          "inOwMsg",
+          "msgType",
+          "oBrCode",
+          "ordAcctNo",
+          "ordAcctType",
+          "ordIFSCCd",
+          "ordMobileNo",
+          "ordName",
+          "requestDate",
+          "requestNumber",
+          "requestType",
+          "txnAmt",
+          "txnRefNo",
+          "utrRefNo"
+        ],
+        "type": "object",
+        "properties": {
+          "requestType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestNumber": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "networkId": {
+            "type": "string",
+            "nullable": true
+          },
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "oBrCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "inOwMsg": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "msgType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ordIFSCCd": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ordAcctType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ordAcctNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ordName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "ordMobileNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "txnAmt": {
+            "type": "number",
+            "format": "double"
+          },
+          "benIFSCCd": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "benAcctType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "benAcctNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "benName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "txnRefNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "utrRefNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestField1": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestField2": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestField3": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestField4": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestField5": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestField6": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "IQAErrors": {
+        "type": "object",
+        "properties": {
+          "errorText": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "imageType": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "JointHoldersDetails": {
+        "type": "object",
+        "properties": {
+          "jointHolderName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoanTransactionRequest": {
+        "type": "object",
+        "properties": {
+          "accNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "narration": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "client_Key": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "nullable": true
+          },
+          "password": {
+            "type": "string",
+            "nullable": true
+          },
+          "emeiNo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDeviceRegistered": {
+            "type": "boolean"
+          },
+          "isDeviceAuth": {
+            "type": "boolean"
+          },
+          "isNewPassword": {
+            "type": "boolean"
+          },
+          "branchCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "operationDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "displayName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "LoginResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/LoginResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "MiniStatementRequest": {
+        "required": [
+          "accountNo",
+          "branchCode",
+          "productCode",
+          "requestType",
+          "tenantId",
+          "transactionRequestNo"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "requestType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "productCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "transactionRequestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "authorizedNetworkID": {
+            "type": "string",
+            "nullable": true
+          },
+          "mac": {
+            "type": "string",
+            "nullable": true
+          },
+          "cardID": {
+            "type": "string",
+            "nullable": true
+          },
+          "machineID": {
+            "type": "string",
+            "nullable": true
+          },
+          "subAccount": {
+            "type": "string",
+            "nullable": true
+          },
+          "reqApp": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "useAlphaProduct": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "connectionString": {
+            "type": "string",
+            "nullable": true
+          },
+          "vendorNo": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "NR_AddOutwardUTRtoCBSRequest": {
+        "required": [
+          "tenant",
+          "utrno",
+          "utrrefno"
+        ],
+        "type": "object",
+        "properties": {
+          "tenant": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "utrno": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "utrrefno": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PpsDetailsRequest": {
+        "required": [
+          "accountName",
+          "accountNo",
+          "branchCode",
+          "chequeDate",
+          "chequeNo",
+          "fullAccountNo",
+          "payeeName",
+          "productCode",
+          "status",
+          "statusCode",
+          "tenantId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "tenantId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "number",
+            "format": "double"
+          },
+          "customersCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "statusCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "productCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "chequeNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "chequeDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "payeeName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "transactionCode": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "source": {
+            "type": "string",
+            "nullable": true
+          },
+          "mobileNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullAccountNo": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RTGSOutwardRequest": {
+        "required": [
+          "amount",
+          "benIFSC",
+          "benName",
+          "fromAcPayee",
+          "payeeCustNo",
+          "payeePhoneNo",
+          "remIFSC",
+          "remName",
+          "remarks",
+          "requestDate",
+          "requestNo",
+          "rtgS_NEFT",
+          "toAcPayor"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "fromAcPayee": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "toAcPayor": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "payeeCustNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "amount": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "payeePhoneNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "remarks": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rtgS_NEFT": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "benIFSC": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "benName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "remName": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "remIFSC": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchAccountResponse": {
+        "type": "object",
+        "properties": {
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SearchAccountResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/SearchAccountResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SignatureAuthorityDetails": {
+        "type": "object",
+        "properties": {
+          "signatureAuthorityName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Transaction": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransactionDetailsRequest": {
+        "required": [
+          "accountNo",
+          "branchCode",
+          "fromDate",
+          "fullAccountNo",
+          "productCode",
+          "requestDate",
+          "requestNo",
+          "requestType",
+          "toDate",
+          "transactionRequestNo"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "nullable": true
+          },
+          "requestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "requestType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "branchCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "productCode": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "accountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "fullAccountNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "transactionRequestNo": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "authorizeNetworkId": {
+            "type": "string",
+            "nullable": true
+          },
+          "mac": {
+            "type": "string",
+            "nullable": true
+          },
+          "cardId": {
+            "type": "string",
+            "nullable": true
+          },
+          "machineId": {
+            "type": "string",
+            "nullable": true
+          },
+          "fromDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "toDate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "useAlphaProduct": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransactionRequest": {
+        "type": "object",
+        "properties": {
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "narration": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransactionResponse": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "newBalance": {
+            "type": "string",
+            "nullable": true
+          },
+          "transactionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "transactionType": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "TransactionResponseApiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSuccess": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/TransactionResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdatePendingChequeBookCBSRequest": {
+        "required": [
+          "accountId",
+          "fromCheque",
+          "instrumentType",
+          "lBrCode",
+          "status",
+          "tenantId"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lBrCode": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "instrumentType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "fromCheque": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "accountId": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "HubApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CBS-HUB-KEY"
+      }
+    },
+    "security": [
+      {
+        "HubApiKey": []
+      }
+    ]
+  }
+}

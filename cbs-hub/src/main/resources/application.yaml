@@ -1,4 +1,6 @@
 spring:
+  config:
+    import: optional:file:.env[.properties]
   application:
     name: cbs-integration-hub
   jackson:
@@ -10,23 +12,31 @@ server:
 
 cbs:
   hub-api-key: ${CBS_HUB_API_KEY:}
-  default-timeout: ${CBS_DEFAULT_TIMEOUT:20s}
+  default-timeout: ${CBS_DEFAULT_TIMEOUT:30s}
   tenants:
     PCBL:
-      provider: MINTCORE
-      enabled: ${PCBL_CBS_ENABLED:true}
+      provider: ${CBS_PROVIDER:PCBL_MINTCORE}
+      enabled: true
   mintcore:
-    # MintCore_ChannelAPI_For_PCBL API host
     base-url: ${MINTCORE_BASE_URL:https://ciphermintsolutions.com/MintCore_ChannelAPI_For_PCBL}
-    customer-details-path: ${MINTCORE_CUSTOMER_DETAILS_PATH:/api/NetTech/GetCustomerDetail}
-    # Login is documented as a separate CoreBanking.UserAPI endpoint.
-    # Configure its deployed host and exact JSON body from that API's Swagger.
-    auth-base-url: ${MINTCORE_AUTH_BASE_URL:}
-    login-path: ${MINTCORE_LOGIN_PATH:/api/NetTech/Login}
-    client-key: ${MINTCORE_CLIENT_KEY:}
-    client-key-header: ${MINTCORE_CLIENT_KEY_HEADER:Client-Key}
-    login-request-json: ${MINTCORE_LOGIN_REQUEST_JSON:}
-    token-ttl: ${MINTCORE_TOKEN_TTL:5m}
+    username: ${MINTCORE_USERNAME:NT}
+    password: ${MINTCORE_PASSWORD:}
+    branch-code: ${MINTCORE_BRANCH_CODE:1}
+    customer-details-path: /api/PCBL/GetCustomerDetail
+    auth-base-url: ${MINTCORE_BASE_URL:https://ciphermintsolutions.com/MintCore_ChannelAPI_For_PCBL}
+    login-path: /api/PCBL/Login
+    client-key: ""
+    client-key-header: Authorization
+    login-request-json: ""
+    token-ttl: 10m
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    url: /pcbl-openapi.json
+    disable-swagger-default-url: true
+  api-docs:
+    enabled: true
 
 management:
   endpoints:
