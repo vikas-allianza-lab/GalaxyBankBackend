@@ -81,6 +81,10 @@ public class SecurityConfig {
                                 "/api/v1/accounts/**"
                         ).hasRole("CUSTOMER")
 
+                        .requestMatchers(
+        "/api/v1/auth/mpin/verify"
+).hasRole("CUSTOMER")
+
 
 
                         // PUBLIC THEME GET API - NO BEARER TOKEN

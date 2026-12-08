@@ -347,15 +347,25 @@ public class RequestHandlingController {
         }
         Long creator = num(existing.get("created_by"));
         Long editor = num(existing.get("modified_by"));
-        if (Objects.equals(creator, who.id()) || Objects.equals(editor, who.id())) {
+        boolean editedByCaller = Objects.equals(editor, who.id());
+        // Older deployments wrote the checker into modified_by when a request was placed on HOLD.
+        // Use the audit trail to distinguish that workflow action from a real business-field edit.
+        if (editedByCaller && "HOLD".equals(str(existing.get("req_status"))) && auditReady) {
+            Boolean hasBusinessEdit = db.queryForObject(
+                    "select exists (select 1 from public.\"MB005001\" where actor_id = ? and action = 'UPDATE' and module = ? and record_id = ?)",
+                    Boolean.class, who.id(), m.key(), id);
+            editedByCaller = Boolean.TRUE.equals(hasBusinessEdit);
+        }
+        if (Objects.equals(creator, who.id()) || editedByCaller) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Maker-checker rule: you cannot authorise a request you created or edited.");
         }
 
-        List<Object> args = new ArrayList<>(List.of(decision, decision, who.id(), decision, who.id(), id));
+        // Workflow decisions are not business-data edits. Preserve modified_by for the actual maker/editor.
+        List<Object> args = new ArrayList<>(List.of(decision, decision, who.id(), decision, id));
         String scope = "";
         if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
-        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = case when ? = 'HOLD' then t.verified_by else ? end, verified_on = case when ? = 'HOLD' then t.verified_on else now() end, "
-                + "modified_by = ?, modified_on = now() where t.id = ? and t.req_status in ('PENDING','HOLD')" + scope + " returning t.*) "
+        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = case when ? = 'HOLD' then t.verified_by else ? end, verified_on = case when ? = 'HOLD' then t.verified_on else now() end "
+                + "where t.id = ? and t.req_status in ('PENDING','HOLD')" + scope + " returning t.*) "
                 + "select upd.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from upd "
                 + String.format(NAME_JOIN, "upd");
         List<Map<String, Object>> rows = db.queryForList(sql, args.toArray());
