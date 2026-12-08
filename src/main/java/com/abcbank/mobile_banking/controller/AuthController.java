@@ -1,10 +1,6 @@
-
 package com.abcbank.mobile_banking.controller;
-<<<<<<< HEAD
 
-=======
 import org.springframework.http.HttpStatus;
->>>>>>> a4a96ef (Updated beneficiary code)
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,29 +40,21 @@ public class AuthController {
     private final AuthService authService;
     private final MpinResetService mpinResetService;
     private final RefreshTokenService refreshTokenService;
-<<<<<<< HEAD
     private final SensitiveActionMpinVerifier sensitiveActionMpinVerifier;
+    private final BiometricLoginService biometricLoginService;
 
     public AuthController(
             AuthService authService,
             MpinResetService mpinResetService,
             RefreshTokenService refreshTokenService,
-            SensitiveActionMpinVerifier sensitiveActionMpinVerifier) {
+            SensitiveActionMpinVerifier sensitiveActionMpinVerifier,
+            BiometricLoginService biometricLoginService) {
 
         this.authService = authService;
         this.mpinResetService = mpinResetService;
         this.refreshTokenService = refreshTokenService;
         this.sensitiveActionMpinVerifier = sensitiveActionMpinVerifier;
-=======
-    private final BiometricLoginService biometricLoginService;
-
-    public AuthController(AuthService authService, MpinResetService mpinResetService,
-            RefreshTokenService refreshTokenService, BiometricLoginService biometricLoginService) {
-        this.authService = authService;
-        this.mpinResetService = mpinResetService;
-        this.refreshTokenService = refreshTokenService;
         this.biometricLoginService = biometricLoginService;
->>>>>>> a4a96ef (Updated beneficiary code)
     }
 
     /** Web page: username + password. */
@@ -94,7 +82,6 @@ public class AuthController {
             @Valid @RequestBody MpinVerifyRequest request,
             Authentication authentication) {
 
-<<<<<<< HEAD
         sensitiveActionMpinVerifier.verify(
                 authentication.getName(),
                 request.mpin()
@@ -105,8 +92,6 @@ public class AuthController {
         );
     }
 
-    /** Rotates the mobile refresh token. */
-=======
     // ---------------- Fingerprint login (same flow as the Pigmy app) ----------------
 
     /** After an MPIN login: issues a fingerprint-login token for this device. Bearer token required. */
@@ -114,13 +99,16 @@ public class AuthController {
     public ResponseEntity<BiometricEnableResponse> enableBiometric(
             @Valid @RequestBody BiometricEnableRequest request,
             Authentication authentication) {
+
         return ResponseEntity.ok(biometricLoginService.enable(
                 requireLoginSession(authentication), request.deviceId().trim()));
     }
 
     /** Public: customerId + deviceId + biometricToken (sent after the phone's fingerprint check). */
     @PostMapping("/biometric/login")
-    public ResponseEntity<MobileAuthResponse> biometricLogin(@Valid @RequestBody BiometricLoginRequest request) {
+    public ResponseEntity<MobileAuthResponse> biometricLogin(
+            @Valid @RequestBody BiometricLoginRequest request) {
+
         return ResponseEntity.ok(biometricLoginService.login(request));
     }
 
@@ -129,6 +117,7 @@ public class AuthController {
     public ResponseEntity<MessageResponse> disableBiometric(
             @Valid @RequestBody BiometricEnableRequest request,
             Authentication authentication) {
+
         return ResponseEntity.ok(biometricLoginService.disable(
                 requireLoginSession(authentication), request.deviceId().trim()));
     }
@@ -147,7 +136,6 @@ public class AuthController {
     }
 
     /** Rotates the mobile refresh token and returns a new access/refresh pair. */
->>>>>>> a4a96ef (Updated beneficiary code)
     @PostMapping("/token/refresh")
     public ResponseEntity<RefreshTokenResponse> refreshToken(
             @Valid @RequestBody RefreshTokenRequest request) {
@@ -169,18 +157,15 @@ public class AuthController {
                 .body(mpinResetService.requestOtp(request));
     }
 
-<<<<<<< HEAD
-    /** Verify forgot-MPIN OTP. */
-=======
-    /** "Resend OTP": new OTP only after the current one (5 minutes) has expired. */
+    /** Resend OTP: new OTP only after the current one (5 minutes) has expired. */
     @PostMapping("/forgot-mpin/resend-otp")
     public ResponseEntity<RegistrationStartResponse> resendForgotMpinOtp(
             @Valid @RequestBody ForgotMpinRequest request) {
+
         return ResponseEntity.ok(mpinResetService.resendOtp(request));
     }
 
-    /** "Submit OTP": returns a short-lived token for the new-MPIN screen. */
->>>>>>> a4a96ef (Updated beneficiary code)
+    /** Verify forgot-MPIN OTP: returns a short-lived token for the new-MPIN screen. */
     @PostMapping("/forgot-mpin/verify-otp")
     public ResponseEntity<RegistrationTokenResponse> verifyResetOtp(
             @Valid @RequestBody VerifyMpinResetOtpRequest request) {
