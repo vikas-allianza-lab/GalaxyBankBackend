@@ -26,7 +26,8 @@ import com.abcbank.mobile_banking.security.JwtService;
 
 /**
  * Forgot-MPIN flow
- * 1. requestOtp : 4-digit OTP sent to the registered mobile
+ * 1. requestOtp : 4-digit OTP sent to the registered mobile (valid 5 minutes)
+ *    resendOtp  : new OTP, allowed only after the current one has expired
  * 2. verifyOtp  : OTP checked -> short-lived "mpin:reset" token
  * 3. resetMpin  : new MPIN + confirm MPIN saved to MB001003
  */
@@ -40,6 +41,12 @@ public class MpinResetService {
 
     private static final String SENT_MESSAGE =
             "If the details are eligible, an OTP has been sent to the registered mobile number.";
+
+    private static final String RESENT_MESSAGE =
+            "A new OTP has been sent to the registered mobile number.";
+
+    private static final String STILL_VALID_MESSAGE =
+            "Your current OTP is still valid. You can request a new one after it expires.";
 
     private static final String INVALID_OTP = "OTP is invalid or expired.";
 
@@ -106,10 +113,67 @@ public class MpinResetService {
                     SENT_MESSAGE,
                     mask(mobile),
                     null,
+                    secondsLeft(latest.get()));
+        }
+
+        issueOtp(customerId, mobile, latest);
+
+        return new RegistrationStartResponse(
+                SENT_MESSAGE,
+                mask(mobile),
+                null,
+                OTP_TTL_SECONDS);
+    }
+
+    // STEP 1b: Resend OTP (only after the current OTP has expired)
+    @Transactional
+    public RegistrationStartResponse resendOtp(ForgotMpinRequest request) {
+
+        String customerId = request.customerId();
+
+        Optional<CustomerRegistry> customer = customers.findById(customerId)
+                .filter(CustomerRegistry::isEligibleForMobileBanking);
+
+        // Same response for unknown / not-registered customers.
+        if (customer.isEmpty() || !mobileUsers.existsByCustomerId(customerId)) {
+            return new RegistrationStartResponse(
+                    RESENT_MESSAGE,
+                    "******" + String.format("%04d", random.nextInt(10_000)),
+                    null,
                     OTP_TTL_SECONDS);
         }
 
-        latest.ifPresent(MpinResetChallenge::consume);
+        String mobile = customer.get().getRegisteredMobile();
+
+        Optional<MpinResetChallenge> latest =
+                challenges.findTopByCustomerIdAndConsumedFalseOrderByCreatedAtDesc(customerId);
+
+        // The current OTP is still valid: keep it and tell the app how long is left.
+        if (latest.isPresent()
+                && !latest.get().isVerified()
+                && latest.get().getAttempts() < MAX_OTP_ATTEMPTS
+                && latest.get().getExpiresAt().isAfter(Instant.now())) {
+
+            return new RegistrationStartResponse(
+                    STILL_VALID_MESSAGE,
+                    mask(mobile),
+                    null,
+                    secondsLeft(latest.get()));
+        }
+
+        issueOtp(customerId, mobile, latest);
+
+        return new RegistrationStartResponse(
+                RESENT_MESSAGE,
+                mask(mobile),
+                null,
+                OTP_TTL_SECONDS);
+    }
+
+    /** Closes the previous challenge and sends a fresh 4-digit OTP (valid 5 minutes). */
+    private void issueOtp(String customerId, String mobile, Optional<MpinResetChallenge> previous) {
+
+        previous.ifPresent(MpinResetChallenge::consume);
 
         String otp = String.format("%04d", random.nextInt(10_000));
 
@@ -119,12 +183,11 @@ public class MpinResetService {
                 Instant.now().plusSeconds(OTP_TTL_SECONDS)));
 
         otpDelivery.sendOtp(mobile, otp);
+    }
 
-        return new RegistrationStartResponse(
-                SENT_MESSAGE,
-                mask(mobile),
-                null,
-                OTP_TTL_SECONDS);
+    private int secondsLeft(MpinResetChallenge challenge) {
+        long left = challenge.getExpiresAt().getEpochSecond() - Instant.now().getEpochSecond();
+        return (int) Math.max(1, Math.min(OTP_TTL_SECONDS, left));
     }
 
     // STEP 2: Submit OTP -> short-lived reset token
