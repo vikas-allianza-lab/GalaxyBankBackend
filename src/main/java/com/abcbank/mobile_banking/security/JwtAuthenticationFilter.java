@@ -4,9 +4,11 @@ package com.abcbank.mobile_banking.security;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -48,12 +50,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String header = request.getHeader("Authorization");
 
-        log.info("JWT DEBUG: Request URL: {}", request.getRequestURI());
-
         if (header == null || !header.startsWith("Bearer ")) {
-
-            log.warn("JWT DEBUG: Bearer token missing");
-
             chain.doFilter(request, response);
             return;
         }
@@ -67,85 +64,298 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             String token = header.substring(7).trim();
 
+            if (token.isBlank()) {
+                reject(
+                        response,
+                        HttpStatus.UNAUTHORIZED,
+                        "Authentication token is required."
+                );
+                return;
+            }
+
             Claims claims = jwtService.parse(token);
 
             String subject = claims.getSubject();
             String userType = claims.get("user_type", String.class);
             String scope = claims.get("scope", String.class);
+            String channel = claims.get("channel", String.class);
 
-            log.info("JWT DEBUG subject: {}", subject);
-            log.info("JWT DEBUG user_type: {}", userType);
-            log.info("JWT DEBUG scope: {}", scope);
+            log.debug(
+                    "JWT authentication request: URL={}, subject={}, userType={}, scope={}, channel={}",
+                    request.getRequestURI(),
+                    subject,
+                    userType,
+                    scope,
+                    channel
+            );
 
             if (subject == null || subject.isBlank()) {
-                log.warn("JWT DEBUG: Subject is missing");
-                SecurityContextHolder.clearContext();
+                reject(
+                        response,
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid authentication token."
+                );
+                return;
+            }
 
-            } else if (!"CU".equals(userType)) {
+            if (!"CU".equals(userType)) {
+                reject(
+                        response,
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid customer authentication token."
+                );
+                return;
+            }
 
-                log.warn(
-                        "JWT DEBUG: Not a customer token. user_type={}",
-                        userType);
+            boolean registrationToken =
+                    "registration:complete".equals(scope);
 
-                SecurityContextHolder.clearContext();
+            boolean mpinResetToken =
+                    "mpin:reset".equals(scope);
 
-            } else {
+            boolean mobileAccessToken =
+                    "access".equals(scope)
+                            && "MOBILE".equalsIgnoreCase(channel);
 
-                List<SimpleGrantedAuthority> authorities =
-                        new ArrayList<>();
+            boolean webAccessToken =
+                    "access".equals(scope)
+                            && "WEB".equalsIgnoreCase(channel);
 
-                authorities.add(
-                        new SimpleGrantedAuthority("ROLE_CUSTOMER"));
+            boolean fundTransferToken =
+                    "fund:transfer".equals(scope);
 
-                if (scope != null) {
+            /*
+             * MOBILE ACCESS TOKEN
+             *
+             * Every mobile access request must reference
+             * an active session in MB001009.
+             *
+             * The session must also reference an active
+             * device registration in MB003002.
+             */
+            if (mobileAccessToken) {
 
-                    if ("registration:complete".equals(scope)) {
+                String sessionId = claims.get("sid", String.class);
 
-                        authorities.add(
-                                new SimpleGrantedAuthority(
-                                        "SCOPE_registration:complete"));
+                String deviceId = claims.get("device_id", String.class);
 
-                    } else if ("mpin:reset".equals(scope)) {
+                if (!isValidMobileSession(
+                        sessionId,
+                        subject,
+                        deviceId)) {
 
-                        authorities.add(
-                                new SimpleGrantedAuthority(
-                                        "SCOPE_mpin:reset"));
+                    log.warn(
+                            "Rejected mobile request: inactive or invalid session. Customer={}",
+                            subject
+                    );
 
-                    } else if ("fund:transfer".equals(scope)
-                            || "access".equals(scope)) {
+                    reject(
+                            response,
+                            HttpStatus.UNAUTHORIZED,
+                            "Your session has expired or your registered device has been reset. Please log in again."
+                    );
 
-                        authorities.add(
-                                new SimpleGrantedAuthority(
-                                        "SCOPE_fund:transfer"));
-                    }
+                    return;
                 }
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                subject,
-                                null,
-                                authorities);
+            } else if (webAccessToken) {
 
-                SecurityContextHolder.getContext()
-                        .setAuthentication(authentication);
+                // Preserve existing WEB access-token behavior.
 
-                log.info("JWT DEBUG: Customer authentication accepted");
-                log.info("JWT DEBUG: Authorities: {}", authorities);
+            } else if (!registrationToken
+                    && !mpinResetToken
+                    && !fundTransferToken) {
+
+                reject(
+                        response,
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid token scope."
+                );
+
+                return;
             }
+
+            /*
+             * Build authorities.
+             */
+            List<SimpleGrantedAuthority> authorities =
+                    new ArrayList<>();
+
+            authorities.add(
+                    new SimpleGrantedAuthority("ROLE_CUSTOMER")
+            );
+
+            if (registrationToken) {
+
+                authorities.add(
+                        new SimpleGrantedAuthority(
+                                "SCOPE_registration:complete"
+                        )
+                );
+
+            } else if (mpinResetToken) {
+
+                authorities.add(
+                        new SimpleGrantedAuthority(
+                                "SCOPE_mpin:reset"
+                        )
+                );
+
+            } else if (fundTransferToken
+                    || mobileAccessToken
+                    || webAccessToken) {
+
+                authorities.add(
+                        new SimpleGrantedAuthority(
+                                "SCOPE_fund:transfer"
+                        )
+                );
+            }
+
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            subject,
+                            null,
+                            authorities
+                    );
+
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
+
+            log.debug(
+                    "Customer authentication accepted. Authorities={}",
+                    authorities
+            );
 
         } catch (ExpiredJwtException ex) {
 
             SecurityContextHolder.clearContext();
 
-            log.warn("JWT DEBUG: Token expired");
+            reject(
+                    response,
+                    HttpStatus.UNAUTHORIZED,
+                    "Your authentication token has expired. Please log in again."
+            );
+
+            return;
 
         } catch (JwtException | IllegalArgumentException ex) {
 
             SecurityContextHolder.clearContext();
 
-            log.error("JWT DEBUG: Invalid JWT: {}", ex.getMessage());
+            log.warn("Invalid JWT: {}", ex.getMessage());
+
+            reject(
+                    response,
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authentication token."
+            );
+
+            return;
+
+        } catch (Exception ex) {
+
+            SecurityContextHolder.clearContext();
+
+            log.error("JWT authentication failed", ex);
+
+            reject(
+                    response,
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "Unable to validate authentication session."
+            );
+
+            return;
         }
 
         chain.doFilter(request, response);
+    }
+
+    // ---------------------------------------------------------
+    // MOBILE SESSION + DEVICE VALIDATION
+    // ---------------------------------------------------------
+
+    private boolean isValidMobileSession(
+            String sessionIdValue,
+            String customerId,
+            String deviceId) {
+
+        if (sessionIdValue == null
+                || sessionIdValue.isBlank()
+                || customerId == null
+                || customerId.isBlank()
+                || deviceId == null
+                || deviceId.isBlank()) {
+
+            return false;
+        }
+
+        final UUID sessionId;
+
+        try {
+
+            sessionId = UUID.fromString(sessionIdValue);
+
+        } catch (IllegalArgumentException ex) {
+
+            return false;
+        }
+
+        Boolean active = jdbc.queryForObject(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM public."MB001009" s
+                    INNER JOIN public."MB003002" d
+                        ON d.customer_no = s.customer_id
+                       AND d.device_id = s.device_id
+                       AND d.is_active = TRUE
+                    WHERE s.session_id = ?
+                      AND s.customer_id = ?
+                      AND s.device_id = ?
+                      AND s.revoked_at IS NULL
+                      AND s.expires_at > now()
+                )
+                """,
+                Boolean.class,
+                sessionId,
+                customerId,
+                deviceId
+        );
+
+        return Boolean.TRUE.equals(active);
+    }
+
+    // ---------------------------------------------------------
+    // JSON ERROR RESPONSE
+    // ---------------------------------------------------------
+
+    private void reject(
+            HttpServletResponse response,
+            HttpStatus status,
+            String message) throws IOException {
+
+        SecurityContextHolder.clearContext();
+
+        response.setStatus(status.value());
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+
+        response.getWriter().write(
+                "{\"status\":" + status.value()
+                        + ",\"error\":\""
+                        + escapeJson(message)
+                        + "\"}"
+        );
+    }
+
+    private String escapeJson(String value) {
+
+        return value
+                .replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\n", "\\n")
+                .replace("\r", "\\r")
+                .replace("\t", "\\t");
     }
 }

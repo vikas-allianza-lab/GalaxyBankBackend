@@ -26,6 +26,9 @@ import com.abcbank.mobile_banking.security.JwtService;
  * App login:
  * customerId + 4-digit MPIN -> MB001005 + MB001003
  *
+ * Device registration:
+ * MB003002
+ *
  * Sensitive operations:
  * MPIN verification -> MB001003
  */
@@ -44,13 +47,22 @@ public class AuthService {
     private static final String NOT_ACTIVE =
             "Your access is not active. Please contact the bank.";
 
+    private static final String DEVICE_NOT_REGISTERED =
+            "This device is not registered with your bank account. "
+            + "Please contact your bank to reset your registered device "
+            + "and complete the device registration process before logging in.";
+
+    private static final String DEVICE_ID_PATTERN =
+            "^[A-Za-z0-9._:-]{8,100}$";
+
     private final JdbcTemplate jdbc;
     private final PasswordEncoder encoder;
     private final JwtService jwt;
     private final RefreshTokenService refreshTokenService;
 
     /**
-     * Used so an unknown user costs the same time as a known one.
+     * Used so an unknown user costs approximately the same
+     * password-verification time as a known user.
      */
     private final String dummyHash;
 
@@ -87,15 +99,19 @@ public class AuthService {
 
         if (rows.isEmpty()) {
             encoder.matches(request.password(), dummyHash);
+
             throw new AuthException(
-                    HttpStatus.UNAUTHORIZED, INVALID_WEB);
+                    HttpStatus.UNAUTHORIZED,
+                    INVALID_WEB);
         }
 
         Map<String, Object> u = rows.get(0);
 
-        long userId = ((Number) u.get("user_id")).longValue();
+        long userId =
+                ((Number) u.get("user_id")).longValue();
 
-        String status = String.valueOf(u.get("status"));
+        String status =
+                String.valueOf(u.get("status"));
 
         int badLogin =
                 ((Number) u.get("bad_login")).intValue();
@@ -119,22 +135,29 @@ public class AuthService {
                             status = ?,
                             modified_on = now()
                         WHERE user_id = ?
-                        """, failed, newStatus, userId);
+                        """,
+                        failed,
+                        newStatus,
+                        userId);
             }
 
             throw new AuthException(
-                    HttpStatus.UNAUTHORIZED, INVALID_WEB);
+                    HttpStatus.UNAUTHORIZED,
+                    INVALID_WEB);
         }
 
         if ("LOCKED".equals(status)) {
+
             throw new AuthException(
                     HttpStatus.LOCKED,
                     "Your account is locked after too many failed attempts. Please contact the bank.");
         }
 
         if (!"ACTIVE".equals(status)) {
+
             throw new AuthException(
-                    HttpStatus.FORBIDDEN, NOT_ACTIVE);
+                    HttpStatus.FORBIDDEN,
+                    NOT_ACTIVE);
         }
 
         jdbc.update("""
@@ -142,7 +165,8 @@ public class AuthService {
                 SET bad_login = 0,
                     login_time = now()
                 WHERE user_id = ?
-                """, userId);
+                """,
+                userId);
 
         String userType =
                 String.valueOf(u.get("user_type"));
@@ -154,14 +178,17 @@ public class AuthService {
 
         return new AuthResponse(
                 "Login successful.",
-                jwt.createAccessToken(subject, userType, "WEB"),
+                jwt.createAccessToken(
+                        subject,
+                        userType,
+                        "WEB"),
                 "Bearer",
                 subject);
     }
 
     // ---------------------------------------------------------
     // APP LOGIN
-    // customerId + 4-digit MPIN
+    // customerId + MPIN + registered device ID
     // ---------------------------------------------------------
 
     @Transactional(noRollbackFor = AuthException.class)
@@ -187,18 +214,26 @@ public class AuthService {
                 JOIN public."MB001003" c
                     ON c.user_id = m.user_id
                 WHERE m.customer_id = ?
-                """, customerId);
+                """,
+                customerId);
 
         if (rows.isEmpty()) {
+
             encoder.matches(request.mpin(), dummyHash);
+
             throw new AuthException(
-                    HttpStatus.UNAUTHORIZED, INVALID_MPIN);
+                    HttpStatus.UNAUTHORIZED,
+                    INVALID_MPIN);
         }
 
         Map<String, Object> r = rows.get(0);
 
         long userId =
                 ((Number) r.get("user_id")).longValue();
+
+        // -----------------------------------------------------
+        // 1. Check MPIN lock
+        // -----------------------------------------------------
 
         if (Boolean.TRUE.equals(r.get("is_locked"))) {
 
@@ -208,13 +243,19 @@ public class AuthService {
                             : Math.max(
                                     1,
                                     ((Number) r.get(
-                                            "lock_minutes_left")).longValue());
+                                            "lock_minutes_left"))
+                                            .longValue());
 
             throw new AuthException(
                     HttpStatus.LOCKED,
                     "MPIN is temporarily locked. Try again in "
-                            + mins + " minute(s) or use Forgot MPIN.");
+                            + mins
+                            + " minute(s) or use Forgot MPIN.");
         }
+
+        // -----------------------------------------------------
+        // 2. Verify MPIN
+        // -----------------------------------------------------
 
         if (!encoder.matches(
                 request.mpin(),
@@ -244,12 +285,19 @@ public class AuthService {
                         SET failed_attempts = ?,
                             modified_on = now()
                         WHERE user_id = ?
-                        """, failed, userId);
+                        """,
+                        failed,
+                        userId);
             }
 
             throw new AuthException(
-                    HttpStatus.UNAUTHORIZED, INVALID_MPIN);
+                    HttpStatus.UNAUTHORIZED,
+                    INVALID_MPIN);
         }
+
+        // -----------------------------------------------------
+        // 3. Check registration, customer and MPIN status
+        // -----------------------------------------------------
 
         if (!"ACTIVE".equals(
                 String.valueOf(r.get("registration_status")))
@@ -259,27 +307,78 @@ public class AuthService {
                         String.valueOf(r.get("mpin_status")))) {
 
             throw new AuthException(
-                    HttpStatus.FORBIDDEN, NOT_ACTIVE);
+                    HttpStatus.FORBIDDEN,
+                    NOT_ACTIVE);
         }
 
-        jdbc.update("""
-                UPDATE public."MB001003"
-                SET failed_attempts = 0,
-                    locked_until = NULL
-                WHERE user_id = ?
-                """, userId);
+        // -----------------------------------------------------
+        // 4. Validate device ID
+        // -----------------------------------------------------
 
-        jdbc.update("""
-                UPDATE public."MB001001"
-                SET login_time = now()
-                WHERE user_id = ?
-                """, userId);
+        String deviceId = request.deviceId() == null
+                ? ""
+                : request.deviceId().trim();
+
+        if (!deviceId.matches(DEVICE_ID_PATTERN)) {
+
+            throw new AuthException(
+                    HttpStatus.BAD_REQUEST,
+                    "Device ID must contain 8 to 100 valid characters.");
+        }
+
+        // -----------------------------------------------------
+        // 5. Verify registered device
+        // -----------------------------------------------------
+
+        if (!isRegisteredDevice(customerId, deviceId)) {
+
+            throw new AuthException(
+                    HttpStatus.FORBIDDEN,
+                    DEVICE_NOT_REGISTERED);
+        }
+
+        // -----------------------------------------------------
+        // 6. Create session and tokens
+        // -----------------------------------------------------
+        //
+        // RefreshTokenService performs the authoritative device
+        // registration check while locking the MB003002 row.
+        //
+        // If a bank reset happens between the earlier check
+        // and this call, session creation fails.
+        //
+        // Do not update successful-login fields before this call.
+        // -----------------------------------------------------
 
         var tokenPair =
                 refreshTokenService.createInitialToken(
                         userId,
                         customerId,
-                        request.deviceId().trim());
+                        deviceId);
+
+        // -----------------------------------------------------
+        // 7. Update successful-login fields
+        // -----------------------------------------------------
+
+        jdbc.update("""
+                UPDATE public."MB001003"
+                SET failed_attempts = 0,
+                    locked_until = NULL,
+                    modified_on = now()
+                WHERE user_id = ?
+                """,
+                userId);
+
+        jdbc.update("""
+                UPDATE public."MB001001"
+                SET login_time = now()
+                WHERE user_id = ?
+                """,
+                userId);
+
+        // -----------------------------------------------------
+        // 8. Return mobile authentication response
+        // -----------------------------------------------------
 
         return new MobileAuthResponse(
                 "Login successful.",
@@ -288,6 +387,31 @@ public class AuthService {
                 "Bearer",
                 customerId,
                 tokenPair.expiresInSec());
+    }
+
+    // ---------------------------------------------------------
+    // DEVICE REGISTRATION CHECK
+    // MB003002
+    // ---------------------------------------------------------
+
+    private boolean isRegisteredDevice(
+            String customerId,
+            String deviceId) {
+
+        Boolean registered = jdbc.queryForObject("""
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM public."MB003002"
+                    WHERE customer_no = ?
+                      AND device_id = ?
+                      AND is_active = TRUE
+                )
+                """,
+                Boolean.class,
+                customerId,
+                deviceId);
+
+        return Boolean.TRUE.equals(registered);
     }
 
     // ---------------------------------------------------------
@@ -317,19 +441,21 @@ public class AuthService {
                 JOIN public."MB001001" u
                     ON u.user_id = c.user_id
                 WHERE c.user_id = ?
-                """, userId);
+                """,
+                userId);
 
         if (rows.isEmpty()) {
 
             encoder.matches(mpin, dummyHash);
 
             throw new AuthException(
-                    HttpStatus.UNAUTHORIZED, INVALID_MPIN);
+                    HttpStatus.UNAUTHORIZED,
+                    INVALID_MPIN);
         }
 
         Map<String, Object> r = rows.get(0);
 
-        // Check MPIN lock
+        // Check MPIN lock.
         if (Boolean.TRUE.equals(r.get("is_locked"))) {
 
             long mins =
@@ -338,7 +464,8 @@ public class AuthService {
                             : Math.max(
                                     1,
                                     ((Number) r.get(
-                                            "lock_minutes_left")).longValue());
+                                            "lock_minutes_left"))
+                                            .longValue());
 
             throw new AuthException(
                     HttpStatus.LOCKED,
@@ -346,7 +473,7 @@ public class AuthService {
                             + mins + " minute(s).");
         }
 
-        // Verify MPIN
+        // Verify MPIN.
         if (!encoder.matches(
                 mpin,
                 String.valueOf(r.get("mpin_hash")))) {
@@ -375,14 +502,17 @@ public class AuthService {
                         SET failed_attempts = ?,
                             modified_on = now()
                         WHERE user_id = ?
-                        """, failed, userId);
+                        """,
+                        failed,
+                        userId);
             }
 
             throw new AuthException(
-                    HttpStatus.UNAUTHORIZED, INVALID_MPIN);
+                    HttpStatus.UNAUTHORIZED,
+                    INVALID_MPIN);
         }
 
-        // Check account and MPIN status
+        // Check account and MPIN status.
         if (!"ACTIVE".equals(
                 String.valueOf(r.get("registration_status")))
                 || !"ACTIVE".equals(
@@ -391,16 +521,18 @@ public class AuthService {
                         String.valueOf(r.get("mpin_status")))) {
 
             throw new AuthException(
-                    HttpStatus.FORBIDDEN, NOT_ACTIVE);
+                    HttpStatus.FORBIDDEN,
+                    NOT_ACTIVE);
         }
 
-        // Reset failed attempts after successful verification
+        // Reset failed attempts after successful verification.
         jdbc.update("""
                 UPDATE public."MB001003"
                 SET failed_attempts = 0,
                     locked_until = NULL,
                     modified_on = now()
                 WHERE user_id = ?
-                """, userId);
+                """,
+                userId);
     }
 }

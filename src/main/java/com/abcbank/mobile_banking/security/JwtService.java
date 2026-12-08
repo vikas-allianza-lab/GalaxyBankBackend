@@ -26,19 +26,28 @@ public class JwtService {
             @Value("${app.security.registration-token-ttl-seconds:300}") long ttlSeconds,
             @Value("${app.security.access-token-ttl-seconds:900}") long accessTtlSeconds) {
 
-        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+        if (secret == null
+                || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+
             throw new IllegalStateException(
-                    "APP_JWT_SECRET must be at least 32 bytes");
+                    "APP_JWT_SECRET must be at least 32 bytes"
+            );
         }
 
         this.key = Keys.hmacShaKeyFor(
-                secret.getBytes(StandardCharsets.UTF_8));
+                secret.getBytes(StandardCharsets.UTF_8)
+        );
 
         this.ttlSeconds = ttlSeconds;
         this.accessTtlSeconds = accessTtlSeconds;
     }
 
+    // ---------------------------------------------------------
+    // REGISTRATION TOKEN
+    // ---------------------------------------------------------
+
     public String createRegistrationToken(String customerId) {
+
         Instant now = Instant.now();
 
         return Jwts.builder()
@@ -51,7 +60,18 @@ public class JwtService {
                 .compact();
     }
 
+    // ---------------------------------------------------------
+    // LEGACY ACCESS TOKEN
+    // ---------------------------------------------------------
+
+    /*
+     * Preserved for existing callers.
+     *
+     * This token is not a session-bound MOBILE token.
+     * Do not use it for normal mobile login.
+     */
     public String createAccessToken(String customerId) {
+
         Instant now = Instant.now();
 
         return Jwts.builder()
@@ -65,6 +85,15 @@ public class JwtService {
                 .compact();
     }
 
+    // ---------------------------------------------------------
+    // CHANNEL ACCESS TOKEN
+    // ---------------------------------------------------------
+
+    /*
+     * Preserved for existing callers.
+     *
+     * MOBILE login must use the session-bound overload below.
+     */
     public String createAccessToken(
             String subject,
             String userType,
@@ -82,6 +111,10 @@ public class JwtService {
                 .signWith(key)
                 .compact();
     }
+
+    // ---------------------------------------------------------
+    // SESSION-BOUND ACCESS TOKEN
+    // ---------------------------------------------------------
 
     public String createAccessToken(
             String subject,
@@ -103,7 +136,52 @@ public class JwtService {
                 .compact();
     }
 
-    public String createMpinResetToken(String customerId, long ttl) {
+    // ---------------------------------------------------------
+    // DEVICE-BOUND ACCESS TOKEN
+    // ---------------------------------------------------------
+
+    public String createAccessToken(
+            String subject,
+            String userType,
+            String channel,
+            String sessionId,
+            String deviceId) {
+
+        if (deviceId == null || deviceId.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Device ID is required for a mobile access token."
+            );
+        }
+
+        if (deviceId.length() > 100) {
+            throw new IllegalArgumentException(
+                    "Device ID cannot exceed 100 characters."
+            );
+        }
+
+        Instant now = Instant.now();
+
+        return Jwts.builder()
+                .subject(subject)
+                .claim("user_type", userType)
+                .claim("scope", "access")
+                .claim("channel", channel)
+                .claim("sid", sessionId)
+                .claim("device_id", deviceId)
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(now.plusSeconds(accessTtlSeconds)))
+                .signWith(key)
+                .compact();
+    }
+
+    // ---------------------------------------------------------
+    // MPIN RESET TOKEN
+    // ---------------------------------------------------------
+
+    public String createMpinResetToken(
+            String customerId,
+            long ttl) {
+
         Instant now = Instant.now();
 
         return Jwts.builder()
@@ -116,13 +194,22 @@ public class JwtService {
                 .compact();
     }
 
+    // ---------------------------------------------------------
+    // JWT VALIDATION
+    // ---------------------------------------------------------
+
     public Claims parse(String token) {
+
         return Jwts.parser()
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
     }
+
+    // ---------------------------------------------------------
+    // TTL GETTERS
+    // ---------------------------------------------------------
 
     public long getAccessTtlSeconds() {
         return accessTtlSeconds;
