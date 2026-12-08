@@ -1,6 +1,7 @@
 package com.abcbank.portal.controller;
 
 import com.abcbank.portal.requests.ApiException;
+import com.abcbank.portal.security.PermissionService;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -107,10 +108,11 @@ public class MastersController {
             F.text("email", "email", 120));
 
     private final JdbcTemplate db;
+    private final PermissionService permissionService;
     private volatile Map<String, Set<String>> columnCache;
     private volatile Boolean auditTable;
 
-    public MastersController(JdbcTemplate db) { this.db = db; }
+    public MastersController(JdbcTemplate db, PermissionService permissionService) { this.db = db; this.permissionService = permissionService; }
 
     // ================================================================== banks
 
@@ -118,6 +120,7 @@ public class MastersController {
     public Map<String, Object> listBanks(@RequestParam(defaultValue = "1") int page,
                                          @RequestParam(defaultValue = "50") int pageSize,
                                          @RequestParam(required = false) String search, Authentication auth) {
+        permissionService.require(auth, "Bank Master", "view");
         Who caller = who(auth);
         Set<String> cols = columns("MB002001");
         int size = Math.min(Math.max(pageSize, 1), 200), pg = Math.max(page, 1);
@@ -134,6 +137,7 @@ public class MastersController {
 
     @GetMapping("/banks/{code}")
     public Map<String, Object> getBank(@PathVariable String code, Authentication auth) {
+        permissionService.require(auth, "Bank Master", "view");
         Who caller = who(auth);
         List<Object> args = new ArrayList<>(List.of(code));
         String scope = caller.admin() ? "" : " and exists (select 1 from public.\"MB002002\" bx where bx.bank_code=b.bank_code and bx.branch_code=?)";
@@ -148,6 +152,7 @@ public class MastersController {
     @PostMapping("/banks")
     @Transactional
     public ResponseEntity<Map<String, Object>> createBank(@RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
+        permissionService.require(auth, "Bank Master", "create");
         Who who = writer(auth);
         Set<String> cols = columns("MB002001");
         Map<String, String> errors = new LinkedHashMap<>();
@@ -165,6 +170,7 @@ public class MastersController {
     @PutMapping("/banks/{code}")
     @Transactional
     public Map<String, Object> updateBank(@PathVariable String code, @RequestBody JsonNode body, Authentication auth, HttpServletRequest http) {
+        permissionService.require(auth, "Bank Master", "edit");
         Who who = writer(auth);
         Set<String> cols = columns("MB002001");
         Map<String, String> errors = new LinkedHashMap<>();
@@ -221,6 +227,7 @@ public class MastersController {
                                             @RequestParam(defaultValue = "10") int pageSize,
                                             @RequestParam(required = false) String search,
                                             @RequestParam(required = false) String status, Authentication auth) {
+        permissionService.require(auth, "Branch Master", "view");
         Who caller = who(auth);
         Set<String> cols = columns("MB002002");
         int size = Math.min(Math.max(pageSize, 1), 200), pg = Math.max(page, 1);
@@ -245,6 +252,7 @@ public class MastersController {
 
     @GetMapping("/branches/{code}")
     public Map<String, Object> getBranch(@PathVariable String code, Authentication auth) {
+        permissionService.require(auth, "Branch Master", "view");
         Who caller = who(auth);
         List<Object> args = new ArrayList<>(List.of(code));
         String scope = caller.admin() ? "" : " and b.branch_code = ?";
@@ -322,26 +330,14 @@ public class MastersController {
     }
 
     private Who writer(Authentication auth) {
-        Who w = who(auth);
-        if (!w.admin()) throw new ApiException(HttpStatus.FORBIDDEN, "Only Super Admin can change bank master data.");
-        return w;
+        return who(auth);
     }
 
-    /** Branch Master is permission-driven: Super Admin bypasses grants; bank roles need an explicit action grant. */
+    /** Branch Master authorization is resolved from role defaults plus user overrides. */
     private Who branchWriter(Authentication auth, String action) {
         Who w = who(auth);
-        if (w.role().equals("ADMIN") || w.role().equals("SUPER_ADMIN")) return w;
-        if (!(auth.getDetails() instanceof Map<?, ?> claims))
-            throw new ApiException(HttpStatus.UNAUTHORIZED, "Authentication required.");
-        String userRole = Objects.toString(claims.get("userRole"), "Bank User").trim();
-        String sysRole = Objects.toString(claims.get("sysRole"), "Maker").trim();
-        String roleName = userRole + " - " + sysRole;
-        List<String> grants = db.query(
-                "select coalesce(p->'actions','[]'::jsonb)::text from public.\"MB008005\" r, jsonb_array_elements(r.permissions) p " +
-                "where lower(r.role_name)=lower(?) and r.active=true and p->>'module'='Branch Master'",
-                (rs, n) -> rs.getString(1), roleName);
-        boolean allowed = grants.stream().anyMatch(json -> json != null && json.matches("(?s).*\\\"" + action + "\\\".*"));
-        if (!allowed) throw new ApiException(HttpStatus.FORBIDDEN, "You do not have " + action + " permission for Branch Master.");
+        try { permissionService.require(auth, "Branch Master", action); }
+        catch (org.springframework.web.server.ResponseStatusException ex) { throw new ApiException(HttpStatus.valueOf(ex.getStatusCode().value()), ex.getReason()); }
         return w;
     }
 

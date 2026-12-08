@@ -1,6 +1,7 @@
 package com.abcbank.portal.controller;
 
 import com.abcbank.portal.requests.ApiException;
+import com.abcbank.portal.security.PermissionService;
 import com.abcbank.portal.requests.RequestModules;
 import com.abcbank.portal.requests.RequestModules.Field;
 import com.abcbank.portal.requests.RequestModules.Module;
@@ -66,6 +67,7 @@ public class RequestHandlingController {
                     + "left join public.\"MB002002\" b on b.branch_code = %1$s.branch_code";
 
     private final JdbcTemplate db;
+    private final PermissionService permissionService;
     private final PaymentDocumentService paymentDocuments;
     private final RequestDocumentService requestDocuments;
     private final RequestCustomerNotificationService customerNotifications;
@@ -82,8 +84,9 @@ public class RequestHandlingController {
 
     public RequestHandlingController(JdbcTemplate db, PaymentDocumentService paymentDocuments,
                                      RequestDocumentService requestDocuments,
-                                     RequestCustomerNotificationService customerNotifications) {
+                                     RequestCustomerNotificationService customerNotifications, PermissionService permissionService) {
         this.db = db;
+        this.permissionService = permissionService;
         this.paymentDocuments = paymentDocuments;
         this.requestDocuments = requestDocuments;
         this.customerNotifications = customerNotifications;
@@ -104,6 +107,7 @@ public class RequestHandlingController {
 
     @GetMapping("/counts")
     public Map<String, Object> counts(Authentication auth) {
+        permissionService.require(auth, "Request Handling", "view");
         Who who = who(auth);
         long total = 0, pending = 0;
         Map<String, Map<String, Long>> modules = new LinkedHashMap<>();
@@ -167,6 +171,7 @@ public class RequestHandlingController {
                                     Authentication auth) {
         Who who = who(auth);
         Module m = module(module);
+        permissionService.require(auth, permissionModule(m), "view");
         Set<String> cols = columns(m);
         int size = Math.min(Math.max(pageSize, 1), 500);
         int pg = Math.max(page, 0);
@@ -221,6 +226,7 @@ public class RequestHandlingController {
     public Map<String, Object> get(@PathVariable String module, @PathVariable long id, Authentication auth) {
         Who who = who(auth);
         Module m = module(module);
+        permissionService.require(auth, permissionModule(m), "view");
         Set<String> cols = columns(m);
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
@@ -240,8 +246,8 @@ public class RequestHandlingController {
                                                       Authentication auth, HttpServletRequest http) {
         Who who = who(auth);
         throttle(who);
-        if (!who.maker()) throw new ApiException(HttpStatus.FORBIDDEN, "Maker role is required to create or update requests.");
         Module m = module(module);
+        permissionService.require(auth, permissionModule(m), "create");
         Set<String> cols = columns(m);
         requireObject(body);
 
@@ -279,8 +285,8 @@ public class RequestHandlingController {
                                       Authentication auth, HttpServletRequest http) {
         Who who = who(auth);
         throttle(who);
-        if (!who.maker()) throw new ApiException(HttpStatus.FORBIDDEN, "Maker role is required to update requests.");
         Module m = module(module);
+        permissionService.require(auth, permissionModule(m), "edit");
         Set<String> cols = columns(m);
         requireObject(body);
 
@@ -329,8 +335,8 @@ public class RequestHandlingController {
                                       Authentication auth, HttpServletRequest http) {
         Who who = who(auth);
         throttle(who);
-        if (!who.checker()) throw new ApiException(HttpStatus.FORBIDDEN, "Checker role is required to authorise or reject requests.");
         Module m = module(module);
+        permissionService.require(auth, permissionModule(m), "verify");
         Set<String> cols = columns(m);
         requireObject(body);
 
@@ -347,15 +353,25 @@ public class RequestHandlingController {
         }
         Long creator = num(existing.get("created_by"));
         Long editor = num(existing.get("modified_by"));
-        if (Objects.equals(creator, who.id()) || Objects.equals(editor, who.id())) {
+        boolean editedByCaller = Objects.equals(editor, who.id());
+        // Older deployments wrote the checker into modified_by when a request was placed on HOLD.
+        // Use the audit trail to distinguish that workflow action from a real business-field edit.
+        if (editedByCaller && "HOLD".equals(str(existing.get("req_status"))) && auditReady) {
+            Boolean hasBusinessEdit = db.queryForObject(
+                    "select exists (select 1 from public.\"MB005001\" where actor_id = ? and action = 'UPDATE' and module = ? and record_id = ?)",
+                    Boolean.class, who.id(), m.key(), id);
+            editedByCaller = Boolean.TRUE.equals(hasBusinessEdit);
+        }
+        if (Objects.equals(creator, who.id()) || editedByCaller) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Maker-checker rule: you cannot authorise a request you created or edited.");
         }
 
-        List<Object> args = new ArrayList<>(List.of(decision, decision, who.id(), decision, who.id(), id));
+        // Workflow decisions are not business-data edits. Preserve modified_by for the actual maker/editor.
+        List<Object> args = new ArrayList<>(List.of(decision, decision, who.id(), decision, id));
         String scope = "";
         if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
-        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = case when ? = 'HOLD' then t.verified_by else ? end, verified_on = case when ? = 'HOLD' then t.verified_on else now() end, "
-                + "modified_by = ?, modified_on = now() where t.id = ? and t.req_status in ('PENDING','HOLD')" + scope + " returning t.*) "
+        String sql = "with upd as (update " + m.qualified() + " t set req_status = ?, verified_by = case when ? = 'HOLD' then t.verified_by else ? end, verified_on = case when ? = 'HOLD' then t.verified_on else now() end "
+                + "where t.id = ? and t.req_status in ('PENDING','HOLD')" + scope + " returning t.*) "
                 + "select upd.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from upd "
                 + String.format(NAME_JOIN, "upd");
         List<Map<String, Object>> rows = db.queryForList(sql, args.toArray());
@@ -400,6 +416,7 @@ public class RequestHandlingController {
         Who who = who(auth);
         throttle(who);
         Module m = module(module);
+        permissionService.require(auth, permissionModule(m), "delete");
         Set<String> cols = columns(m);
         Map<String, Object> existing = loadRow(m, id, who);
         if (!"PENDING".equals(str(existing.get("req_status")))) {
@@ -460,6 +477,16 @@ public class RequestHandlingController {
         Module m = RequestModules.find(key);
         if (m == null) throw new ApiException(HttpStatus.NOT_FOUND, "Unknown request module.");
         return m;
+    }
+
+    private String permissionModule(Module m) {
+        return switch (m.prefix()) {
+            case "PAY" -> "Payments"; case "CHQ" -> "Cheque Book"; case "STP" -> "Stop Payment";
+            case "FD" -> "FD Opening"; case "RD" -> "RD Opening"; case "FDC" -> "FD / RD Closing";
+            case "SI" -> "Standing Instructions"; case "LKR" -> "Locker Application";
+            case "LN" -> "Fresh Loan Application"; case "EMI" -> "Loan EMI Payment";
+            default -> "Request Handling";
+        };
     }
 
     private Set<String> columns(Module m) {

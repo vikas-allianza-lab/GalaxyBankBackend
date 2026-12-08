@@ -1,0 +1,25 @@
+# PCBL endpoints exposed by CBS Hub (generated from supplied Swagger JSON)
+
+- POST /api/PCBL/Login -> /api/v1/cbs/pcbl/Login
+- POST /api/PCBL/GetCustomerDetail -> /api/v1/cbs/pcbl/GetCustomerDetail
+- POST /api/PCBL/GetAccountDetail -> /api/v1/cbs/pcbl/GetAccountDetail
+- POST /api/PCBL/GetCustomerSignature -> /api/v1/cbs/pcbl/GetCustomerSignature
+- POST /api/PCBL/ChequeStatus -> /api/v1/cbs/pcbl/ChequeStatus
+- POST /api/PCBL/GetCTSInwardValidation -> /api/v1/cbs/pcbl/GetCTSInwardValidation
+- POST /api/PCBL/FundTransfer -> /api/v1/cbs/pcbl/FundTransfer
+- POST /api/PCBL/GetCharges -> /api/v1/cbs/pcbl/GetCharges
+- POST /api/PCBL/CTSReturnCharges -> /api/v1/cbs/pcbl/CTSReturnCharges
+- POST /api/PCBL/GetTransactionDetails -> /api/v1/cbs/pcbl/GetTransactionDetails
+- POST /api/PCBL/ChequeBookEnquiry -> /api/v1/cbs/pcbl/ChequeBookEnquiry
+- POST /api/PCBL/ChequeBookRequest -> /api/v1/cbs/pcbl/ChequeBookRequest
+- POST /api/PCBL/ChequeBookPrinting -> /api/v1/cbs/pcbl/ChequeBookPrinting
+- POST /api/PCBL/AddRTGSOutward -> /api/v1/cbs/pcbl/AddRTGSOutward
+- POST /api/PCBL/GetOutward -> /api/v1/cbs/pcbl/GetOutward
+- POST /api/PCBL/GetBalanceEnquiry -> /api/v1/cbs/pcbl/GetBalanceEnquiry
+- POST /api/PCBL/CTS_Upload_Cheque -> /api/v1/cbs/pcbl/CTS_Upload_Cheque
+- POST /api/PCBL/GetMiniStatement -> /api/v1/cbs/pcbl/GetMiniStatement
+- POST /api/PCBL/AddPpsDetails/AddPpsDetails -> /api/v1/cbs/pcbl/AddPpsDetails/AddPpsDetails
+- POST /api/PCBL/GetChequeBooks/GetChequeBooks -> /api/v1/cbs/pcbl/GetChequeBooks/GetChequeBooks
+- POST /api/PCBL/GetChequeBookPO/GetChequeBookPO -> /api/v1/cbs/pcbl/GetChequeBookPO/GetChequeBookPO
+- POST /api/PCBL/UpdatePendingChequeBookCBS/UpdatePendingChequeBookCBS -> /api/v1/cbs/pcbl/UpdatePendingChequeBookCBS/UpdatePendingChequeBookCBS
+- POST /api/PCBL/NR_AddOutwardUTRtoCBS/NR_AddOutwardUTRtoCBS -> /api/v1/cbs/pcbl/NR_AddOutwardUTRtoCBS/NR_AddOutwardUTRtoCBS

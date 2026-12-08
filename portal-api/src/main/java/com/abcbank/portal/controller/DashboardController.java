@@ -11,11 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * Dashboard data. The database is remote, so every round trip is expensive:
- * this controller uses a handful of combined queries (UNION ALL), caches table
- * metadata for the life of the process, and caches each result for 30 seconds.
- */
+/** Dashboard statistics are calculated for the current business date. */
 @RestController
 @RequestMapping("/dashboard")
 public class DashboardController {
@@ -37,15 +33,12 @@ public class DashboardController {
         REQUEST_TABLES.put("KYC Documents", "MB004016");
     }
 
-    private static final long CACHE_MS = 30_000;
-
+    private static final long CACHE_MS = 15_000;
     private record Cached(long at, Map<String, Object> data) {}
 
     private final JdbcTemplate db;
     private final Map<String, Cached> cache = new ConcurrentHashMap<>();
     private volatile Map<String, Set<String>> columnCache;
-
-    /** The three dashboard queries are independent, so they run at the same time (one network round trip, not three). */
     private final ExecutorService pool = Executors.newFixedThreadPool(3, r -> {
         Thread t = new Thread(r, "dashboard-query");
         t.setDaemon(true);
@@ -54,34 +47,42 @@ public class DashboardController {
 
     public DashboardController(JdbcTemplate db) { this.db = db; }
 
-    /** One query for the columns of all request tables, cached after the first success. */
     private Map<String, Set<String>> columns() {
-        Map<String, Set<String>> c = columnCache;
-        if (c != null) return c;
-        Map<String, Set<String>> m = new HashMap<>();
+        Map<String, Set<String>> cached = columnCache;
+        if (cached != null) return cached;
+        Map<String, Set<String>> found = new HashMap<>();
         String in = String.join(",", Collections.nCopies(REQUEST_TABLES.size(), "?"));
         db.query("select table_name, column_name from information_schema.columns " +
                         "where table_schema='public' and table_name in (" + in + ")",
-                (RowCallbackHandler) rs -> m.computeIfAbsent(rs.getString(1), k -> new HashSet<>()).add(rs.getString(2)),
+                (RowCallbackHandler) rs -> found.computeIfAbsent(rs.getString(1), k -> new HashSet<>()).add(rs.getString(2)),
                 REQUEST_TABLES.values().toArray());
-        if (!m.isEmpty()) columnCache = m;
-        return m;
+        if (!found.isEmpty()) columnCache = found;
+        return found;
+    }
+
+    private String dateColumn(Set<String> cols) {
+        for (String candidate : List.of("created_on", "created_at", "submitted_on", "created_date")) {
+            if (cols.contains(candidate)) return candidate;
+        }
+        return null;
     }
 
     private Map<String, Object> stat(String key, String label, long value, String helper, String tone, String icon) {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("key", key); m.put("label", label); m.put("value", String.format("%,d", value));
+        m.put("key", key);
+        m.put("label", label);
+        m.put("value", String.format("%,d", value));
         if (helper != null) m.put("helper", helper);
         if (tone != null) m.put("helperTone", tone);
         m.put("icon", icon);
         return m;
     }
 
-    private String uiStatus(String s) {
-        String v = s == null ? "" : s.toUpperCase(Locale.ROOT);
-        if (v.contains("REJECT")) return "rejected";
-        if (v.contains("COMPLETE") || v.contains("APPROV") || v.contains("AUTHORI") || v.contains("SUCCESS")) return "completed";
-        if (v.contains("REVIEW") || v.contains("PROCESS")) return "in_review";
+    private String uiStatus(String status) {
+        String value = status == null ? "" : status.toUpperCase(Locale.ROOT);
+        if (value.contains("REJECT")) return "rejected";
+        if (value.contains("COMPLETE") || value.contains("APPROV") || value.contains("AUTHORI") || value.contains("SUCCESS")) return "completed";
+        if (value.contains("REVIEW") || value.contains("PROCESS")) return "in_review";
         return "new";
     }
 
@@ -89,172 +90,209 @@ public class DashboardController {
         for (String c : List.of("customer_id", "cust_id", "customer_no", "cif_no", "customer_name")) {
             if (cols.contains(c)) return c;
         }
-        for (String c : cols) {
-            if (c.contains("cust")) return c;
-        }
+        for (String c : cols) if (c.contains("cust")) return c;
         return null;
+    }
+
+    private long count(String sql, Object... args) {
+        Long value = db.queryForObject(sql, Long.class, args);
+        return value == null ? 0L : value;
+    }
+
+    private long portalUsers(String branch) {
+        return branch == null
+                ? count("select count(*) from public.\"MB001001\" where user_type in ('STAFF','ADMIN')")
+                : count("select count(*) from public.\"MB001001\" where user_type in ('STAFF','ADMIN') and upper(coalesce(branch,''))=upper(?)", branch);
+    }
+
+    /** MB001003 is the existing mobile-registration table; MB002003 maps customers to branches. */
+    private long mobileUsers(String branch) {
+        Boolean tableExists = db.queryForObject("select to_regclass('public.\"MB001003\"') is not null", Boolean.class);
+        if (!Boolean.TRUE.equals(tableExists)) return 0L;
+        Set<String> registrationCols = new HashSet<>();
+        db.query("select column_name from information_schema.columns where table_schema='public' and table_name='MB001003'",
+                (RowCallbackHandler) rs -> registrationCols.add(rs.getString(1)));
+        if (!registrationCols.containsAll(Set.of("customer_id", "status"))) return 0L;
+        if (branch == null) {
+            return count("select count(distinct m.customer_id) from public.\"MB001003\" m " +
+                    "where upper(coalesce(m.status,''))='ACTIVE' and exists " +
+                    "(select 1 from public.\"MB002003\" a where a.customer_no=m.customer_id)");
+        }
+        return count("select count(distinct m.customer_id) from public.\"MB001003\" m " +
+                "where upper(coalesce(m.status,''))='ACTIVE' and exists " +
+                "(select 1 from public.\"MB002003\" a where a.customer_no=m.customer_id and upper(a.branch_code)=upper(?))", branch);
     }
 
     @GetMapping("/bank")
     public Map<String, Object> bank(@RequestParam(required = false) String branch, Authentication auth) {
         String role = "";
         String userBranch = "";
-        if (auth != null && auth.getDetails() instanceof Map<?, ?> d) {
-            role = Objects.toString(d.get("role"), "");
-            userBranch = Objects.toString(d.get("branch"), "");
+        if (auth != null && auth.getDetails() instanceof Map<?, ?> details) {
+            role = Objects.toString(details.get("role"), "");
+            userBranch = Objects.toString(details.get("branch"), "").trim();
         }
-        // Non-admins are always limited to their own branch.
-        final String effectiveBranch = "ADMIN".equalsIgnoreCase(role)
-                ? (branch == null || branch.isBlank() ? null : branch)
-                : (userBranch.isBlank() ? null : userBranch);
-
-        String key = effectiveBranch == null ? "*" : effectiveBranch;
-        Cached hit = cache.get(key);
+        boolean admin = Set.of("ADMIN", "SUPER_ADMIN", "SUPERADMIN", "SUPER ADMIN").contains(role.toUpperCase(Locale.ROOT));
+        // Staff cannot override the branch in the query string.
+        final String effectiveBranch = admin
+                ? (branch == null || branch.isBlank() ? null : branch.trim())
+                : (userBranch.isBlank() ? "__UNASSIGNED__" : userBranch);
+        String cacheKey = "bank:" + (effectiveBranch == null ? "*" : effectiveBranch.toUpperCase(Locale.ROOT));
+        Cached hit = cache.get(cacheKey);
         if (hit != null && System.currentTimeMillis() - hit.at() < CACHE_MS) return hit.data();
 
         Map<String, Set<String>> cols = columns();
-
         StringBuilder aggSql = new StringBuilder();
         List<Object> aggArgs = new ArrayList<>();
         StringBuilder recentSql = new StringBuilder();
         List<Object> recentArgs = new ArrayList<>();
 
-        for (var e : REQUEST_TABLES.entrySet()) {
-            Set<String> c = cols.get(e.getValue());
-            if (c == null || c.isEmpty()) continue;
-            String t = "public.\"" + e.getValue() + "\"";
-            boolean scoped = effectiveBranch != null && c.contains("branch_code");
-            String where = scoped ? " where branch_code=?" : "";
-            String label = e.getKey(); // constant from REQUEST_TABLES, contains no quotes
+        for (var entry : REQUEST_TABLES.entrySet()) {
+            Set<String> tableCols = cols.get(entry.getValue());
+            if (tableCols == null || tableCols.isEmpty()) continue;
+            String dateCol = dateColumn(tableCols);
+            // Never include an unscoped table in a staff dashboard.
+            if (dateCol == null || (!admin && !tableCols.contains("branch_code"))) continue;
 
-            String pending = c.contains("req_status")
-                    ? "count(*) filter (where upper(req_status::text) in ('NEW','PENDING','SUBMITTED','IN_REVIEW'))"
-                    : "cast(0 as bigint)";
+            List<String> filters = new ArrayList<>();
+            filters.add(dateCol + "::date = current_date");
+            if (effectiveBranch != null && tableCols.contains("branch_code")) filters.add("upper(branch_code)=upper(?)");
+            String where = " where " + String.join(" and ", filters);
+            String table = "public.\"" + entry.getValue() + "\"";
+            String label = entry.getKey();
+            String pending = "cast(0 as bigint)";
+            if (tableCols.contains("req_status")) {
+                pending = "count(*) filter (where upper(trim(coalesce(req_status::text,''))) in " +
+                        "('NEW','PENDING','SUBMITTED','IN_REVIEW','PENDING FOR AUTHORISATION'))";
+            } else if (tableCols.contains("kyc_status")) {
+                pending = "count(*) filter (where upper(trim(coalesce(kyc_status::text,''))) not in ('COMPLETED','APPROVED','REJECTED'))";
+            }
             if (aggSql.length() > 0) aggSql.append(" union all ");
             aggSql.append("select '").append(label).append("' as label, count(*) as total, ")
-                    .append(pending).append(" as pending from ").append(t).append(where);
-            if (scoped) aggArgs.add(effectiveBranch);
+                    .append(pending).append(" as pending from ").append(table).append(where);
+            if (effectiveBranch != null && tableCols.contains("branch_code")) aggArgs.add(effectiveBranch);
 
-            if (c.contains("id")) {
-                String cust = customerColumn(c);
-                String order = c.contains("created_on") ? "created_on" : "id";
+            if (tableCols.contains("id")) {
+                String customer = customerColumn(tableCols);
                 if (recentSql.length() > 0) recentSql.append(" union all ");
                 recentSql.append("(select '").append(label).append("' as type, id::text as id, ")
-                        .append(c.contains("branch_code") ? "branch_code::text" : "''::text").append(" as branch, ")
-                        .append(c.contains("created_on") ? "created_on::text" : "''::text").append(" as submitted, ")
-                        .append(c.contains("req_status") ? "req_status::text" : "''::text").append(" as status, ")
-                        .append(cust != null ? cust + "::text" : "''::text").append(" as customer")
-                        .append(" from ").append(t).append(where)
-                        .append(" order by ").append(order).append(" desc limit 5)");
-                if (scoped) recentArgs.add(effectiveBranch);
+                        .append(tableCols.contains("branch_code") ? "branch_code::text" : "''::text").append(" as branch, ")
+                        .append(dateCol).append("::text as submitted, ")
+                        .append(tableCols.contains("req_status") ? "req_status::text" : tableCols.contains("kyc_status") ? "kyc_status::text" : "''::text")
+                        .append(" as status, ").append(customer != null ? customer + "::text" : "''::text")
+                        .append(" as customer from ").append(table).append(where)
+                        .append(" order by ").append(dateCol).append(" desc limit 5)");
+                if (effectiveBranch != null && tableCols.contains("branch_code")) recentArgs.add(effectiveBranch);
             }
         }
 
-        final String aggQuery = aggSql.toString();
+        final String aggregateQuery = aggSql.toString();
         final String recentQuery = recentSql.toString();
-        CompletableFuture<List<Map<String, Object>>> aggFuture = CompletableFuture.supplyAsync(
-                () -> aggQuery.isEmpty() ? List.<Map<String, Object>>of() : db.queryForList(aggQuery, aggArgs.toArray()), pool);
+        CompletableFuture<List<Map<String, Object>>> aggregateFuture = CompletableFuture.supplyAsync(
+                () -> aggregateQuery.isEmpty() ? List.<Map<String, Object>>of() : db.queryForList(aggregateQuery, aggArgs.toArray()), pool);
         CompletableFuture<List<Map<String, Object>>> recentFuture = CompletableFuture.supplyAsync(
                 () -> recentQuery.isEmpty() ? List.<Map<String, Object>>of() : db.queryForList(recentQuery, recentArgs.toArray()), pool);
-        Map<String, Long> usersByBranch = new TreeMap<>();
-        CompletableFuture<Void> usersFuture = CompletableFuture.runAsync(() ->
-                db.query("select coalesce(branch,'') as branch, count(*) from public.\"MB001001\" group by 1",
-                        (RowCallbackHandler) rs -> usersByBranch.put(rs.getString(1), rs.getLong(2))), pool);
-        CompletableFuture.allOf(aggFuture, recentFuture, usersFuture).join();
+        CompletableFuture<Long> portalUsersFuture = CompletableFuture.supplyAsync(() -> portalUsers(effectiveBranch), pool);
+        CompletableFuture.allOf(aggregateFuture, recentFuture, portalUsersFuture).join();
 
-        long total = 0, pendingTotal = 0;
+        long total = 0L;
+        long pendingTotal = 0L;
         List<Map<String, Object>> byType = new ArrayList<>();
-        if (aggSql.length() > 0) {
-            for (Map<String, Object> r : aggFuture.join()) {
-                long n = ((Number) r.get("total")).longValue();
-                total += n;
-                pendingTotal += ((Number) r.get("pending")).longValue();
-                if (n > 0) byType.add(new LinkedHashMap<>(Map.of("label", r.get("label"), "count", n)));
-            }
+        for (Map<String, Object> row : aggregateFuture.join()) {
+            long moduleTotal = ((Number) row.get("total")).longValue();
+            total += moduleTotal;
+            pendingTotal += ((Number) row.get("pending")).longValue();
+            if (moduleTotal > 0) byType.add(new LinkedHashMap<>(Map.of("label", row.get("label"), "count", moduleTotal)));
         }
 
         List<Map<String, Object>> recent = new ArrayList<>();
-        if (recentSql.length() > 0) {
-            for (Map<String, Object> r : recentFuture.join()) {
-                Map<String, Object> row = new LinkedHashMap<>();
-                row.put("id", Objects.toString(r.get("id"), ""));
-                row.put("customer", Objects.toString(r.get("customer"), ""));
-                row.put("type", Objects.toString(r.get("type"), ""));
-                row.put("branch", Objects.toString(r.get("branch"), ""));
-                row.put("submitted", Objects.toString(r.get("submitted"), ""));
-                row.put("status", uiStatus(Objects.toString(r.get("status"), "")));
-                recent.add(row);
-            }
-            recent.sort((a, b) -> Objects.toString(b.get("submitted")).compareTo(Objects.toString(a.get("submitted"))));
-            if (recent.size() > 10) recent = new ArrayList<>(recent.subList(0, 10));
+        for (Map<String, Object> row : recentFuture.join()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", Objects.toString(row.get("id"), ""));
+            item.put("customer", Objects.toString(row.get("customer"), ""));
+            item.put("type", Objects.toString(row.get("type"), ""));
+            item.put("branch", Objects.toString(row.get("branch"), ""));
+            item.put("submitted", Objects.toString(row.get("submitted"), ""));
+            item.put("status", uiStatus(Objects.toString(row.get("status"), "")));
+            recent.add(item);
+        }
+        recent.sort((a, b) -> Objects.toString(b.get("submitted")).compareTo(Objects.toString(a.get("submitted"))));
+        if (recent.size() > 10) recent = new ArrayList<>(recent.subList(0, 10));
+
+        List<String> branches;
+        if (effectiveBranch == null) {
+            branches = db.queryForList("select branch_code from public.\"MB002002\" order by branch_code", String.class);
+        } else {
+            branches = Boolean.TRUE.equals(db.queryForObject(
+                    "select exists(select 1 from public.\"MB002002\" where upper(branch_code)=upper(?))", Boolean.class, effectiveBranch))
+                    ? List.of(effectiveBranch) : List.of();
         }
 
-        // One query gives both the branch list and the user count.
-        List<String> branches = effectiveBranch == null
-                ? db.queryForList("select branch_code from public.\"MB002002\" order by branch_code", String.class)
-                : (Boolean.TRUE.equals(db.queryForObject(
-                    "select exists(select 1 from public.\"MB002002\" where branch_code = ?)",
-                    Boolean.class, effectiveBranch)) ? List.of(effectiveBranch) : List.of());
-        long users = effectiveBranch == null
-                ? usersByBranch.values().stream().mapToLong(Long::longValue).sum()
-                : usersByBranch.getOrDefault(effectiveBranch, 0L);
+        long branchCount;
+        if (effectiveBranch == null) {
+            branchCount = count("select count(*) from public.\"MB002002\"");
+        } else {
+            branchCount = count("select count(*) from public.\"MB002002\" b where b.bank_code = " +
+                    "(select x.bank_code from public.\"MB002002\" x where upper(x.branch_code)=upper(?) limit 1)", effectiveBranch);
+            if (branchCount == 0 && !branches.isEmpty()) branchCount = 1;
+        }
+        long mobileUsers = mobileUsers(effectiveBranch);
 
-        byType.sort((a, b) -> Long.compare((Long) b.get("count"), (Long) a.get("count")));
-
+        byType.sort((a, b) -> Long.compare(((Number) b.get("count")).longValue(), ((Number) a.get("count")).longValue()));
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("branches", branches);
         out.put("stats", List.of(
-                stat("branches", "Branches", branches.size(), null, null, "branches"),
-                stat("users", "Portal users", users, null, null, "users"),
-                stat("pending", "Pending requests", pendingTotal, null, pendingTotal > 0 ? "warning" : "success", "requests"),
-                stat("requests", "Total requests", total, null, null, "requests")));
+                stat("branches", "Branches", branchCount, null, null, "branches"),
+                stat("users", "Portal users", portalUsersFuture.join(), null, null, "users"),
+                stat("mobile-users", "Mobile users", mobileUsers, null, null, "users"),
+                stat("pending", "Pending requests", pendingTotal, "Today · login branch", pendingTotal > 0 ? "warning" : "success", "requests"),
+                stat("requests", "Total requests", total, "Today · login branch", null, "requests")));
         out.put("recentRequests", recent);
         out.put("leadEnquiries", byType.size() > 5 ? new ArrayList<>(byType.subList(0, 5)) : byType);
-
-        cache.put(key, new Cached(System.currentTimeMillis(), out));
+        cache.put(cacheKey, new Cached(System.currentTimeMillis(), out));
         return out;
     }
 
     @GetMapping("/super-admin")
     public Map<String, Object> superAdmin() {
-        Cached hit = cache.get("#super");
+        Cached hit = cache.get("dashboard:super-admin");
         if (hit != null && System.currentTimeMillis() - hit.at() < CACHE_MS) return hit.data();
 
         Map<String, Set<String>> cols = columns();
-        StringBuilder sql = new StringBuilder("select (select count(*) from public.\"MB001001\") as users");
-        List<String> parts = new ArrayList<>();
+        String usersSql = "select count(*) from public.\"MB001001\" where user_type in ('STAFF','ADMIN')";
+        long users = count(usersSql);
+        List<String> totalParts = new ArrayList<>();
         List<String> pendingParts = new ArrayList<>();
-        for (String t : REQUEST_TABLES.values()) {
-            Set<String> tableColumns = cols.get(t);
-            if (tableColumns == null || tableColumns.isEmpty()) continue;
-            parts.add("(select count(*) from public.\"" + t + "\")");
-            if (tableColumns.contains("req_status")) {
-                pendingParts.add("(select count(*) from public.\"" + t + "\" where upper(req_status::text) in ('NEW','PENDING','SUBMITTED','IN_REVIEW','PENDING FOR AUTHORISATION'))");
-            } else if (tableColumns.contains("kyc_status")) {
-                pendingParts.add("(select count(*) from public.\"" + t + "\" where upper(kyc_status::text) not in ('COMPLETED','APPROVED','REJECTED'))");
+        for (String tableName : REQUEST_TABLES.values()) {
+            Set<String> tableCols = cols.get(tableName);
+            if (tableCols == null || tableCols.isEmpty()) continue;
+            String dateCol = dateColumn(tableCols);
+            if (dateCol == null) continue;
+            String table = "public.\"" + tableName + "\"";
+            String today = dateCol + "::date = current_date";
+            totalParts.add("(select count(*) from " + table + " where " + today + ")");
+            if (tableCols.contains("req_status")) {
+                pendingParts.add("(select count(*) from " + table + " where " + today +
+                        " and upper(trim(coalesce(req_status::text,''))) in ('NEW','PENDING','SUBMITTED','IN_REVIEW','PENDING FOR AUTHORISATION'))");
+            } else if (tableCols.contains("kyc_status")) {
+                pendingParts.add("(select count(*) from " + table + " where " + today +
+                        " and upper(trim(coalesce(kyc_status::text,''))) not in ('COMPLETED','APPROVED','REJECTED'))");
             }
         }
-        sql.append(", ").append(parts.isEmpty() ? "cast(0 as bigint)" : String.join(" + ", parts)).append(" as requests");
-        sql.append(", ").append(pendingParts.isEmpty() ? "cast(0 as bigint)" : String.join(" + ", pendingParts)).append(" as pending");
-        Map<String, Object> r = db.queryForMap(sql.toString());
-        long users = ((Number) r.get("users")).longValue();
-        long total = ((Number) r.get("requests")).longValue();
-        long pending = ((Number) r.get("pending")).longValue();
-        long banks = Objects.requireNonNullElse(
-                db.queryForObject("select count(*) from public.\"MB002001\"", Long.class), 0L);
-        long branches = Objects.requireNonNullElse(
-                db.queryForObject("select count(*) from public.\"MB002002\"", Long.class), 0L);
+        long total = totalParts.isEmpty() ? 0L : count("select " + String.join(" + ", totalParts));
+        long pending = pendingParts.isEmpty() ? 0L : count("select " + String.join(" + ", pendingParts));
+        long banks = count("select count(*) from public.\"MB002001\"");
+        long branches = count("select count(*) from public.\"MB002002\"");
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("stats", List.of(
                 stat("banks", "No. of banks", banks, null, null, "banks"),
                 stat("branches", "Total branches", branches, null, null, "branches"),
                 stat("users", "No. of application users", users, null, null, "users"),
-                stat("pending", "Pending requests", pending, null, null, "requests"),
-                stat("requests", "No. of requests", total, null, null, "requests")));
+                stat("pending", "Pending requests", pending, "Today · all branches", pending > 0 ? "warning" : "success", "requests"),
+                stat("requests", "No. of requests", total, "Today · all branches", null, "requests")));
         out.put("recentBanks", List.of());
         out.put("requestsByBank", List.of());
-        cache.put("#super", new Cached(System.currentTimeMillis(), out));
+        cache.put("dashboard:super-admin", new Cached(System.currentTimeMillis(), out));
         return out;
     }
 }

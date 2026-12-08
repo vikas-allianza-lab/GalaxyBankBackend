@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.Authentication;
+import com.abcbank.portal.security.PermissionService;
 
 import java.sql.Date;
 import java.time.LocalDate;
@@ -17,10 +18,12 @@ import java.util.*;
 public class UserManagementController {
     private final JdbcTemplate db;
     private final PasswordEncoder passwords;
+    private final PermissionService permissionService;
 
-    public UserManagementController(JdbcTemplate db, PasswordEncoder passwords) {
+    public UserManagementController(JdbcTemplate db, PasswordEncoder passwords, PermissionService permissionService) {
         this.db = db;
         this.passwords = passwords;
+        this.permissionService = permissionService;
     }
 
     @GetMapping
@@ -31,12 +34,12 @@ public class UserManagementController {
                                     @RequestParam(required = false) String role,
                                     @RequestParam(required = false) String authorizationStatus,
                                     Authentication auth) {
-        requireAdminOrBankAdminStaff(auth);
+        permissionService.require(auth, "User Master", "view");
         int safePage = Math.max(1, page), safeSize = Math.min(5000, Math.max(1, pageSize));
         String q = search == null ? "" : search.trim();
         StringBuilder where = new StringBuilder(" where user_type in ('STAFF','ADMIN') ");
         List<Object> args = new ArrayList<>();
-        if (isBankAdminStaff(auth)) { where.append(" and branch = ? and user_type = 'STAFF' "); args.add(callerBranch(auth)); }
+        if (!permissionService.isSuperAdmin(auth)) { where.append(" and branch = ? and user_type = 'STAFF' "); args.add(callerBranch(auth)); }
         if (!q.isBlank()) {
             where.append(" and (coalesce(emp_no,'') ilike ? or coalesce(full_name,'') ilike ? or coalesce(user_name,'') ilike ? or coalesce(email,'') ilike ? or coalesce(branch,'') ilike ?) ");
             String like = "%" + q + "%"; for (int i=0;i<5;i++) args.add(like);
@@ -55,8 +58,8 @@ public class UserManagementController {
 
     @GetMapping("/{id}")
     public Map<String,Object> get(@PathVariable long id, Authentication auth) {
-        requireAdminOrBankAdminStaff(auth);
-        if (isBankAdminStaff(auth) && !existsInBranch(id, callerBranch(auth))) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Outside your branch scope.");
+        permissionService.require(auth, "User Master", "view");
+        if (!permissionService.isSuperAdmin(auth) && !existsInBranch(id, callerBranch(auth))) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Outside your branch scope.");
         return load(id);
     }
 
@@ -67,8 +70,8 @@ public class UserManagementController {
     @PostMapping
     @Transactional
     public Map<String,Object> create(@RequestBody Map<String,Object> body, Authentication auth) {
-        requireAdminOrMaker(auth);
-        if (isBankAdminMaker(auth)) {
+        permissionService.require(auth, "User Master", "create");
+        if (!permissionService.isSuperAdmin(auth)) {
             body.put("branchId", callerBranch(auth));
             body.put("multiBranchAccess", false);
         }
@@ -111,8 +114,8 @@ return load(id);
     @PutMapping("/{id}")
     @Transactional
     public Map<String,Object> update(@PathVariable long id, @RequestBody Map<String,Object> body, Authentication auth) {
-        requireAdminOrBankAdminStaff(auth);
-        if (isBankAdminStaff(auth)) {
+        permissionService.require(auth, "User Master", "edit");
+        if (!permissionService.isSuperAdmin(auth)) {
             String branch = callerBranch(auth);
             if (!existsInBranch(id, branch)) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only edit users belonging to your login branch.");
             body.put("branchId", branch);
@@ -129,7 +132,7 @@ return load(id);
     @PatchMapping("/{id}/authorize")
     @Transactional
     public Map<String,Object> authorize(@PathVariable long id, Authentication auth) {
-        requireAdmin(auth);
+        permissionService.require(auth, "User Master", "verify");
         int n = db.update("update public.\"MB001001\" set status='ACTIVE',verified_by=?,verified_on=now(),modified_by=?,modified_on=now() where user_id=? and user_type in ('STAFF','ADMIN') and status='PENDING'", userId(auth), userId(auth), id);
         if (n == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Only pending users can be authorised.");
         return get(id, auth);
@@ -137,7 +140,7 @@ return load(id);
 
     @PatchMapping("/{id}/status")
     public Map<String,Object> status(@PathVariable long id, @RequestBody Map<String,String> body, Authentication auth) {
-        requireAdmin(auth);
+        permissionService.require(auth, "User Master", "edit");
         String status = Objects.toString(body.get("status"), "");
         String dbStatus = switch (status.toLowerCase(Locale.ROOT)) {
             case "operative", "active" -> "ACTIVE";
@@ -154,7 +157,7 @@ return load(id);
     @PostMapping("/{id}/assign-password")
     @Transactional
     public Map<String,String> assignPassword(@PathVariable long id, @RequestBody Map<String,String> body, Authentication auth) {
-        requireAdmin(auth);
+        permissionService.require(auth, "Assign Password", "edit");
         String password = body.get("password"); validatePassword(password);
         Integer exists = db.queryForObject("select count(*) from public.\"MB001001\" where user_id=? and user_type in ('STAFF','ADMIN')", Integer.class, id);
         if (exists == null || exists == 0) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found.");
@@ -199,60 +202,6 @@ return load(id);
         Integer duplicate = db.queryForObject("select count(*) from public.\"MB001001\" where (emp_no=? or user_name=? or (email is not null and email=?)) and user_type in ('STAFF','ADMIN') and (?::bigint is null or user_id<>?)", Integer.class, val(b,"employeeId"), val(b,"userName"), email, id, id);
         if (duplicate != null && duplicate > 0) throw new ResponseStatusException(HttpStatus.CONFLICT,"Employee ID, username or email is already in use.");
     }
-    /**
-     * Recognizes an active branch-scoped staff session. Both Bank User and
-     * Bank Admin staff can view/edit users in their own branch. Creation is
-     * restricted to Maker system-role users. Super Admin remains unrestricted.
-     */
-    /**
-     * Role data is resolved from MB001001 so a token issued before a role/seed
-     * correction cannot leave the user permanently without the correct access.
-     */
-    private Map<String, Object> currentStaffRecord(Authentication a) {
-        if (a == null) return null;
-        List<Map<String, Object>> rows = db.queryForList(
-                "select user_type,user_role,sys_role,branch,status from public.\"MB001001\" where user_id=?",
-                userId(a));
-        return rows.isEmpty() ? null : rows.get(0);
-    }
-
-    private boolean isBankAdminStaff(Authentication a) {
-        Map<String, Object> u = currentStaffRecord(a);
-        if (u == null) return false;
-        String accountType = normalizeRole(Objects.toString(u.get("user_type"), ""));
-        String accountStatus = normalizeRole(Objects.toString(u.get("status"), ""));
-        String accountRole = normalizeRole(Objects.toString(u.get("user_role"), ""));
-        String systemRole = normalizeRole(Objects.toString(u.get("sys_role"), ""));
-        String branch = Objects.toString(u.get("branch"), "").trim();
-
-        // Both branch staff roles are permitted for branch-scoped User Master.
-        boolean branchStaffRole = Set.of("bank admin", "admin user", "bank user").contains(accountRole);
-        boolean active = Set.of("active", "operative").contains(accountStatus);
-        boolean validSystemRole = Set.of("maker", "checker").contains(systemRole);
-
-        return "staff".equals(accountType) && active && branchStaffRole
-                && validSystemRole && !branch.isEmpty();
-    }
-
-    private boolean isBankAdminMaker(Authentication a) {
-        Map<String, Object> u = currentStaffRecord(a);
-        if (u == null) return false;
-        String accountType = normalizeRole(Objects.toString(u.get("user_type"), ""));
-        String accountStatus = normalizeRole(Objects.toString(u.get("status"), ""));
-        String accountRole = normalizeRole(Objects.toString(u.get("user_role"), ""));
-        String systemRole = normalizeRole(Objects.toString(u.get("sys_role"), ""));
-        String branch = Objects.toString(u.get("branch"), "").trim();
-        return "staff".equals(accountType)
-                && Set.of("active", "operative").contains(accountStatus)
-                && Set.of("bank admin", "admin user", "bank user").contains(accountRole)
-                && "maker".equals(systemRole) && !branch.isEmpty();
-    }
-
-    private static String normalizeRole(String value) {
-        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT)
-                .replace('_', ' ').replace('-', ' ').replaceAll("\\s+", " ");
-    }
-
     private String callerBranch(Authentication a) {
         if (a == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required.");
         List<String> rows = db.queryForList(
@@ -266,24 +215,6 @@ return load(id);
     private boolean existsInBranch(long id, String branch) {
         Integer count = db.queryForObject("select count(*) from public.\"MB001001\" where user_id=? and branch=? and user_type='STAFF'", Integer.class, id, branch);
         return count != null && count > 0;
-    }
-    private void requireAdminOrBankAdminStaff(Authentication a) {
-        if (isBankAdminStaff(a)) return;
-        requireAdmin(a);
-    }
-    private void requireAdminOrMaker(Authentication a) {
-        if (isBankAdminMaker(a)) return;
-        requireAdmin(a);
-    }
-    private void requireAdmin(Authentication a) {
-        if (a == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required.");
-        Integer allowed = db.queryForObject(
-                "select count(*) from public.\"MB001001\" where user_id=? and user_type='ADMIN' and status='ACTIVE'",
-                Integer.class, userId(a));
-        if (allowed == null || allowed == 0)
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "Super Admin access required. Authenticated user ID " + userId(a)
-                            + " is not an active ADMIN account. Verify that the browser is using the Ankit.sharma login session.");
     }
     private long userId(Authentication a) { return Long.parseLong(a.getName()); }
     private static String val(Map<String,Object> b,String k) { return Objects.toString(b.get(k),"").trim(); }

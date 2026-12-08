@@ -85,21 +85,33 @@ public class PushNotificationsController {
     }
 
     @GetMapping("/header")
-    public Map<String, Object> headerNotifications(Authentication auth) {
+    public Map<String, Object> headerNotifications(Authentication auth,
+            @RequestParam(defaultValue = "true") boolean todayOnly) {
         Caller who = Caller.of(auth);
-        String sql = "select id, branch_code, customer_no, notification, is_read, created_on, "
-                + "category, reference_type, reference_id from public.\"MB003001\" ";
-        List<Map<String, Object>> rows;
-        if (who.admin()) {
-            rows = db.queryForList(sql + "order by created_on desc nulls last, id desc limit 100");
-        } else {
-            rows = db.queryForList(sql + "where branch_code = ? order by created_on desc nulls last, id desc limit 100", who.branch());
+        StringBuilder sql = new StringBuilder(
+                "select id, branch_code, customer_no, notification, is_read, created_on, " +
+                "category, reference_type, reference_id from public.\"MB003001\" where 1=1");
+        if (todayOnly) sql.append(" and created_on::date = current_date");
+        List<Object> args = new ArrayList<>();
+        // Staff can only see notifications for their own login branch.
+        if (!who.admin()) {
+            sql.append(" and upper(coalesce(branch_code,'')) = upper(?)");
+            args.add(who.branch());
         }
+        String whereSql = sql.substring(sql.indexOf("where "));
+        long todayCount = Objects.requireNonNullElse(
+                db.queryForObject("select count(*) from public.\"MB003001\" " + whereSql, Long.class, args.toArray()), 0L);
+        long unreadCount = Objects.requireNonNullElse(
+                db.queryForObject("select count(*) from public.\"MB003001\" " + whereSql + " and coalesce(is_read,false)=false", Long.class, args.toArray()), 0L);
+        sql.append(" order by created_on desc nulls last, id desc limit ").append(todayOnly ? 100 : 500);
+
+        List<Map<String, Object>> rows = db.queryForList(sql.toString(), args.toArray());
         List<Map<String, Object>> items = new ArrayList<>();
         for (Map<String, Object> r : rows) {
             Map<String, Object> item = new LinkedHashMap<>();
             String notification = Objects.toString(r.get("notification"), "");
             int separator = notification.indexOf(':');
+            boolean isRead = Boolean.TRUE.equals(r.get("is_read"));
             item.put("id", r.get("id"));
             item.put("title", separator > 0 ? notification.substring(0, separator).trim() : "Notification");
             item.put("message", separator > 0 ? notification.substring(separator + 1).trim() : notification);
@@ -108,16 +120,16 @@ public class PushNotificationsController {
             item.put("created_at", r.get("created_on"));
             item.put("createdOn", r.get("created_on"));
             item.put("sentOn", r.get("created_on"));
-            item.put("is_read", Boolean.TRUE.equals(r.get("is_read")));
+            item.put("is_read", isRead);
             item.put("service_type", r.get("reference_type"));
             item.put("reference_id", r.get("reference_id"));
             item.put("branch", r.get("branch_code"));
             item.put("priority", "Normal");
             items.add(item);
         }
-        log.info("MB003001 notifications fetched: userId={}, role={}, branch={}, admin={}, count={}",
-                who.id(), who.role(), who.branch(), who.admin(), items.size());
-        return Map.of("items", items);
+        log.info("MB003001 notifications fetched: userId={}, role={}, branch={}, admin={}, todayOnly={}, count={}, unread={}",
+                who.id(), who.role(), who.branch(), who.admin(), todayOnly, todayCount, unreadCount);
+        return Map.of("items", items, "todayCount", todayCount, "unreadCount", unreadCount);
     }
 
     /** Mark one or more branch/customer inbox notifications as read. */

@@ -22,9 +22,14 @@ public class HubApiKeyFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getRequestURI().endsWith("/actuator/health")
-                || request.getRequestURI().endsWith("/actuator/health/liveness")
-                || request.getRequestURI().endsWith("/actuator/health/readiness");
+        String uri = request.getRequestURI();
+        return uri.equals("/swagger-ui")
+                || uri.equals("/swagger-ui.html")
+                || uri.startsWith("/swagger-ui/")
+                || uri.startsWith("/v3/api-docs")
+                || uri.equals("/pcbl-openapi.json")
+                || uri.equals("/favicon.ico")
+                || uri.startsWith("/actuator/health");
     }
 
     @Override

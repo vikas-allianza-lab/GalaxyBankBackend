@@ -40,8 +40,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/auth/web/login",
                                 "/api/v1/auth/mpin/login",
+                                "/api/v1/auth/biometric/login",
                                 "/api/v1/auth/token/refresh",
                                 "/api/v1/auth/forgot-mpin/request",
+                                "/api/v1/auth/forgot-mpin/resend-otp",
                                 "/api/v1/auth/forgot-mpin/verify-otp"
                         ).permitAll()
 
@@ -80,6 +82,10 @@ public class SecurityConfig {
                                 "/api/v1/customer-360",
                                 "/api/v1/accounts/**"
                         ).hasRole("CUSTOMER")
+
+                        .requestMatchers(
+        "/api/v1/auth/mpin/verify"
+).hasRole("CUSTOMER")
 
 
 

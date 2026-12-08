@@ -33,8 +33,8 @@ VALUES
  '[{"module":"Dashboard","actions":["view"]},{"module":"Request Handling","actions":["view"]},{"module":"Masters","actions":["view"]},{"module":"Branch Master","actions":["view","create","edit"]},{"module":"Roles and Access Control","actions":["view","create","edit"]},{"module":"User Management","actions":["view"]},{"module":"Payments","actions":["view","create","edit"]},{"module":"Cheque Book","actions":["view","create","edit"]},{"module":"Stop Payment","actions":["view","create","edit"]},{"module":"FD Opening","actions":["view","create","edit"]},{"module":"RD Opening","actions":["view","create","edit"]},{"module":"FD / RD Closing","actions":["view","create","edit"]},{"module":"Change Password","actions":["view","edit"]},{"module":"Profile","actions":["view","edit"]}]'::jsonb),
 ('role-bank-admin-checker','Bank Admin - Checker','Bank Admin with Checker permissions.',true,true,
  '[{"module":"Dashboard","actions":["view"]},{"module":"Request Handling","actions":["view"]},{"module":"Masters","actions":["view"]},{"module":"Branch Master","actions":["view"]},{"module":"Roles and Access Control","actions":["view","create","edit"]},{"module":"User Management","actions":["view"]},{"module":"Payments","actions":["view","verify"]},{"module":"Cheque Book","actions":["view","verify"]},{"module":"Stop Payment","actions":["view","verify"]},{"module":"FD Opening","actions":["view","verify"]},{"module":"RD Opening","actions":["view","verify"]},{"module":"FD / RD Closing","actions":["view","verify"]},{"module":"Change Password","actions":["view","edit"]},{"module":"Profile","actions":["view","edit"]}]'::jsonb)
-ON CONFLICT (role_name) DO UPDATE SET description=excluded.description, active=true, system_role=true, permissions=excluded.permissions;
+ON CONFLICT (role_name) DO NOTHING;
 
--- The Super Admin's permission list is implicit/full-access. Role-management API
--- separately blocks Super Admin from POST/PUT/DELETE role definitions.
+-- Super Admin full access is resolved from the active ADMIN record in MB001001.
+-- Seed rows are insert-only so rerunning this script never overwrites administrator edits.
 COMMIT;
