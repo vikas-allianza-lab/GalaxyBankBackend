@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: cbs-integration-hub
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${CBS_HUB_PORT:8082}
+  shutdown: graceful
+
+cbs:
+  hub-api-key: ${CBS_HUB_API_KEY:}
+  default-timeout: ${CBS_DEFAULT_TIMEOUT:20s}
+  tenants:
+    PCBL:
+      provider: MINTCORE
+      enabled: ${PCBL_CBS_ENABLED:true}
+  mintcore:
+    # MintCore_ChannelAPI_For_PCBL API host
+    base-url: ${MINTCORE_BASE_URL:https://ciphermintsolutions.com/MintCore_ChannelAPI_For_PCBL}
+    customer-details-path: ${MINTCORE_CUSTOMER_DETAILS_PATH:/api/NetTech/GetCustomerDetail}
+    # Login is documented as a separate CoreBanking.UserAPI endpoint.
+    # Configure its deployed host and exact JSON body from that API's Swagger.
+    auth-base-url: ${MINTCORE_AUTH_BASE_URL:}
+    login-path: ${MINTCORE_LOGIN_PATH:/api/NetTech/Login}
+    client-key: ${MINTCORE_CLIENT_KEY:}
+    client-key-header: ${MINTCORE_CLIENT_KEY_HEADER:Client-Key}
+    login-request-json: ${MINTCORE_LOGIN_REQUEST_JSON:}
+    token-ttl: ${MINTCORE_TOKEN_TTL:5m}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.abcbank.cbshub: INFO
