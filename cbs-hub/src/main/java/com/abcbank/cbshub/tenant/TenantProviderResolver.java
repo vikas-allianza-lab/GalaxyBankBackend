@@ -14,10 +14,12 @@ public class TenantProviderResolver {
     }
 
     public String resolveProvider(String tenantCode) {
-        if (tenantCode == null || tenantCode.isBlank()) {
-            throw new CbsHubException("TENANT_REQUIRED", "X-Tenant-Code header is required.", HttpStatus.BAD_REQUEST);
+        String effectiveTenant = (tenantCode == null || tenantCode.isBlank())
+                ? properties.getDefaultTenant() : tenantCode;
+        if (effectiveTenant == null || effectiveTenant.isBlank()) {
+            throw new CbsHubException("TENANT_REQUIRED", "X-Tenant-Code header or cbs.default-tenant configuration is required.", HttpStatus.BAD_REQUEST);
         }
-        CbsHubProperties.TenantProvider tenant = properties.getTenants().get(tenantCode.trim().toUpperCase());
+        CbsHubProperties.TenantProvider tenant = properties.getTenants().get(effectiveTenant.trim().toUpperCase());
         if (tenant == null || !tenant.isEnabled()) {
             throw new CbsHubException("TENANT_NOT_CONFIGURED", "Tenant is not configured or is disabled.", HttpStatus.FORBIDDEN);
         }

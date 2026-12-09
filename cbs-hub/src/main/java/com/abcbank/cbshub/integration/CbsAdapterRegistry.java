@@ -15,17 +15,20 @@ public class CbsAdapterRegistry {
 
     public CbsAdapterRegistry(List<CbsProviderAdapter> adapterList) {
         this.adapters = adapterList.stream().collect(Collectors.toUnmodifiableMap(
-                adapter -> adapter.providerCode().toUpperCase(Locale.ROOT),
-                Function.identity()));
+                adapter -> normalize(adapter.providerCode()), Function.identity()));
     }
 
     public CbsProviderAdapter getAdapter(String providerCode) {
-        CbsProviderAdapter adapter = adapters.get(providerCode.toUpperCase(Locale.ROOT));
+        CbsProviderAdapter adapter = adapters.get(normalize(providerCode));
         if (adapter == null) {
             throw new CbsHubException("CBS_PROVIDER_UNSUPPORTED",
-                    "No adapter is registered for the configured CBS provider.",
+                    "No adapter is registered for the CBS provider configured for this bank.",
                     HttpStatus.NOT_IMPLEMENTED);
         }
         return adapter;
+    }
+
+    private static String normalize(String value) {
+        return value == null ? "" : value.trim().toUpperCase(Locale.ROOT);
     }
 }
