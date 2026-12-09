@@ -2,6 +2,7 @@
 package com.abcbank.mobile_banking.dto.request;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
@@ -13,47 +14,58 @@ import jakarta.validation.constraints.Size;
 
 public record LoanLeadRequest(
 
-   // Customer number is obtained from JWT authentication
-@Size(max = 30)
-String customerNo,
+    @Size(max = 30)
+    String customerNo,
 
-    // Loan product type
     @NotBlank
     @Size(max = 20)
     String productType,
 
-    // Loan amount
     @NotNull
     @DecimalMin("0.01")
     @Digits(integer = 16, fraction = 2)
     BigDecimal amount,
 
-    // Loan tenure
     @NotNull
     @Min(1)
     @Max(360)
     Integer tenureMonths,
 
-    // Loan purpose
     @NotBlank
     @Size(max = 500)
     String purpose,
 
-    // Total monthly income
     @NotNull
     @DecimalMin("0.00")
     @Digits(integer = 16, fraction = 2)
     BigDecimal totalIncome,
 
-    // Monthly household expenses
     @NotNull
     @DecimalMin("0.00")
     @Digits(integer = 16, fraction = 2)
     BigDecimal householdExpense,
 
-    // Security value
     @DecimalMin("0.01")
     @Digits(integer = 16, fraction = 2)
-    BigDecimal securityValue
+    BigDecimal securityValue,
+
+    // New fields
+
+    @DecimalMin("0.00")
+    @Digits(integer = 16, fraction = 2)
+    BigDecimal installmentAmount,
+
+    @DecimalMin("0.00")
+    @Digits(integer = 3, fraction = 2)
+    BigDecimal rateOfInterest,
+
+    LocalDate expiryDate,
+
+    @Min(0)
+    @Max(60)
+    Integer yearsOfService,
+
+    @Size(max = 100)
+    String occupation
 
 ) {}
