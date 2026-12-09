@@ -1,57 +1,64 @@
 package com.abcbank.cbshub.integration.mintcore;
 
 import com.abcbank.cbshub.common.CbsHubException;
-import com.abcbank.cbshub.config.CbsHubProperties;
 import com.abcbank.cbshub.integration.CbsProviderAdapter;
 import com.fasterxml.jackson.databind.JsonNode;
-import org.springframework.http.HttpHeaders;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
+/** PCBL MintCore adapter. All provider-specific paths stay inside this class. */
 @Component
 public class MintCoreAdapter implements CbsProviderAdapter {
-    private final RestClient client;
-    private final CbsHubProperties.MintCore config;
-    private final MintCoreAuthService authService;
+    private static final Map<String, String> UPSTREAM_PATHS = Map.ofEntries(
+            Map.entry("GetCustomerDetail", "/api/PCBL/GetCustomerDetail"),
+            Map.entry("GetAccountDetail", "/api/PCBL/GetAccountDetail"),
+            Map.entry("GetCustomerSignature", "/api/PCBL/GetCustomerSignature"),
+            Map.entry("ChequeStatus", "/api/PCBL/ChequeStatus"),
+            Map.entry("GetCTSInwardValidation", "/api/PCBL/GetCTSInwardValidation"),
+            Map.entry("FundTransfer", "/api/PCBL/FundTransfer"),
+            Map.entry("GetCharges", "/api/PCBL/GetCharges"),
+            Map.entry("CTSReturnCharges", "/api/PCBL/CTSReturnCharges"),
+            Map.entry("GetTransactionDetails", "/api/PCBL/GetTransactionDetails"),
+            Map.entry("ChequeBookEnquiry", "/api/PCBL/ChequeBookEnquiry"),
+            Map.entry("ChequeBookRequest", "/api/PCBL/ChequeBookRequest"),
+            Map.entry("ChequeBookPrinting", "/api/PCBL/ChequeBookPrinting"),
+            Map.entry("AddRTGSOutward", "/api/PCBL/AddRTGSOutward"),
+            Map.entry("GetOutward", "/api/PCBL/GetOutward"),
+            Map.entry("GetBalanceEnquiry", "/api/PCBL/GetBalanceEnquiry"),
+            Map.entry("CTS_Upload_Cheque", "/api/PCBL/CTS_Upload_Cheque"),
+            Map.entry("GetMiniStatement", "/api/PCBL/GetMiniStatement"),
+            Map.entry("AddPpsDetails", "/api/PCBL/AddPpsDetails/AddPpsDetails"),
+            Map.entry("GetChequeBooks", "/api/PCBL/GetChequeBooks/GetChequeBooks"),
+            Map.entry("GetChequeBookPO", "/api/PCBL/GetChequeBookPO/GetChequeBookPO"),
+            Map.entry("UpdatePendingChequeBookCBS", "/api/PCBL/UpdatePendingChequeBookCBS/UpdatePendingChequeBookCBS"),
+            Map.entry("NR_AddOutwardUTRtoCBS", "/api/PCBL/NR_AddOutwardUTRtoCBS/NR_AddOutwardUTRtoCBS")
+    );
 
-    public MintCoreAdapter(RestClient mintCoreRestClient, CbsHubProperties properties,
-                           MintCoreAuthService authService) {
-        this.client = mintCoreRestClient;
-        this.config = properties.getMintcore();
-        this.authService = authService;
+    private final PcblProxyService proxy;
+
+    public MintCoreAdapter(PcblProxyService proxy) {
+        this.proxy = proxy;
     }
 
     @Override
-    public String providerCode() { return "MINTCORE"; }
+    public String providerCode() {
+        return "PCBL_MINTCORE";
+    }
 
     @Override
-    public JsonNode getCustomerDetails(JsonNode commonRequest) {
-        if (config.getBaseUrl() == null || config.getBaseUrl().isBlank()) {
-            throw new CbsHubException("MINTCORE_URL_NOT_CONFIGURED",
-                    "MintCore CBS base URL is not configured.", HttpStatus.SERVICE_UNAVAILABLE);
+    public JsonNode execute(String operation, JsonNode request) {
+        String path = UPSTREAM_PATHS.get(operation);
+        if (path == null) {
+            throw new CbsHubException("CBS_OPERATION_UNSUPPORTED",
+                    "The requested CBS operation is not implemented by the selected provider.",
+                    HttpStatus.NOT_IMPLEMENTED);
         }
-        if (config.getClientKey() == null || config.getClientKey().isBlank()) {
-            throw new CbsHubException("MINTCORE_CLIENT_KEY_NOT_CONFIGURED",
-                    "MintCore Client-Key is not configured.", HttpStatus.SERVICE_UNAVAILABLE);
-        }
-        try {
-            return client.post()
-                    .uri(config.getBaseUrl().replaceAll("/+$", "") + config.getCustomerDetailsPath())
-                    .header(config.getClientKeyHeader(), config.getClientKey())
-                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + authService.getBearerToken())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(commonRequest)
-                    .retrieve()
-                    .body(JsonNode.class);
-        } catch (CbsHubException ex) {
-            throw ex;
-        } catch (RestClientException ex) {
-            throw new CbsHubException("MINTCORE_CUSTOMER_DETAILS_FAILED",
-                    "MintCore GetCustomerDetail call failed. Check provider availability, authorization and request schema.",
-                    HttpStatus.BAD_GATEWAY);
-        }
+        return proxy.call(path, request);
+    }
+
+    @Override
+    public JsonNode login(String username, String password, String branchCode) {
+        return proxy.login(username, password, branchCode);
     }
 }

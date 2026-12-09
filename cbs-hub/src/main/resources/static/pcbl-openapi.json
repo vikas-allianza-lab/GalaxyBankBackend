@@ -1,21 +1,21 @@
 {
   "openapi": "3.0.1",
   "info": {
-    "title": "CBS Integration Hub - PCBL API",
+    "title": "CBS Integration Hub - Common CBS API",
     "version": "1.0.0",
-    "description": "Hub endpoints mirror the PCBL MintCore operations. The Hub authenticates with MintCore internally and forwards the provider response unchanged."
+    "description": "Provider-neutral CBS Hub routes. Bank selection is supplied using X-Tenant-Code; the Hub selects the configured provider adapter. PCBL MintCore is the currently implemented adapter."
   },
   "servers": [
     {
-      "url": "/api/v1/cbs/pcbl",
-      "description": "CBS Hub PCBL proxy"
+      "url": "/api/v1/cbs",
+      "description": "Common CBS Hub API"
     }
   ],
   "paths": {
     "/Login": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "Login",
         "parameters": [
@@ -40,6 +40,16 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
           }
         ],
         "responses": {
@@ -59,13 +69,14 @@
           {
             "HubApiKey": []
           }
-        ]
+        ],
+        "description": "Compatibility/testing endpoint. Normal CBS business operations perform provider login automatically when required."
       }
     },
     "/GetCustomerDetail": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetCustomerDetail",
         "requestBody": {
@@ -104,13 +115,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetAccountDetail": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "requestBody": {
           "content": {
@@ -148,13 +171,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetCustomerSignature": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetCustomerSignature",
         "requestBody": {
@@ -193,13 +228,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/ChequeStatus": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "ChequeStatus",
         "requestBody": {
@@ -238,13 +285,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetCTSInwardValidation": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetCTSInwardValidation",
         "requestBody": {
@@ -283,13 +342,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/FundTransfer": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "FundTransfer",
         "requestBody": {
@@ -328,13 +399,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetCharges": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetCharges",
         "requestBody": {
@@ -373,13 +456,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/CTSReturnCharges": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "CTSReturnCharges",
         "requestBody": {
@@ -418,13 +513,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetTransactionDetails": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetTransactionDetails",
         "requestBody": {
@@ -463,13 +570,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/ChequeBookEnquiry": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "ChequeBookEnquiry",
         "requestBody": {
@@ -508,13 +627,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/ChequeBookRequest": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "ChequeBookRequest",
         "requestBody": {
@@ -553,13 +684,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/ChequeBookPrinting": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "ChequeBookPrinting",
         "requestBody": {
@@ -598,13 +741,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/AddRTGSOutward": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "AddRTGSOutward",
         "requestBody": {
@@ -643,13 +798,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetOutward": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetOutward",
         "requestBody": {
@@ -688,13 +855,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetBalanceEnquiry": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetBalanceEnquiry",
         "requestBody": {
@@ -733,13 +912,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/CTS_Upload_Cheque": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "CTS_Upload_Cheque",
         "requestBody": {
@@ -778,13 +969,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/GetMiniStatement": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "operationId": "GetMiniStatement",
         "requestBody": {
@@ -823,13 +1026,25 @@
           {
             "HubApiKey": []
           }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
+          }
         ]
       }
     },
     "/AddPpsDetails/AddPpsDetails": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "requestBody": {
           "content": {
@@ -866,6 +1081,18 @@
         "security": [
           {
             "HubApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
           }
         ]
       }
@@ -873,7 +1100,7 @@
     "/GetChequeBooks/GetChequeBooks": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "requestBody": {
           "content": {
@@ -910,6 +1137,18 @@
         "security": [
           {
             "HubApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
           }
         ]
       }
@@ -917,7 +1156,7 @@
     "/GetChequeBookPO/GetChequeBookPO": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "requestBody": {
           "content": {
@@ -954,6 +1193,18 @@
         "security": [
           {
             "HubApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
           }
         ]
       }
@@ -961,7 +1212,7 @@
     "/UpdatePendingChequeBookCBS/UpdatePendingChequeBookCBS": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "requestBody": {
           "content": {
@@ -998,6 +1249,18 @@
         "security": [
           {
             "HubApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
           }
         ]
       }
@@ -1005,7 +1268,7 @@
     "/NR_AddOutwardUTRtoCBS/NR_AddOutwardUTRtoCBS": {
       "post": {
         "tags": [
-          "PCBL"
+          "CBS Hub"
         ],
         "requestBody": {
           "content": {
@@ -1042,6 +1305,18 @@
         "security": [
           {
             "HubApiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Tenant-Code",
+            "in": "header",
+            "required": false,
+            "description": "Configured bank/tenant code. Defaults to CBS_DEFAULT_TENANT when omitted.",
+            "schema": {
+              "type": "string",
+              "default": "PCBL"
+            }
           }
         ]
       }

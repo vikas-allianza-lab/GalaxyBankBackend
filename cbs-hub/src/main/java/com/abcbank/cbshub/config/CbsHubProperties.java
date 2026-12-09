@@ -8,11 +8,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "cbs")
 public class CbsHubProperties {
     private String hubApiKey;
+    private String defaultTenant = "PCBL";
     private Duration defaultTimeout = Duration.ofSeconds(20);
     private Map<String, TenantProvider> tenants = new LinkedHashMap<>();
     private MintCore mintcore = new MintCore();
 
     public String getHubApiKey() { return hubApiKey; }
+    public String getDefaultTenant() { return defaultTenant; }
+    public void setDefaultTenant(String defaultTenant) { this.defaultTenant = defaultTenant; }
     public void setHubApiKey(String hubApiKey) { this.hubApiKey = hubApiKey; }
     public Duration getDefaultTimeout() { return defaultTimeout; }
     public void setDefaultTimeout(Duration defaultTimeout) { this.defaultTimeout = defaultTimeout; }

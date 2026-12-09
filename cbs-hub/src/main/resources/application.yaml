@@ -11,6 +11,7 @@ server:
   shutdown: graceful
 
 cbs:
+  default-tenant: ${CBS_DEFAULT_TENANT:PCBL}
   hub-api-key: ${CBS_HUB_API_KEY:}
   default-timeout: ${CBS_DEFAULT_TIMEOUT:30s}
   tenants:
