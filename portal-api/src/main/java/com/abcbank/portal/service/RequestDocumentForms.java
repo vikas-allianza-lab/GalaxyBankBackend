@@ -59,7 +59,9 @@ final class RequestDocumentForms {
         fd.add(b("autoRenewal", "auto_renewal"));      // FD only: RD has no auto-renewal
         fd.add(b("renewWithInterest", "renew_int"));
         s.put("fd-opening", new Spec("fd-opening", "FD", "FD_Opening_Request_Form.html", "Fixed Deposit Opening Request Form", List.copyOf(fd)));
-        s.put("rd-opening", new Spec("rd-opening", "RD", "RD_Opening_Request_Form.html", "Recurring Deposit Opening Request Form", deposit));
+        List<Item> rd = new ArrayList<>(deposit);
+        rd.add(b("renewWithInterest", "auto_renewal")); // RD UI label maps to MB004005.auto_renewal
+        s.put("rd-opening", new Spec("rd-opening", "RD", "RD_Opening_Request_Form.html", "Recurring Deposit Opening Request Form", List.copyOf(rd)));
 
         s.put("loan-emi-payment", new Spec("loan-emi-payment", "EMI", "Loan_EMI_Payment_Request_Form.html", "Loan EMI Payment Request Form", List.of(
                 t("loanAccountNumber", "loan_account_no"), t("loanAccountName", "loan_ac_name"), t("loanAccountStatus", "loan_ac_status"),
@@ -77,7 +79,8 @@ final class RequestDocumentForms {
                 t("operationMode", "operation_mode"), t("operationYears", "operation_yrs"), t("nomineeName", "nominee_name"))));
         s.put("fresh-loan-application", new Spec("fresh-loan-application", "LN", "Loan_Application_Form.html", "Loan Application Form", List.of(
                 t("loanProduct", "product_code"), m("loanAmount", "loan_amount"), m("totalIncome", "total_income"),
-                m("totalExpense", "total_exp"), t("eligibility", "eligibility"), t("applicantMobile", "mobile"), t("applicantEmail", "email"))));
+                m("totalExpense", "total_exp"), t("purpose", "purpose"), m("securityValue", "security_value"),
+                t("tenureMonths", "tenure_months"), t("eligibility", "eligibility"), t("applicantMobile", "mobile"), t("applicantEmail", "email"))));
         SPECS = Collections.unmodifiableMap(s);
     }
 

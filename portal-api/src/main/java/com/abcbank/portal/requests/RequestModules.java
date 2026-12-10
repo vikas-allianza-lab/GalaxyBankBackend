@@ -145,19 +145,22 @@ public final class RequestModules {
                 dec("int_rate", "interestRate", "rate").req().min("0").scale(4),
                 dec("offset_rate", "offsetRate").min("0").scale(4),
                 integer("tenure", "tenure").req().min("1"),
-                bool("auto_renewal", "autoRenewal"),
                 str("cr_int_acid", "interestCreditAccount").max(30),
                 str("maturity_acid", "maturityCreditAccount").max(30),
                 date("maturity_date", "maturityDate").ro(),
                 dec("maturity_value", "maturityValue").ro(),
                 str("debit_account_status", "accountStatus", "debitStatus").ro()));
         List<Field> fdFields = new ArrayList<>(depositFields);
+        fdFields.add(bool("auto_renewal", "autoRenewal"));
         fdFields.add(bool("renew_int", "renewWithInterest"));
         Module fd = new Module("fd-opening", "MB004004", "FD", Resolve.ACCOUNT, "debit_account_status", "debit_account_type", "account_no",
                 List.of("name", "customer", "customerName"), fdFields);
         add(fd, "fd-opening", "opening-accounts");
+        List<Field> rdFields = new ArrayList<>(depositFields);
+        // RD uses auto_renewal for the UI's "Renew with Interest" option.
+        rdFields.add(bool("auto_renewal", "renewWithInterest"));
         Module rd = new Module("rd-opening", "MB004005", "RD", Resolve.ACCOUNT, "debit_account_status", "debit_account_type", "account_no",
-                List.of("name", "customer", "customerName"), depositFields);
+                List.of("name", "customer", "customerName"), rdFields);
         add(rd, "rd-opening");
 
         // ---- MB004006 Loan EMI payment ---------------------------------------------------------
@@ -234,6 +237,9 @@ public final class RequestModules {
                         dec("loan_amount", "loanAmount", "amount").req().min("0.01"),
                         dec("total_income", "totalIncome", "income").min("0"),
                         dec("total_exp", "totalExpense").min("0"),
+                        str("purpose", "purpose").max(255),
+                        dec("security_value", "securityValue").min("0"),
+                        integer("tenure_months", "tenureMonths").min("1"),
                         str("eligibility", "eligibility").ro()));
         add(loan, "fresh-loan-application", "lead-management");
     }
