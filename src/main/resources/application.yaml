@@ -35,7 +35,9 @@ spring:
       enabled: true
       max-file-size: 5MB
       max-request-size: 6MB
-
+firebase:
+  enabled: false
+  project-id: nexbank247
 
   security:
     jwt-secret: ${APP_JWT_SECRET}
