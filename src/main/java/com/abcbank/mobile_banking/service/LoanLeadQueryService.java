@@ -70,6 +70,11 @@ public class LoanLeadQueryService {
                 security_value,
                 total_income,
                 total_exp,
+                inst_amt,
+                roi,
+                exp_dt,
+                yrs_srv,
+                occ,
                 eligibility,
                 req_status,
                 created_on,
@@ -113,6 +118,11 @@ public class LoanLeadQueryService {
                     security_value,
                     total_income,
                     total_exp,
+                    inst_amt,
+                    roi,
+                    exp_dt,
+                    yrs_srv,
+                    occ,
                     eligibility,
                     req_status,
                     created_on,
@@ -338,9 +348,14 @@ public class LoanLeadQueryService {
                 security_value,
                 total_income,
                 total_exp,
+                inst_amt,
+                roi,
+                exp_dt,
+                yrs_srv,
+                occ,
                 created_by
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING
                 id AS request_id,
                 customer_no,
@@ -352,6 +367,11 @@ public class LoanLeadQueryService {
                 security_value,
                 total_income,
                 total_exp,
+                inst_amt,
+                roi,
+                exp_dt,
+                yrs_srv,
+                occ,
                 req_status,
                 created_on
             """,
@@ -367,6 +387,13 @@ public class LoanLeadQueryService {
             request.securityValue(),
             request.totalIncome(),
             request.householdExpense(),
+            request.installmentAmount(),
+            request.rateOfInterest(),
+            request.expiryDate(),
+            request.yearsOfService(),
+            request.occupation() == null
+                    ? null
+                    : request.occupation().trim(),
             createdBy
         );
 

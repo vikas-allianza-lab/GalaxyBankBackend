@@ -113,7 +113,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -169,7 +170,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -226,7 +228,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -283,7 +286,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -340,7 +344,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -397,7 +402,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -454,7 +460,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -511,7 +518,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -568,7 +576,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -625,7 +634,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -682,7 +692,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -739,7 +750,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -796,7 +808,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -853,7 +866,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -910,7 +924,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -967,7 +982,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -1024,7 +1040,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -1080,7 +1097,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -1136,7 +1154,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -1192,7 +1211,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -1248,7 +1268,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -1304,7 +1325,8 @@
         },
         "security": [
           {
-            "HubApiKey": []
+            "HubApiKey": [],
+            "CBSBearer": []
           }
         ],
         "parameters": [
@@ -3459,7 +3481,14 @@
       "HubApiKey": {
         "type": "apiKey",
         "in": "header",
-        "name": "X-CBS-HUB-KEY"
+        "name": "X-CBS-HUB-KEY",
+        "description": "CBS Hub application secret key"
+      },
+      "CBSBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "MintCore token returned by Login. Paste token only; Swagger adds Bearer."
       }
     },
     "security": [

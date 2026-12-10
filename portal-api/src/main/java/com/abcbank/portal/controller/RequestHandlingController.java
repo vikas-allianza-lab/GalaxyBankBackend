@@ -231,9 +231,28 @@ public class RequestHandlingController {
         List<Object> args = new ArrayList<>(List.of(id));
         String scope = "";
         if (!who.admin()) { scope = " and t.branch_code = ? and t.created_on::date = current_date"; args.add(who.branch()); }
-        List<Map<String, Object>> rows = db.queryForList(
-                "select t.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from " + m.qualified() + " t "
-                        + String.format(NAME_JOIN, "t") + " where t.id = ?" + scope, args.toArray());
+        String detailSql;
+        if ("fresh-loan-application".equals(m.key())) {
+            // MB001001 stores customer identity/contact information; MB002003 is the
+            // account master that stores account_no/account_status. Both are joined
+            // to the loan request through customer_no.
+            detailSql = "select t.*, u.full_name as _customer_name, u.mobile as _customer_mobile, "
+                    + "a.account_no as _account_no, a.account_status as _account_status, "
+                    + "coalesce(ab.branch_name, a.branch_code, u.branch, t.branch_code) as _account_branch "
+                    + "from " + m.qualified() + " t "
+                    + "left join (select distinct on (customer_no) customer_no, full_name, mobile, branch "
+                    + "from public.\"MB001001\" where customer_no is not null order by customer_no, user_id desc) u "
+                    + "on u.customer_no = t.customer_no "
+                    + "left join lateral (select account_no, account_status, branch_code "
+                    + "from public.\"MB002003\" where customer_no = t.customer_no "
+                    + "order by account_no limit 1) a on true "
+                    + "left join public.\"MB002002\" ab on ab.branch_code = a.branch_code "
+                    + "where t.id = ?" + scope;
+        } else {
+            detailSql = "select t.*, u.full_name as _customer_name, u.mobile as _customer_mobile, b.branch_name as _branch_name from " + m.qualified() + " t "
+                    + String.format(NAME_JOIN, "t") + " where t.id = ?" + scope;
+        }
+        List<Map<String, Object>> rows = db.queryForList(detailSql, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Request not found.");
         return record(m, cols, rows.get(0), who, false);
     }
@@ -741,6 +760,11 @@ public class RequestHandlingController {
 
     // ------------------------------------------------------------------ response shape
 
+    private static void putIfPresent(Map<String, String> fields, String key, Object value) {
+        String formatted = str(value);
+        if (formatted != null) fields.put(key, formatted);
+    }
+
     private Map<String, Object> record(Module m, Set<String> cols, Map<String, Object> row, Who who, boolean mask) {
         Map<String, String> fields = new LinkedHashMap<>();
         for (Field f : m.fields()) {
@@ -764,6 +788,28 @@ public class RequestHandlingController {
         if ("rtgs-neft-imps".equals(m.key())) {
             String customerMobile = str(row.get("_customer_mobile"));
             if (customerMobile != null) fields.put("mobile", customerMobile);
+        }
+        if ("fresh-loan-application".equals(m.key())) {
+            putIfPresent(fields, "accountNo", row.get("_account_no"));
+            putIfPresent(fields, "accountNumber", row.get("_account_no"));
+            putIfPresent(fields, "account_no", row.get("_account_no"));
+            putIfPresent(fields, "accountStatus", row.get("_account_status"));
+            putIfPresent(fields, "account_status", row.get("_account_status"));
+            putIfPresent(fields, "accountBranch", row.get("_account_branch"));
+            // Additional fields stored directly on MB004010 (Fresh Loan Application).
+            putIfPresent(fields, "installmentAmount", row.get("inst_amt"));
+            putIfPresent(fields, "instAmt", row.get("inst_amt"));
+            putIfPresent(fields, "inst_amt", row.get("inst_amt"));
+            putIfPresent(fields, "rateOfInterest", row.get("roi"));
+            putIfPresent(fields, "roi", row.get("roi"));
+            putIfPresent(fields, "expiryDate", row.get("exp_dt"));
+            putIfPresent(fields, "expDt", row.get("exp_dt"));
+            putIfPresent(fields, "exp_dt", row.get("exp_dt"));
+            putIfPresent(fields, "occupation", row.get("occ"));
+            putIfPresent(fields, "occ", row.get("occ"));
+            putIfPresent(fields, "yearsOfService", row.get("yrs_srv"));
+            putIfPresent(fields, "yrsSrv", row.get("yrs_srv"));
+            putIfPresent(fields, "yrs_srv", row.get("yrs_srv"));
         }
         String customerNo = str(row.get("customer_no"));
         if (customerNo != null) fields.putIfAbsent("customerNo", customerNo);
