@@ -47,14 +47,14 @@ public class MintCoreAdapter implements CbsProviderAdapter {
     }
 
     @Override
-    public JsonNode execute(String operation, JsonNode request) {
+    public JsonNode execute(String operation, String authorization, JsonNode request) {
         String path = UPSTREAM_PATHS.get(operation);
         if (path == null) {
             throw new CbsHubException("CBS_OPERATION_UNSUPPORTED",
                     "The requested CBS operation is not implemented by the selected provider.",
                     HttpStatus.NOT_IMPLEMENTED);
         }
-        return proxy.call(path, request);
+        return proxy.call(path, authorization, request);
     }
 
     @Override

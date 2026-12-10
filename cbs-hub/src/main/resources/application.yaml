@@ -34,7 +34,7 @@ cbs:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
-    url: /pcbl-openapi.json
+    url: /v3/api-docs
     disable-swagger-default-url: true
   api-docs:
     enabled: true

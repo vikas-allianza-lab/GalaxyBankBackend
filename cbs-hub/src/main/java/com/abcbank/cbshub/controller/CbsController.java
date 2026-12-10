@@ -2,6 +2,7 @@ package com.abcbank.cbshub.controller;
 
 import com.abcbank.cbshub.service.CbsIntegrationService;
 import com.fasterxml.jackson.databind.JsonNode;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.web.bind.annotation.*;
 
 /** Single provider-neutral controller. Keep routes and contracts stable across CBS providers. */
@@ -25,137 +26,159 @@ public class CbsController {
 
     @PostMapping("/GetCustomerDetail")
     public JsonNode getCustomerDetail(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
+                                      @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
                                       @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetCustomerDetail", body);
+        return execute(bankCode, "GetCustomerDetail", authorization, body);
     }
 
     @PostMapping("/GetAccountDetail")
     public JsonNode getAccountDetail(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                     @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetAccountDetail", body);
+                                     @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetAccountDetail", authorization, body);
     }
 
     @PostMapping("/GetCustomerSignature")
     public JsonNode getCustomerSignature(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                         @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetCustomerSignature", body);
+                                         @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetCustomerSignature", authorization, body);
     }
 
     @PostMapping("/ChequeStatus")
     public JsonNode chequeStatus(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                 @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "ChequeStatus", body);
+                                 @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "ChequeStatus", authorization, body);
     }
 
     @PostMapping("/GetCTSInwardValidation")
     public JsonNode getCtsInwardValidation(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                           @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetCTSInwardValidation", body);
+                                           @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetCTSInwardValidation", authorization, body);
     }
 
     @PostMapping("/FundTransfer")
     public JsonNode fundTransfer(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                 @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "FundTransfer", body);
+                                 @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "FundTransfer", authorization, body);
     }
 
     @PostMapping("/GetCharges")
     public JsonNode getCharges(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                               @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetCharges", body);
+                               @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetCharges", authorization, body);
     }
 
     @PostMapping("/CTSReturnCharges")
     public JsonNode ctsReturnCharges(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                     @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "CTSReturnCharges", body);
+                                     @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "CTSReturnCharges", authorization, body);
     }
 
     @PostMapping("/GetTransactionDetails")
     public JsonNode getTransactionDetails(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                          @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetTransactionDetails", body);
+                                          @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetTransactionDetails", authorization, body);
     }
 
     @PostMapping("/ChequeBookEnquiry")
     public JsonNode chequeBookEnquiry(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
+                                      @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
                                       @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "ChequeBookEnquiry", body);
+        return execute(bankCode, "ChequeBookEnquiry", authorization, body);
     }
 
     @PostMapping("/ChequeBookRequest")
     public JsonNode chequeBookRequest(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
+                                      @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
                                       @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "ChequeBookRequest", body);
+        return execute(bankCode, "ChequeBookRequest", authorization, body);
     }
 
     @PostMapping("/ChequeBookPrinting")
     public JsonNode chequeBookPrinting(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                       @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "ChequeBookPrinting", body);
+                                       @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "ChequeBookPrinting", authorization, body);
     }
 
     @PostMapping("/AddRTGSOutward")
     public JsonNode addRtgsOutward(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                   @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "AddRTGSOutward", body);
+                                   @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "AddRTGSOutward", authorization, body);
     }
 
     @PostMapping("/GetOutward")
     public JsonNode getOutward(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                               @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetOutward", body);
+                               @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetOutward", authorization, body);
     }
 
     @PostMapping("/GetBalanceEnquiry")
     public JsonNode getBalanceEnquiry(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
+                                      @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
                                       @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetBalanceEnquiry", body);
+        return execute(bankCode, "GetBalanceEnquiry", authorization, body);
     }
 
     @PostMapping("/CTS_Upload_Cheque")
     public JsonNode ctsUploadCheque(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                    @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "CTS_Upload_Cheque", body);
+                                    @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "CTS_Upload_Cheque", authorization, body);
     }
 
     @PostMapping("/GetMiniStatement")
     public JsonNode getMiniStatement(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                     @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetMiniStatement", body);
+                                     @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetMiniStatement", authorization, body);
     }
 
     @PostMapping({"/AddPpsDetails/AddPpsDetails", "/AddPpsDetails"})
     public JsonNode addPpsDetails(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                  @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "AddPpsDetails", body);
+                                  @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "AddPpsDetails", authorization, body);
     }
 
     @PostMapping({"/GetChequeBooks/GetChequeBooks", "/GetChequeBooks"})
     public JsonNode getChequeBooks(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                   @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetChequeBooks", body);
+                                   @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetChequeBooks", authorization, body);
     }
 
     @PostMapping({"/GetChequeBookPO/GetChequeBookPO", "/GetChequeBookPO"})
     public JsonNode getChequeBookPo(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                    @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "GetChequeBookPO", body);
+                                    @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "GetChequeBookPO", authorization, body);
     }
 
     @PostMapping({"/UpdatePendingChequeBookCBS/UpdatePendingChequeBookCBS", "/UpdatePendingChequeBookCBS"})
     public JsonNode updatePendingChequeBookCbs(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                               @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "UpdatePendingChequeBookCBS", body);
+                                               @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "UpdatePendingChequeBookCBS", authorization, body);
     }
 
     @PostMapping({"/NR_AddOutwardUTRtoCBS/NR_AddOutwardUTRtoCBS", "/NR_AddOutwardUTRtoCBS"})
     public JsonNode nrAddOutwardUtrToCbs(@RequestHeader(name = "X-Tenant-Code", required = false) String bankCode,
-                                         @RequestBody(required = false) JsonNode body) {
-        return execute(bankCode, "NR_AddOutwardUTRtoCBS", body);
+                                         @Parameter(hidden = true) @RequestHeader(name = "Authorization") String authorization,
+                                      @RequestBody(required = false) JsonNode body) {
+        return execute(bankCode, "NR_AddOutwardUTRtoCBS", authorization, body);
     }
 
-    private JsonNode execute(String bankCode, String operation, JsonNode body) {
-        return cbsService.execute(bankCode, operation, body);
+    private JsonNode execute(String bankCode, String operation, String authorization, JsonNode body) {
+        return cbsService.execute(bankCode, operation, authorization, body);
     }
 }
