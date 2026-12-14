@@ -46,3 +46,6 @@ target/
 .env
 .env.*
 !.env.example
+
+# Generated customer documents
+payment-documents/

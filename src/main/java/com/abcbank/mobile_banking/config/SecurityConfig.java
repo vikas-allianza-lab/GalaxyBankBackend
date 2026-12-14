@@ -115,6 +115,7 @@ public class SecurityConfig {
     }
 
     @Bean
+    @org.springframework.context.annotation.Primary
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(12);
     }

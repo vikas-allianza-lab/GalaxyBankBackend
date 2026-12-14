@@ -22,7 +22,8 @@ public class Themecontroller {
         this.jdbc = jdbc;
     }
 
-    @GetMapping
+    // Same URL as the portal theme list; this one answers when bank_code is sent.
+    @GetMapping(params = "bank_code")
     public ResponseEntity<?> getTheme(
             @RequestParam("bank_code") String bankCode) {
 

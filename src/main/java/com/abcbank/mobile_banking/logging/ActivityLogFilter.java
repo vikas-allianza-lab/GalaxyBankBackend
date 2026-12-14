@@ -69,7 +69,7 @@ public class ActivityLogFilter extends OncePerRequestFilter {
             long ms = (System.nanoTime() - start) / 1_000_000;
 
             String line = "requestId=" + requestId
-                    + " src=" + SOURCE
+                    + " src=" + (com.abcbank.portal.config.PortalPaths.isPortal(request) ? "PORTAL" : SOURCE)
                     + " user=" + clean(attr(request, USER_ATTR), 80)
                     + " role=" + clean(attr(request, ROLE_ATTR), 80)
                     + " ip=" + clean(clientIp(request), 60)

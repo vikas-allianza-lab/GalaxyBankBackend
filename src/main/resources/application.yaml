@@ -11,30 +11,40 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      # One pool is now shared by the mobile and portal APIs.
+      maximum-pool-size: ${DB_POOL_SIZE:15}
+      minimum-idle: 2
+      keepalive-time: 30000
+      max-lifetime: 600000
+      connection-timeout: 10000
 
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: none
     open-in-view: false
     show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
   mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    host: ${SMTP_HOST:${MAIL_HOST:smtp.gmail.com}}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:${MAIL_USERNAME:}}
+    password: ${SMTP_PASSWORD:${MAIL_PASSWORD:}}
     properties:
       mail:
         smtp:
-          auth: true
+          auth: ${SMTP_AUTH:true}
           starttls:
-            enable: true
+            enable: ${SMTP_STARTTLS:true}
 
   servlet:
     multipart:
       enabled: true
-      max-file-size: 5MB
-      max-request-size: 6MB
+      max-file-size: 10MB
+      max-request-size: 12MB
 
 
   security:
@@ -64,3 +74,26 @@ app:
 
 server:
   port: 8080
+
+portal:
+  jwt:
+    secret: ${PORTAL_JWT_SECRET:${APP_JWT_SECRET}}
+    ttl-minutes: ${PORTAL_JWT_TTL_MINUTES:30}
+    refresh-ttl-hours: ${PORTAL_REFRESH_TOKEN_TTL_HOURS:8}
+  otp:
+    value: ${PORTAL_LOGIN_OTP:}
+    ttl-minutes: ${PORTAL_OTP_TTL_MINUTES:5}
+    brand: ${PORTAL_OTP_BRAND:ABC Bank Control Panel}
+  requests:
+    max-amount: ${PORTAL_REQUEST_MAX_AMOUNT:100000000}
+    staff-can-authorise: ${PORTAL_STAFF_CAN_AUTHORISE:true}
+    writes-per-minute: ${PORTAL_WRITES_PER_MINUTE:60}
+  payment-documents:
+    directory: ${PAYMENT_DOCUMENTS_DIRECTORY:./payment-documents}
+    bank-name: ${PAYMENT_DOCUMENT_BANK_NAME:Demo National Bank}
+  auth:
+    max-failed-attempts: ${PORTAL_MAX_FAILED_ATTEMPTS:5}
+
+registration:
+  token:
+    ttl-seconds: ${REGISTRATION_TOKEN_TTL_SECONDS:300}
