@@ -40,6 +40,7 @@ public class ServiceRequestService {
         SELECT
             'REMITTANCE' AS request_type,
             'REMITTANCE-' || id AS request_id,
+            reference_no,
             customer_no,
             req_status AS status,
             CONCAT(pay_mode, ' transfer to ', ben_name) AS summary,
@@ -52,6 +53,7 @@ public class ServiceRequestService {
         SELECT
             'CHEQUE_BOOK',
             'CHEQUE_BOOK-' || id,
+            reference_no,
             customer_no,
             req_status,
            CONCAT('Cheque book - ', COALESCE(noof_leaves::text, '25'), ' leaves'),
@@ -64,6 +66,7 @@ public class ServiceRequestService {
         SELECT
             'STOP_PAYMENT',
             'STOP_PAYMENT-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('Stop payment - cheque ', cheque_no),
@@ -76,6 +79,7 @@ public class ServiceRequestService {
         SELECT
             'FD_OPENING',
             'FD_OPENING-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('FD opening - ', scheme_name),
@@ -88,6 +92,7 @@ public class ServiceRequestService {
         SELECT
             'RD_OPENING',
             'RD_OPENING-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('RD opening - ', scheme_name),
@@ -100,6 +105,7 @@ public class ServiceRequestService {
         SELECT
             'EMI_PAYMENT',
             'EMI_PAYMENT-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('EMI payment - ', loan_ac_name),
@@ -112,6 +118,7 @@ public class ServiceRequestService {
         SELECT
             'FD_CLOSING',
             'FD_CLOSING-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('FD closing - ', fd_acid),
@@ -124,6 +131,7 @@ public class ServiceRequestService {
         SELECT
             'STANDING_INSTRUCTION',
             'STANDING_INSTRUCTION-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('Standing instruction - ', frequency),
@@ -136,6 +144,7 @@ public class ServiceRequestService {
         SELECT
             'LOCKER',
             'LOCKER-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('Locker application - ', locker_type),
@@ -148,6 +157,7 @@ public class ServiceRequestService {
         SELECT
             'LOAN_APPLICATION',
             'LOAN_APPLICATION-' || id,
+            reference_no,
             customer_no,
             req_status,
             CONCAT('Loan application - ', product_code),
@@ -216,6 +226,7 @@ public class ServiceRequestService {
         String listSql = """
             SELECT
                 request_id,
+                reference_no,
                 request_type,
                 status,
                 summary,
@@ -236,6 +247,7 @@ public class ServiceRequestService {
 
                     return new ServiceRequestItemResponse(
                             rs.getString("request_id"),
+                            rs.getString("reference_no"),
                             rs.getString("request_type"),
                             rs.getString("status"),
                             rs.getString("summary"),

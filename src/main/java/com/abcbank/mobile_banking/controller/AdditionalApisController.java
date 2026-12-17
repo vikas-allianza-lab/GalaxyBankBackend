@@ -130,7 +130,7 @@ public class AdditionalApisController {
     public ResponseEntity<List<Map<String, Object>>> transferHistory(Authentication authentication) {
         String customerNo = principal(authentication);
         List<Map<String, Object>> rows = jdbc.queryForList("""
-            SELECT id, customer_no, account_no, pay_mode,
+            SELECT id, reference_no, customer_no, account_no, pay_mode,
                    ben_name, ben_account, ben_bank, ben_ifsc,
                    amount, remarks, req_status::text AS req_status,
                    is_sys, created_on, verified_on
@@ -167,7 +167,7 @@ public class AdditionalApisController {
     public ResponseEntity<List<Map<String, Object>>> depositRequestList(Authentication authentication) {
         String customerNo = principal(authentication);
         List<Map<String, Object>> rows = jdbc.queryForList("""
-            SELECT id AS deposit_id, 'FD' AS deposit_type, customer_no,
+            SELECT id AS deposit_id, reference_no, 'FD' AS deposit_type, customer_no,
                    account_no AS debit_account_no, req_status::text AS req_status,
                    prod_code, prod_name, scheme_code, scheme_name,
                    asof_date AS deposit_date, deposit_amount, int_rate,
@@ -175,7 +175,7 @@ public class AdditionalApisController {
                    auto_renewal, created_on
             FROM public."MB004004" WHERE customer_no = ?
             UNION ALL
-            SELECT id AS deposit_id, 'RD' AS deposit_type, customer_no,
+            SELECT id AS deposit_id, reference_no, 'RD' AS deposit_type, customer_no,
                    account_no AS debit_account_no, req_status::text AS req_status,
                    prod_code, prod_name, scheme_code, scheme_name,
                    asof_date AS deposit_date, deposit_amount, int_rate,

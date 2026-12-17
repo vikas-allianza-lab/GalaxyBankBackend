@@ -187,8 +187,14 @@ public class FundTransferService {
         Integer requestSource = saved.getIsSys();
 
         // 8. Return response
+        // reference_no is filled by the DB trigger, so read it back
+        String referenceNo = jdbc.queryForObject(
+                "SELECT reference_no FROM public.\"MB004001\" WHERE id = ?",
+                String.class, saved.getId());
+
         return new FundTransferResponse(
                 saved.getId(),
+                referenceNo,
                 saved.getReqStatus(),
                 mode,
                 request.amount(),
@@ -353,6 +359,9 @@ public class FundTransferService {
                 "success", true,
                 "message", "Transfer request confirmed successfully.",
                 "requestId", requestId,
+                "referenceNo", jdbc.queryForObject(
+                        "SELECT reference_no FROM public.\"MB004001\" WHERE id = ?",
+                        String.class, requestId),
                 "status", "PENDING",
                 "confirmed", true
         );

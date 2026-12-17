@@ -6,6 +6,7 @@ import java.time.Instant;
 
 public record FundTransferResponse(
         Long requestId,
+        String referenceNo,
         String status,
         String paymentMode,
         BigDecimal amount,

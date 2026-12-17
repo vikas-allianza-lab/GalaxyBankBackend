@@ -113,6 +113,7 @@ public class NomineeRepository {
         return jdbc.queryForList("""
             SELECT
                 id,
+                reference_no AS "referenceNo",
                 branch_code AS "branchCode",
                 customer_no AS "customerNo",
                 account_no AS "accountNo",
@@ -141,6 +142,7 @@ public class NomineeRepository {
         List<Map<String, Object>> rows = jdbc.queryForList("""
             SELECT
                 id,
+                reference_no AS "referenceNo",
                 branch_code AS "branchCode",
                 customer_no AS "customerNo",
                 account_no AS "accountNo",

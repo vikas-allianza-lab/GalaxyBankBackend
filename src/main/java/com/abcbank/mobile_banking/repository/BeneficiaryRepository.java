@@ -80,6 +80,7 @@ public class BeneficiaryRepository {
     private final RowMapper<BeneficiaryResponse> beneficiaryRowMapper =
             (ResultSet rs, int rowNum) -> new BeneficiaryResponse(
                     rs.getLong("id"),
+                    rs.getString("reference_no"),
                     rs.getString("beneficiary_name"),
                     rs.getString("beneficiary_account"),
                     rs.getString("beneficiary_bank"),
@@ -142,6 +143,7 @@ public class BeneficiaryRepository {
     private static final String BENEFICIARY_SELECT = """
         SELECT
             id,
+            reference_no,
             beneficiary_name,
             beneficiary_account_no AS beneficiary_account,
             beneficiary_bank_name AS beneficiary_bank,

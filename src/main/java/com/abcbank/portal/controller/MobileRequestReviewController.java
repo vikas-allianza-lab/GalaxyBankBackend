@@ -96,6 +96,7 @@ public class MobileRequestReviewController {
                 return db.queryForList(
                     "select " +
                     "t.id, " +
+                    "t.reference_no \"referenceNo\", " +
                     "coalesce(u.full_name, t.customer_no) customer, " +
                     "t.account_no account, " +
                     "t.nominee_name nominee, " +
@@ -181,6 +182,7 @@ public class MobileRequestReviewController {
                 return db.queryForList(
                     "select " +
                     "t.id, " +
+                    "t.reference_no \"referenceNo\", " +
                     "coalesce(u.full_name, t.customer_no) customer, " +
                     "t.account_no account, " +
                     "t.cheque_no chequeNo, " +

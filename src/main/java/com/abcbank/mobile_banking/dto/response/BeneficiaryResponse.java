@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 
 public record BeneficiaryResponse(
         Long id,
+        String referenceNo,
         String beneficiaryName,
         String beneficiaryAccount,
         String beneficiaryBank,

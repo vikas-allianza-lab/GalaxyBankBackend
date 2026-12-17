@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 public record StopPaymentResponse(
 
     Long id,
+    String referenceNo,
     String reqStatus,
     String accountNo,
     String chequeNo,

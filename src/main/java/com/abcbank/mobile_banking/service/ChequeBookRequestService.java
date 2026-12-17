@@ -170,6 +170,7 @@ public class ChequeBookRequestService {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING
                 id,
+                reference_no,
                 req_status,
                 account_no,
                 no_of_leaves,
@@ -179,6 +180,7 @@ public class ChequeBookRequestService {
 
                 (rs, rowNum) -> new ChequeBookResponse(
                         rs.getLong("id"),
+                        rs.getString("reference_no"),
                         rs.getString("req_status"),
                         rs.getString("account_no"),
                         rs.getInt("no_of_leaves"),

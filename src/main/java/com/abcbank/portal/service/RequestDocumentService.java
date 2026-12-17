@@ -83,7 +83,8 @@ public class RequestDocumentService {
         if (customerMobile.isBlank()) customerMobile = val(row, "mobile");
 
         String today = LocalDate.now(IST).format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH));
-        String txn = String.format("%s-%06d", spec.prefix(), id);
+        String txn = val(row, "reference_no").isBlank()
+                ? String.format("%s-%06d", spec.prefix(), id) : val(row, "reference_no");
         Map<String, String> ctx = new HashMap<>();
         ctx.put("transactionDate", today); ctx.put("officeTransactionDate", today);
         ctx.put("bankName", bankName); ctx.put("branchName", branch);

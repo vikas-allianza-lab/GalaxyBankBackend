@@ -6,6 +6,7 @@ import java.time.LocalDate;
 public record DepositResponse(
         String message,
         Long requestId,
+        String referenceNo,
         String depositType,
         String schemeCode,
         BigDecimal depositAmount,

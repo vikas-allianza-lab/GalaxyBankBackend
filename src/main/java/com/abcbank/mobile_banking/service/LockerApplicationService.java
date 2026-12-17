@@ -107,6 +107,7 @@ public class LockerApplicationService {
                     "Locker application submitted successfully");
 
             response.put("applicationId", applicationId);
+            response.put("referenceNo", repository.findReferenceNo(applicationId));
             response.put("customerNo", customerNo);
             response.put("accountNo", request.accountNo());
             response.put("operationYears", request.operationYears());

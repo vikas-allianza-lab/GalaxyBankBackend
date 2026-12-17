@@ -152,6 +152,7 @@ public class PositivePayRepository {
             )
             RETURNING
                 id,
+                reference_no,
                 cheque_no,
                 cheque_date,
                 cheque_amount,
@@ -162,6 +163,7 @@ public class PositivePayRepository {
             """,
             (rs, rowNum) -> new InsertedRequest(
                 rs.getLong("id"),
+                rs.getString("reference_no"),
                 rs.getString("cheque_no"),
                 rs.getObject("cheque_date", LocalDate.class),
                 rs.getBigDecimal("cheque_amount"),
@@ -186,6 +188,7 @@ public class PositivePayRepository {
 
     public record InsertedRequest(
         Long id,
+        String referenceNo,
         String chequeNo,
         LocalDate chequeDate,
         BigDecimal chequeAmount,

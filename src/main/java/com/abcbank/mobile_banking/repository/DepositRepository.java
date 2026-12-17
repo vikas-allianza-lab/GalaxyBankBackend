@@ -358,4 +358,19 @@ public class DepositRepository {
 
         return rows.stream().findFirst();
     }
+
+    // Reference number of an FD/RD opening request (MB004004 / MB004005)
+    public String findOpeningReferenceNo(String depositType, Long id) {
+        String table = "FD".equalsIgnoreCase(depositType) ? "MB004004" : "MB004005";
+        return jdbc.queryForObject(
+                "SELECT reference_no FROM public.\"" + table + "\" WHERE id = ?",
+                String.class, id);
+    }
+
+    // Reference number of an FD/RD closure request (MB004007)
+    public String findClosureReferenceNo(Long id) {
+        return jdbc.queryForObject(
+                "SELECT reference_no FROM public.\"MB004007\" WHERE id = ?",
+                String.class, id);
+    }
 }

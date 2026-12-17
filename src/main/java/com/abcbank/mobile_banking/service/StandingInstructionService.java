@@ -151,6 +151,7 @@ public class StandingInstructionService {
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Standing instruction request submitted successfully");
         response.put("requestId", requestId);
+        response.put("referenceNo", repository.findReferenceNo(requestId));
         response.put("debitAccountId", request.debitAccountId());
         response.put("creditAccountId", request.creditAccountId());
         response.put("amount", request.amount());
@@ -190,6 +191,7 @@ public class StandingInstructionService {
         return Map.of(
                 "message", "Standing instruction cancelled successfully",
                 "requestId", id,
+                "referenceNo", repository.findReferenceNo(id),
                 "status", "CANCELLED");
     }
 

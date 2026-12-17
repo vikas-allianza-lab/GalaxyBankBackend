@@ -255,6 +255,7 @@ public class CustomerMeService {
                    n.date_of_birth AS "dateOfBirth",
                    n.mobile_no AS "mobileNumber",
                    n.address,
+                   n.reference_no AS "referenceNo",
                    n.allocation_percentage AS "allocationPercentage",
                    n.is_minor AS "isMinor",
                    n.guardian_name AS "guardianName",
@@ -277,6 +278,7 @@ public class CustomerMeService {
                    account_no AS "linkedDebitAccountNumber",
                    prod_code AS "productCode",
                    prod_name AS "productName",
+                   reference_no AS "referenceNo",
                    scheme_code AS "schemeCode",
                    scheme_name AS "schemeName",
                    asof_date AS "depositDate",
@@ -303,6 +305,7 @@ public class CustomerMeService {
                    account_no AS "linkedDebitAccountNumber",
                    prod_code AS "productCode",
                    prod_name AS "productName",
+                   reference_no AS "referenceNo",
                    scheme_code AS "schemeCode",
                    scheme_name AS "schemeName",
                    asof_date AS "depositDate",
@@ -340,6 +343,7 @@ public class CustomerMeService {
 
         List<Map<String, Object>> loans = jdbc.queryForList("""
             SELECT DISTINCT ON (loan_account_no)
+                   reference_no AS "referenceNo",
                    loan_account_no AS "loanAccountNumber",
                    loan_ac_status AS "loanAccountStatus",
                    loan_ac_name AS "loanAccountName",

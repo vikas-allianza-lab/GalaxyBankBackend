@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 public record PositivePayResponse(
 
     Long id,
+    String referenceNo,
 
     String customerNo,
 

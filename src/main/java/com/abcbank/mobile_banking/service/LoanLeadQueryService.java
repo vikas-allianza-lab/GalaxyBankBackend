@@ -59,6 +59,7 @@ public class LoanLeadQueryService {
         List<Map<String, Object>> applications = jdbc.queryForList("""
             SELECT
                 id AS request_id,
+                reference_no,
                 customer_no,
                 branch_code,
                 mobile,
@@ -107,6 +108,7 @@ public class LoanLeadQueryService {
             Map<String, Object> application = jdbc.queryForMap("""
                 SELECT
                     id AS request_id,
+                    reference_no,
                     customer_no,
                     branch_code,
                     mobile,
@@ -358,6 +360,7 @@ public class LoanLeadQueryService {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING
                 id AS request_id,
+                reference_no,
                 customer_no,
                 branch_code,
                 product_code,
@@ -544,6 +547,7 @@ public class LoanLeadQueryService {
         List<Map<String, Object>> requests = jdbc.queryForList("""
             SELECT
                 id AS request_id,
+                reference_no,
                 loan_account_no,
                 emi_amount,
                 req_status,

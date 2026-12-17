@@ -369,6 +369,9 @@ public class LoanPaymentService {
         Map<String, Object> response = new LinkedHashMap<>();
 
         response.put("requestId", requestId);
+        response.put("referenceNo", jdbc.queryForObject(
+                "SELECT reference_no FROM public.\"MB004006\" WHERE id = ?",
+                String.class, requestId));
         response.put("customerNo", customerNo);
         response.put("debitAccountId", request.debitAccountId());
         response.put("loanAccountNo", request.loanAccountNo());
@@ -394,6 +397,7 @@ public class LoanPaymentService {
         String sql = """
                 SELECT
                     id AS "requestId",
+                    reference_no AS "referenceNo",
                     branch_code AS "branchCode",
                     customer_no AS "customerNo",
                     account_no AS "debitAccountId",
@@ -546,6 +550,9 @@ public class LoanPaymentService {
         Map<String, Object> response = new LinkedHashMap<>();
 
         response.put("requestId", requestId);
+        response.put("referenceNo", jdbc.queryForObject(
+                "SELECT reference_no FROM public.\"MB004010\" WHERE id = ?",
+                String.class, requestId));
         response.put("status", "CREATED");
         response.put("productType", request.productType());
         response.put("amount", request.amount());

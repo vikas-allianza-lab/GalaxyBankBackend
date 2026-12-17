@@ -77,6 +77,7 @@ public class Customer360Service {
         List<Map<String, Object>> deposits = jdbc.queryForList("""
             SELECT
                 'FD' AS deposit_type,
+                reference_no,
                 account_no AS linked_debit_account_no,
                 deposit_amount,
                 maturity_date,
@@ -91,6 +92,7 @@ public class Customer360Service {
 
             SELECT
                 'RD' AS deposit_type,
+                reference_no,
                 account_no AS linked_debit_account_no,
                 deposit_amount,
                 maturity_date,
@@ -127,6 +129,7 @@ public class Customer360Service {
         // 3. Latest EMI outstanding snapshot for each loan account
         List<Map<String, Object>> advances = jdbc.queryForList("""
             SELECT DISTINCT ON (loan_account_no)
+                reference_no,
                 loan_account_no,
                 total_outstanding,
                 int_outstanding,

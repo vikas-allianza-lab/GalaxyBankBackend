@@ -110,6 +110,7 @@ public class StopPaymentService {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             RETURNING
                 id,
+                reference_no,
                 req_status,
                 account_no,
                 cheque_no,
@@ -121,6 +122,7 @@ public class StopPaymentService {
             """,
             (rs, rowNum) -> new StopPaymentResponse(
                 rs.getLong("id"),
+                rs.getString("reference_no"),
                 rs.getString("req_status"),
                 rs.getString("account_no"),
                 rs.getString("cheque_no"),

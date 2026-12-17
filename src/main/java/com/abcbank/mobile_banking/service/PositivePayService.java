@@ -191,6 +191,7 @@ public class PositivePayService {
 
             return new PositivePayResponse(
                 inserted.id(),
+                inserted.referenceNo(),
                 customerNo,
                 request.accountNo(),
                 inserted.chequeNo(),

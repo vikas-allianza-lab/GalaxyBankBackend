@@ -198,6 +198,7 @@ public class DepositService {
         return new DepositResponse(
                 type + " opening request submitted successfully",
                 id,
+                repository.findOpeningReferenceNo(type, id),
                 type,
                 schemeCode,
                 amount,
@@ -402,6 +403,7 @@ public class DepositService {
                 "Deposit closure request submitted successfully");
 
         result.put("requestId", requestId);
+        result.put("referenceNo", repository.findClosureReferenceNo(requestId));
         result.put("depositType", type);
         result.put("depositAccountId", depositId);
         result.put("proceedsMode", mode);

@@ -52,7 +52,7 @@ public class PaymentDocumentService {
         values.put("transferMode",mode); values.put("formTitle",mode.isBlank()?"Payment Request Form":mode+" Request Form"); values.put("applicationSubject",mode.isBlank()?"Application for Remitting Funds":"Application for Remitting Funds through "+mode); values.put("beneficiaryName",val(r,"ben_name")); values.put("beneficiaryAccountNumber",val(r,"ben_account"));
         values.put("beneficiaryIfsc",val(r,"ben_ifsc")); values.put("beneficiaryBankName",val(r,"ben_bank")); values.put("beneficiaryBranchName",val(r,"ben_branch"));
         values.put("beneficiaryMobile",val(r,"ben_mobile").isBlank()?beneficiaryMobile(r):val(r,"ben_mobile")); values.put("amount",val(r,"amount")); values.put("customerName",customerName); values.put("mobileNumber",mobile);
-        values.put("transactionNumber",String.format("PAY-%06d",id)); values.put("officeTransactionDate",today); values.put("makerEmployeeNumber",maker); values.put("checkerEmployeeNumber",checker);
+        values.put("transactionNumber",val(r,"reference_no").isBlank()?String.format("PAY-%06d",id):val(r,"reference_no")); values.put("officeTransactionDate",today); values.put("makerEmployeeNumber",maker); values.put("checkerEmployeeNumber",checker);
         for(var e:values.entrySet()) template=template.replace("{{"+e.getKey()+"}}",escape(e.getValue()));
         Path file;
         try {

@@ -5,6 +5,7 @@ import java.time.Instant;
 
 public record ServiceRequestItemResponse(
         String requestId,
+        String referenceNo,
         String type,
         String status,
         String summary,

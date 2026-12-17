@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 
 public record ChequeBookResponse(
     Long id,
+    String referenceNo,
     String reqStatus,
     String accountNo,
     Integer noOfLeaves,
