@@ -36,8 +36,7 @@ build/
 # Application logs
 logs/*.log
 
-# KYC uploaded documents
-uploads/kyc/*
+
 
 # Build files
 target/
