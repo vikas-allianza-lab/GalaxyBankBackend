@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -24,7 +23,6 @@ import com.abcbank.mobile_banking.repository.KycRepository;
 public class KycService {
 
     private final KycRepository repository;
-    // ADDED - MB003001 NOTIFICATION
     private final RequestNotificationService notificationService;
 
     @Value("${app.kyc.storage-location:uploads/kyc}")
@@ -47,18 +45,20 @@ public class KycService {
             "SELFIE"
     );
 
-    public KycService(KycRepository repository,
+    public KycService(
+            KycRepository repository,
             RequestNotificationService notificationService) {
         this.repository = repository;
-        // ADDED - MB003001 NOTIFICATION
         this.notificationService = notificationService;
     }
 
-    private Map<String, Object> validateAccount(String customerNo, String accountNo) {
+    private Map<String, Object> validateAccount(
+            String customerNo, String accountNo) {
         try {
             return repository.findAccount(customerNo, accountNo);
         } catch (IllegalArgumentException ex) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, ex.getMessage());
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, ex.getMessage());
         }
     }
 
@@ -66,7 +66,8 @@ public class KycService {
         try {
             return repository.findCustomerUserId(customerNo);
         } catch (IllegalArgumentException ex) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, ex.getMessage());
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, ex.getMessage());
         }
     }
 
@@ -75,18 +76,17 @@ public class KycService {
         if (filename == null || !filename.contains(".")) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "File must have JPG, JPEG or PNG extension"
-            );
+                    "File must have JPG, JPEG or PNG extension");
         }
 
-        String extension = filename.substring(filename.lastIndexOf('.') + 1)
-                .toLowerCase(Locale.ROOT);
+        String extension = filename.substring(
+                filename.lastIndexOf('.') + 1
+        ).toLowerCase(Locale.ROOT);
 
         if (!Set.of("jpg", "jpeg", "png").contains(extension)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Only JPG, JPEG and PNG files are allowed"
-            );
+                    "Only JPG, JPEG and PNG files are allowed");
         }
 
         return extension;
@@ -112,15 +112,14 @@ public class KycService {
         if ("png".equals(extension) && !png) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "The uploaded file is not a valid PNG image"
-            );
+                    "The uploaded file is not a valid PNG image");
         }
 
-        if (("jpg".equals(extension) || "jpeg".equals(extension)) && !jpeg) {
+        if (("jpg".equals(extension) || "jpeg".equals(extension))
+                && !jpeg) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "The uploaded file is not a valid JPEG image"
-            );
+                    "The uploaded file is not a valid JPEG image");
         }
     }
 
@@ -136,8 +135,7 @@ public class KycService {
         if (documentType == null) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Document type is required"
-            );
+                    "Document type is required");
         }
 
         documentType = documentType.trim().toUpperCase(Locale.ROOT);
@@ -145,22 +143,20 @@ public class KycService {
         if (!ALLOWED_DOCUMENT_TYPES.contains(documentType)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid document type. Allowed: " + REQUIRED_DOCUMENT_TYPES
-            );
+                    "Invalid document type. Allowed: "
+                            + REQUIRED_DOCUMENT_TYPES);
         }
 
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Please select a file to upload"
-            );
+                    "Please select a file to upload");
         }
 
         if (file.getSize() > maxFileSize) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Maximum file size allowed is 5 MB"
-            );
+                    "Maximum file size allowed is 5 MB");
         }
 
         String originalFileName = file.getOriginalFilename();
@@ -168,8 +164,7 @@ public class KycService {
         if (originalFileName == null || originalFileName.isBlank()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Original file name is missing"
-            );
+                    "Original file name is missing");
         }
 
         String extension = getExtension(originalFileName);
@@ -181,8 +176,7 @@ public class KycService {
         } catch (IOException ex) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Unable to read uploaded file"
-            );
+                    "Unable to read uploaded file");
         }
 
         validateFileContent(bytes, extension);
@@ -191,14 +185,20 @@ public class KycService {
 
         String storedFileName = UUID.randomUUID() + "." + extension;
 
-        Path directory = Path.of(storageLocation).toAbsolutePath().normalize();
+        // Short relative path saved in PostgreSQL.
+        String relativePath = "uploads/kyc/" + storedFileName;
+
+        // Absolute path used only to physically save the file.
+        Path directory = Path.of(storageLocation)
+                .toAbsolutePath()
+                .normalize();
+
         Path target = directory.resolve(storedFileName).normalize();
 
         if (!target.startsWith(directory)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Invalid file path"
-            );
+                    "Invalid file path");
         }
 
         boolean fileStored = false;
@@ -208,6 +208,7 @@ public class KycService {
             Files.write(target, bytes);
             fileStored = true;
 
+            // Save the SHORT relative path in database.
             repository.saveDocument(
                     customerNo,
                     accountNo,
@@ -215,7 +216,7 @@ public class KycService {
                     documentType,
                     originalFileName,
                     storedFileName,
-                    target.toString(),
+                    relativePath,
                     extension,
                     file.getSize(),
                     userId
@@ -224,25 +225,26 @@ public class KycService {
             repository.ensureProgress(customerNo, accountNo);
 
             int uploadedCount = repository.countRequiredDocuments(
-                    customerNo, accountNo
-            );
+                    customerNo, accountNo);
 
-            boolean uploadCompleted = uploadedCount == REQUIRED_DOCUMENT_TYPES.size();
+            boolean uploadCompleted =
+                    uploadedCount == REQUIRED_DOCUMENT_TYPES.size();
 
             repository.updateUploadProgress(
                     customerNo,
                     accountNo,
-                    uploadCompleted
-            );
+                    uploadCompleted);
 
             Map<String, Object> response = new LinkedHashMap<>();
             response.put("success", true);
             response.put("message", "KYC document uploaded successfully");
             response.put("documentType", documentType);
             response.put("storedFileName", storedFileName);
+            response.put("filePath", relativePath);
             response.put("fileSize", file.getSize());
             response.put("uploadedDocuments", uploadedCount);
-            response.put("requiredDocuments", REQUIRED_DOCUMENT_TYPES.size());
+            response.put("requiredDocuments",
+                    REQUIRED_DOCUMENT_TYPES.size());
             response.put("uploadStepCompleted", uploadCompleted);
 
             return response;
@@ -250,16 +252,17 @@ public class KycService {
         } catch (IOException ex) {
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Unable to store KYC document"
-            );
+                    "Unable to store KYC document");
         } catch (RuntimeException ex) {
+
             if (fileStored) {
                 try {
                     Files.deleteIfExists(target);
                 } catch (IOException ignored) {
-                    // Database operation failed; file cleanup was attempted.
+                    // Cleanup attempted after database failure.
                 }
             }
+
             throw ex;
         }
     }
@@ -272,7 +275,8 @@ public class KycService {
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("success", true);
-        response.put("documents", repository.findDocuments(customerNo, accountNo));
+        response.put("documents",
+                repository.findDocuments(customerNo, accountNo));
 
         return response;
     }
@@ -286,18 +290,21 @@ public class KycService {
         repository.ensureProgress(customerNo, accountNo);
 
         int uploadedCount = repository.countRequiredDocuments(
-                customerNo, accountNo
-        );
+                customerNo, accountNo);
 
-        boolean completed = uploadedCount == REQUIRED_DOCUMENT_TYPES.size();
+        boolean completed =
+                uploadedCount == REQUIRED_DOCUMENT_TYPES.size();
 
-        repository.updateUploadProgress(customerNo, accountNo, completed);
+        repository.updateUploadProgress(
+                customerNo, accountNo, completed);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("success", true);
         response.put("uploadedDocuments", uploadedCount);
-        response.put("requiredDocuments", REQUIRED_DOCUMENT_TYPES.size());
-        response.put("progress", repository.findProgress(customerNo, accountNo));
+        response.put("requiredDocuments",
+                REQUIRED_DOCUMENT_TYPES.size());
+        response.put("progress",
+                repository.findProgress(customerNo, accountNo));
 
         return response;
     }
@@ -312,14 +319,13 @@ public class KycService {
         repository.ensureProgress(customerNo, accountNo);
 
         int uploadedCount = repository.countRequiredDocuments(
-                customerNo, accountNo
-        );
+                customerNo, accountNo);
 
         if (uploadedCount != REQUIRED_DOCUMENT_TYPES.size()) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Please upload all four required KYC documents before verifying details"
-            );
+                    "Please upload all four required KYC documents "
+                            + "before verifying details");
         }
 
         repository.updateUploadProgress(customerNo, accountNo, true);
@@ -329,8 +335,7 @@ public class KycService {
         if (updated == 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "KYC details cannot be verified in the current status"
-            );
+                    "KYC details cannot be verified in the current status");
         }
 
         Map<String, Object> response = new LinkedHashMap<>();
@@ -346,26 +351,31 @@ public class KycService {
             String customerNo,
             String accountNo) {
 
-        Map<String, Object> account = validateAccount(customerNo, accountNo);
+        Map<String, Object> account =
+                validateAccount(customerNo, accountNo);
 
         int updated = repository.submitKyc(customerNo, accountNo);
 
         if (updated == 0) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Complete document upload and details verification before submitting KYC"
-            );
+                    "Complete document upload and details verification "
+                            + "before submitting KYC");
         }
 
-        // ADDED - MB003001 NOTIFICATION: KYC submission accepted for review.
         notificationService.createRequestNotification(
-                customerNo, String.valueOf(account.get("branch_code")),
-                "KYC documents for account " + accountNo + " submitted for review.",
-                "SERVICE_REQUEST", "KYC", accountNo);
+                customerNo,
+                String.valueOf(account.get("branch_code")),
+                "KYC documents for account " + accountNo
+                        + " submitted for review.",
+                "SERVICE_REQUEST",
+                "KYC",
+                accountNo);
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("success", true);
-        response.put("message", "KYC submitted successfully for review");
+        response.put("message",
+                "KYC submitted successfully for review");
         response.put("kycStatus", "PENDING_REVIEW");
         response.put("currentStep", 3);
 
