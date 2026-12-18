@@ -69,7 +69,7 @@ app:
       otp-variable: ${MSG91_OTP_VARIABLE:VAR1}
 
   kyc:
-    storage-location: uploads/kyc
+    storage-location: ${KYC_STORAGE_LOCATION:uploads/kyc}
     max-file-size-bytes: 5242880
 
 server:

@@ -1,11 +1,21 @@
 package com.abcbank.portal.controller;
 
 import java.util.ArrayList;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +35,9 @@ public class MobileRequestReviewController {
 
     private final JdbcTemplate db;
     private final RequestCustomerNotificationService customerNotifications;
+
+    @Value("${app.kyc.storage-location:uploads/kyc}")
+    private String kycStorageLocation;
 
     public MobileRequestReviewController(JdbcTemplate db,
                                          RequestCustomerNotificationService customerNotifications) {
@@ -219,6 +232,73 @@ public class MobileRequestReviewController {
     }
 
     // =========================================================
+    // SECURE KYC IMAGE RETRIEVAL
+    // GET /mobile-requests/kyc/documents/{fileName}
+    // =========================================================
+
+    @GetMapping("/kyc/documents/{fileName}")
+    public ResponseEntity<Resource> getKycDocument(
+        @PathVariable String fileName,
+        Authentication authentication
+    ) {
+        Actor actor = actor(authentication);
+
+        // Stored names are generated as UUID + an approved image extension.
+        if (fileName == null || !fileName.matches(
+                "(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|jpeg|png)")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid KYC image filename.");
+        }
+
+        String ownershipSql =
+            "select d.stored_file_name " +
+            "from public.\"MB004015\" d " +
+            "join public.\"MB004016\" p " +
+            "on p.customer_no = d.customer_no and p.account_no = d.account_no " +
+            "join public.\"MB002003\" a " +
+            "on a.customer_no = d.customer_no and a.account_no = d.account_no " +
+            "where d.stored_file_name = ? " +
+            (actor.admin ? "" : "and a.branch_code = ? ") +
+            "order by d.created_on desc limit 1";
+
+        List<Map<String, Object>> matchingDocuments = actor.admin
+            ? db.queryForList(ownershipSql, fileName)
+            : db.queryForList(ownershipSql, fileName, actor.branch);
+
+        if (matchingDocuments.isEmpty()) {
+            // Do not reveal whether a file exists outside the caller's scope.
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "KYC image not found.");
+        }
+
+        Path directory = Path.of(kycStorageLocation).toAbsolutePath().normalize();
+        Path imagePath = directory.resolve(fileName).normalize();
+        if (!imagePath.startsWith(directory) || !Files.isRegularFile(imagePath)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "KYC image file not found on server.");
+        }
+
+        try {
+            String detectedType = Files.probeContentType(imagePath);
+            MediaType mediaType = detectedType == null
+                ? MediaType.APPLICATION_OCTET_STREAM
+                : MediaType.parseMediaType(detectedType);
+
+            if (!MediaType.IMAGE_JPEG.equals(mediaType)
+                    && !MediaType.IMAGE_PNG.equals(mediaType)) {
+                throw new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                    "Unsupported KYC image type.");
+            }
+
+            return ResponseEntity.ok()
+                .contentType(mediaType)
+                .cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + fileName + "\"")
+                .body(new FileSystemResource(imagePath));
+        } catch (IOException ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Unable to read KYC image.");
+        }
+    }
+
+    // =========================================================
     // REQUEST DETAILS
     // GET /mobile-requests/{module}/{id}
     // =========================================================
@@ -285,7 +365,7 @@ public class MobileRequestReviewController {
                 "select " +
                 "p.*, " +
                 "( " +
-                    "select json_agg(d) " +
+                    "select coalesce(json_agg(d)::text, '[]') " +
                     "from public.\"MB004015\" d " +
                     "where d.customer_no = p.customer_no " +
                     "and d.account_no = p.account_no " +
