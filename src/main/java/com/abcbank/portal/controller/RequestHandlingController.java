@@ -407,13 +407,17 @@ public class RequestHandlingController {
 
 
     // Payment verification PDF: available only after the request is authorised and scoped to the user's branch.
-    @GetMapping(value = "/{module}/{id}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<byte[]> requestPdf(@PathVariable String module, @PathVariable long id, Authentication auth) {
+    // No "produces" here: it forces every error (404/409/500) to be rendered as application/pdf,
+    // which Spring cannot do for a JSON error body, so the real message was lost as a 406/empty reply.
+    @GetMapping("/{module}/{id}/pdf")
+    public ResponseEntity<byte[]> requestPdf(@PathVariable String module, @PathVariable("id") long requestedId, Authentication auth) {
+        long id = requestedId;
         Who who = who(auth);
         Module m = module(module);
         boolean payment = "rtgs-neft-imps".equals(m.key());
         if (!payment && !requestDocuments.supports(m.key())) throw new ApiException(HttpStatus.BAD_REQUEST, "PDF is not available for this request type.");
-        Map<String,Object> row = loadRow(m, id, who);
+        Map<String,Object> row = loadRowByIdOrReference(m, requestedId, who);
+        id = ((Number) row.get("id")).longValue(); // real row id, even if the reference number was sent
         if (!Set.of("APPROVED", "COMPLETED").contains(str(row.get("req_status")))) throw new ApiException(HttpStatus.CONFLICT, "The PDF is available after authorisation.");
         Path temp = null;
         try {
@@ -421,7 +425,9 @@ public class RequestHandlingController {
             byte[] bytes = Files.readAllBytes(temp);
             return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF)
                     .header("Content-Disposition", "inline; filename=" + temp.getFileName()).body(bytes);
-        } catch (Exception e) {
+        } catch (ApiException e) {
+            throw e;
+        } catch (Throwable e) { // Throwable: a missing/conflicting PDF library throws Errors (NoClassDefFoundError, NoSuchMethodError)
             log.error("Unable to generate PDF for {} request {}", m.key(), id, e);
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to generate the PDF.");
         } finally { if (temp != null) try { Files.deleteIfExists(temp); } catch (IOException cleanup) { log.warn("Temporary PDF cleanup failed", cleanup); } }
@@ -545,6 +551,29 @@ public class RequestHandlingController {
         List<Map<String, Object>> rows = db.queryForList("select * from " + m.qualified() + " where id = ?" + scope, args.toArray());
         if (rows.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "Request not found.");
         return rows.get(0);
+    }
+
+    /**
+     * The portal may send either the row id (e.g. 11) or the numeric part of the reference number
+     * (e.g. 202612090000008 from RMT202612090000008). Resolve by id first, then by reference_no.
+     */
+    private Map<String, Object> loadRowByIdOrReference(Module m, long key, Who who) {
+        try {
+            return loadRow(m, key, who);
+        } catch (ApiException notFound) {
+            if (notFound.status() != HttpStatus.NOT_FOUND || key < 1_000_000_000L || !columns(m).contains("reference_no")) throw notFound;
+            List<Object> args = new ArrayList<>(List.of(Long.toString(key)));
+            String scope = "";
+            if (!who.admin()) { scope = " and branch_code = ? and created_on::date = current_date"; args.add(who.branch()); }
+            List<Map<String, Object>> rows = db.queryForList("select * from " + m.qualified()
+                    + " where right(reference_no, ?) = ?" + scope, prepend(Long.toString(key).length(), args).toArray());
+            if (rows.isEmpty()) throw notFound;
+            return rows.get(0);
+        }
+    }
+
+    private static List<Object> prepend(Object first, List<Object> rest) {
+        List<Object> out = new ArrayList<>(); out.add(first); out.addAll(rest); return out;
     }
 
     // ------------------------------------------------------------------ parsing and validation

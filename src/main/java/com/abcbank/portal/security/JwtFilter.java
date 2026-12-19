@@ -24,6 +24,8 @@ import java.util.Map;
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(JwtFilter.class);
+
     private final JwtService jwt;
     private final JdbcTemplate db;
     private final ObjectMapper objectMapper;
@@ -120,6 +122,8 @@ protected boolean shouldNotFilter(HttpServletRequest req) {
             authentication.setDetails(claims);
             SecurityContextHolder.getContext().setAuthentication(authentication);
         } catch (Exception ex) {
+            // Reason is logged server-side only (expired / bad signature / revoked-by-newer-login), never sent to the client.
+            log.warn("Portal token rejected for {} {}: {} - {}", req.getMethod(), req.getRequestURI(), ex.getClass().getSimpleName(), ex.getMessage());
             SecurityContextHolder.clearContext();
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             res.setCharacterEncoding("UTF-8");
