@@ -55,7 +55,25 @@ public class CustomerMeService {
                        u.disp_name AS "displayName",
                        u.dob AS "dateOfBirth",
                        u.email,
+                       u.designation AS "designation",
+
                        COALESCE(NULLIF(cr.registered_mobile, ''), u.mobile) AS mobile,
+
+                       p.gender AS "gender",
+                       p.address AS "address",
+                       p.permanent_address_line1 AS "permanentAddressLine1",
+                       p.permanent_address_line2 AS "permanentAddressLine2",
+                       p.communication_address_line1 AS "communicationAddressLine1",
+                       p.communication_address_line2 AS "communicationAddressLine2",
+                       p.pincode AS "pincode",
+                       p.city AS "city",
+                       p.state AS "state",
+                       p.alternative_mobile AS "alternateMobileNumber",
+                       p.occupation AS "occupation",
+                       p.employer_company_name AS "employerCompanyName",
+                       p.annual_income_range AS "annualIncomeRange",
+                       p.marital_status AS "maritalStatus",
+
                        u.user_name AS "username",
                        u.user_type AS "userType",
                        u.user_role AS "userRole",
@@ -70,9 +88,15 @@ public class CustomerMeService {
                        u.created_on AS "createdAt",
                        u.modified_on AS "modifiedAt",
                        cr.eligible_for_mobile_banking AS "eligibleForMobileBanking"
+
                   FROM public."MB001001" u
+
                   LEFT JOIN public."MB001004" cr
                          ON cr.customer_id = u.customer_no
+
+                  LEFT JOIN public."MB001010" p
+                         ON p.customer_no = u.customer_no
+
                  WHERE u.customer_no = ?
                    AND u.user_type = 'CU'
                    AND u.status = 'ACTIVE'
@@ -84,6 +108,10 @@ public class CustomerMeService {
                     "Active customer not found");
         }
 
+        // --------------------------------------------------
+        // PERSONAL INFORMATION
+        // --------------------------------------------------
+
         response.put("personalInformation", section(
                 "title", customer.get("title"),
                 "firstName", customer.get("firstName"),
@@ -91,13 +119,36 @@ public class CustomerMeService {
                 "lastName", customer.get("lastName"),
                 "fullName", customer.get("fullName"),
                 "displayName", customer.get("displayName"),
-                "dateOfBirth", customer.get("dateOfBirth")
+                "dateOfBirth", customer.get("dateOfBirth"),
+                "gender", customer.get("gender"),
+                "designation", customer.get("designation"),
+                "address", customer.get("address"),
+                "permanentAddressLine1", customer.get("permanentAddressLine1"),
+                "permanentAddressLine2", customer.get("permanentAddressLine2"),
+                "communicationAddressLine1", customer.get("communicationAddressLine1"),
+                "communicationAddressLine2", customer.get("communicationAddressLine2"),
+                "city", customer.get("city"),
+                "state", customer.get("state"),
+                "pincode", customer.get("pincode"),
+                "occupation", customer.get("occupation"),
+                "employerCompanyName", customer.get("employerCompanyName"),
+                "annualIncomeRange", customer.get("annualIncomeRange"),
+                "maritalStatus", customer.get("maritalStatus")
         ));
+
+        // --------------------------------------------------
+        // CONTACT INFORMATION
+        // --------------------------------------------------
 
         response.put("contactInformation", section(
                 "registeredMobile", customer.get("mobile"),
+                "alternateMobileNumber", customer.get("alternateMobileNumber"),
                 "email", customer.get("email")
         ));
+
+        // --------------------------------------------------
+        // CUSTOMER INFORMATION
+        // --------------------------------------------------
 
         response.put("customerInformation", section(
                 "userId", customer.get("userId"),
@@ -112,6 +163,10 @@ public class CustomerMeService {
                 "multiBranch", customer.get("multiBranch"),
                 "idleTimeout", customer.get("idleTimeout")
         ));
+
+        // --------------------------------------------------
+        // LOGIN INFORMATION
+        // --------------------------------------------------
 
         response.put("loginInformation", section(
                 "lastLoginAt", customer.get("lastLoginAt"),
@@ -187,8 +242,7 @@ public class CustomerMeService {
 
         response.put("accountSummary", section(
                 "totalAccounts", accounts.size(),
-                "accountsWithBalance",
-                accounts.size()
+                "accountsWithBalance", accounts.size()
         ));
 
         // --------------------------------------------------
