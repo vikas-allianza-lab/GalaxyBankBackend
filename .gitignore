@@ -35,6 +35,7 @@ build/
 .vscode/
 # Application logs
 logs/*.log
+*.log
 
 
 
