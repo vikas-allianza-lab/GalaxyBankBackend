@@ -97,3 +97,6 @@ portal:
 registration:
   token:
     ttl-seconds: ${REGISTRATION_TOKEN_TTL_SECONDS:300}
+
+ 
+ 
