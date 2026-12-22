@@ -32,6 +32,7 @@ public class SecurityConfig {
 
                         // Public APIs
                         .requestMatchers(
+                                "/api/v1/cbs/**", // protected by HubApiKeyFilter
                                 "/api/v1/registration/start",
                                 "/api/v1/registration/verify-otp",
                                 "/actuator/health"

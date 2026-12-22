@@ -14,6 +14,7 @@ import com.abcbank.mobile_banking.dto.request.VerifyRegistrationOtpRequest;
 import com.abcbank.mobile_banking.dto.response.RegistrationCompleteResponse;
 import com.abcbank.mobile_banking.dto.response.RegistrationStartResponse;
 import com.abcbank.mobile_banking.dto.response.RegistrationTokenResponse;
+import com.abcbank.mobile_banking.service.CbsCustomerSyncService;
 import com.abcbank.mobile_banking.service.RegistrationService;
 
 import jakarta.validation.Valid;
@@ -24,13 +25,19 @@ public class RegistrationController {
 
     private final RegistrationService service;
 
-    public RegistrationController(RegistrationService service) {
+    private final CbsCustomerSyncService cbsSync;
+
+    public RegistrationController(RegistrationService service, CbsCustomerSyncService cbsSync) {
+        this.cbsSync = cbsSync;
         this.service = service;
     }
 
     @PostMapping("/start")
     public ResponseEntity<RegistrationStartResponse> start(
             @Valid @RequestBody RegistrationStartRequest request) {
+
+        // CBS match + local copy first; then the existing eligibility and OTP checks.
+        cbsSync.sync(request.customerId(), request.mobileNumber());
 
         return ResponseEntity.accepted().body(
                 service.start(request)
