@@ -12,7 +12,8 @@ public class AccountBalanceController {
 
     private final AccountBalanceService balanceService;
 
-    public AccountBalanceController(AccountBalanceService balanceService) {
+    public AccountBalanceController(
+            AccountBalanceService balanceService) {
         this.balanceService = balanceService;
     }
 
@@ -24,7 +25,7 @@ public class AccountBalanceController {
             HttpServletRequest request) {
 
         return ApiResponse.success(
-                "Account balance retrieved successfully.",
+                "Account balance retrieved and portal balance updated successfully.",
                 balanceService.fetch(accountNo, userId, branchNo),
                 request.getHeader("X-Tenant-Code"),
                 "SQLSERVER",
