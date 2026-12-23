@@ -28,7 +28,7 @@ public class TransactionDetailsController {
     @GetMapping("/transactions")
     public TransactionDetailsService.TransactionPage transactions(
 
-            @RequestParam(name = "customerNo", required = false) String customerNo,
+            @RequestParam(name = "branchCode") String branchCode,
             @RequestParam(name = "accountNo", required = false) String accountNo,
             @RequestParam(name = "fromDate", required = false) String fromDate,
             @RequestParam(name = "toDate", required = false) String toDate,
@@ -36,7 +36,7 @@ public class TransactionDetailsController {
             @RequestParam(name = "size", defaultValue = "10") String size) {
 
         log.info("========== CBS TRANSACTION API ==========");
-        log.info("Received customerNo: {}", customerNo);
+        log.info("Received branchCode: {}", branchCode);
         log.info("Received accountNo: {}", accountNo);
         log.info("Received fromDate: {}", fromDate);
         log.info("Received toDate: {}", toDate);
@@ -45,7 +45,7 @@ public class TransactionDetailsController {
         log.info("=========================================");
 
         return transactionDetailsService.fetch(
-                customerNo,
+                parseInteger("branchCode", branchCode),
                 accountNo,
                 fromDate,
                 toDate,
@@ -56,8 +56,8 @@ public class TransactionDetailsController {
 
     private static int parseInteger(String field, String value) {
         try {
-            return Integer.parseInt(value);
-        } catch (NumberFormatException ex) {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException | NullPointerException ex) {
             throw new CbsHubException(
                     "INVALID_" + field.toUpperCase(),
                     field + " must be a whole number.",
