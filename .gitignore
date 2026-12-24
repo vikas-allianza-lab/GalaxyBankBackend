@@ -36,7 +36,7 @@ build/
 # Application logs
 logs/*.log
 *.log
-
+/uploads/
 
 
 # Build files

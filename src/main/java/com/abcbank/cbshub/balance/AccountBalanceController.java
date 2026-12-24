@@ -12,23 +12,24 @@ public class AccountBalanceController {
 
     private final AccountBalanceService balanceService;
 
-    public AccountBalanceController(AccountBalanceService balanceService) {
+    public AccountBalanceController(
+            AccountBalanceService balanceService) {
         this.balanceService = balanceService;
     }
 
-    @PostMapping("/balance")
+    @GetMapping("/balance")
     public ApiResponse<AccountBalanceService.AccountBalance> getBalance(
-            @RequestBody BalanceRequest body,
+            @RequestParam String accountNo,
+            @RequestParam Integer userId,
+            @RequestParam Integer branchNo,
             HttpServletRequest request) {
 
         return ApiResponse.success(
-                "Account balance retrieved successfully.",
-                balanceService.fetch(body.accountNo()),
+                "Account balance retrieved and portal balance updated successfully.",
+                balanceService.fetch(accountNo, userId, branchNo),
                 request.getHeader("X-Tenant-Code"),
                 "SQLSERVER",
                 GlobalExceptionHandler.correlationId(request)
         );
     }
-
-    public record BalanceRequest(String accountNo) {}
 }
