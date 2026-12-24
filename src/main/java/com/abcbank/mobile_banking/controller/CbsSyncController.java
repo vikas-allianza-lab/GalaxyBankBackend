@@ -20,7 +20,8 @@ public class CbsSyncController {
 
     /** API Hub -> local database: reads CBS and stores the customer. Guarded by the hub key. */
     @PostMapping("/api/v1/cbs/customers/{customerNo}/sync")
-    public CbsCustomerSyncService.Summary syncCustomer(@PathVariable String customerNo,
+        public Map<String, Object> syncCustomer(@PathVariable String customerNo,
+    
             @RequestBody SyncRequest request) {
         return sync.sync(customerNo, request.mobileNo());
     }

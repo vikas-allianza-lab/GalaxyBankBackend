@@ -25,7 +25,6 @@ public class CbsCustomerSyncService {
     private static final String UNAVAILABLE = "CBS is temporarily unavailable. Please try again later.";
     private static final String INCOMPLETE = "Customer found in CBS, but required details are missing. Please contact your branch.";
 
-    public record Summary(String customerNo, String fullName, int accounts) {}
 
     private final CustomerSnapshotService snapshots;
     private final ObjectMapper mapper;
@@ -44,7 +43,7 @@ public class CbsCustomerSyncService {
     }
 
     /** CBS -> API Hub (verify + fetch), then API Hub -> local database. */
-    public Summary sync(String customerNo, String mobile) {
+    public Map<String, Object> sync(String customerNo, String mobile) {
         if (!enabled) return null;
         Map<String, Object> c;
         try {
@@ -61,15 +60,43 @@ public class CbsCustomerSyncService {
             throw new IllegalArgumentException(NOT_PRESENT);
         }
         tx.executeWithoutResult(s -> store(c));
-        List<?> accounts = c.get("accounts") instanceof List<?> l ? l : List.of();
-        return new Summary(customerNo, str(c, "firstName"), accounts.size());
+        return stored(str(c, "customerNo"));
     }
 
     /** For a logged-in customer: the mobile comes from our registry, never from the request. */
-    public Summary refresh(String customerNo) {
+    public Map<String, Object> refresh(String customerNo) {
         String mobile = jdbc.queryForObject(
                 "SELECT registered_mobile FROM public.\"MB001004\" WHERE customer_id = ?", String.class, customerNo);
         return sync(customerNo, mobile);
+    }
+
+    /** What is now in the local database, with branch names from MB002002. */
+    private Map<String, Object> stored(String no) {
+        Map<String, Object> customer = plain(jdbc.queryForMap("""
+                SELECT m.customer_no, m.title, m.first_name, m.middle_name, m.last_name, m.full_name, m.dob,
+                       m.email, m.mobile, m.gender, m.address, m.city, m.state, m.pincode,
+                       m.account_no, m.balance, m.status, m.branch AS branch_code, b.branch_name, b.ifsc_code
+                  FROM public."MB001001" m LEFT JOIN public."MB002002" b ON b.branch_code = m.branch
+                 WHERE m.customer_no = ?""", no));
+        List<Map<String, Object>> accounts = jdbc.queryForList("""
+                SELECT a.account_no, a.account_type, a.account_status, a.branch_code, b.branch_name
+                  FROM public."MB002003" a LEFT JOIN public."MB002002" b ON b.branch_code = a.branch_code
+                 WHERE a.customer_no = ? ORDER BY a.account_no""", no).stream().map(this::plain).toList();
+        List<Map<String, Object>> registry = jdbc.queryForList("""
+                SELECT customer_id, registered_mobile, eligible_for_mobile_banking
+                  FROM public."MB001004" WHERE customer_id = ?""", no).stream().map(this::plain).toList();
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        out.put("flow", "CBS -> API Hub -> local database");
+        out.put("customer", customer);
+        out.put("accounts", accounts);
+        out.put("registry", registry.isEmpty() ? null : registry.get(0));
+        return out;
+    }
+
+    private Map<String, Object> plain(Map<String, Object> row) {
+        Map<String, Object> out = new java.util.LinkedHashMap<>();
+        row.forEach((k, v) -> out.put(k, v == null || v instanceof String || v instanceof Number || v instanceof Boolean ? v : v.toString()));
+        return out;
     }
 
     private void store(Map<String, Object> c) {
@@ -81,6 +108,7 @@ public class CbsCustomerSyncService {
         String primaryNo = primary == null ? null : str(primary, "accountNo");
         String title = str(c, "title");
         if (title != null && !List.of("Mr.", "Mrs.", "Miss", "Ms.", "Dr.").contains(title)) title = null;
+        String[] name = splitName(need(c, "firstName"), str(c, "middleName"), str(c, "lastName"));
         String g = need(c, "gender").toUpperCase();
         String gender = g.startsWith("M") ? "Male" : g.startsWith("F") ? "Female" : "Other";
 
@@ -101,7 +129,7 @@ public class CbsCustomerSyncService {
                   account_no = COALESCE(EXCLUDED.account_no, "MB001001".account_no),
                   modified_by = 'CBS_SYNC', modified_on = CURRENT_TIMESTAMP
                 """,
-                no, no, title, need(c, "firstName"), or(str(c, "middleName")), or(str(c, "lastName")),
+                no, no, title, name[0], name[1], name[2],
                 Date.valueOf(LocalDate.parse(need(c, "dob").substring(0, 10))), need(c, "email"), need(c, "mobile"),
                 branch, active ? "ACTIVE" : "LOCKED", gender, need(c, "address"), need(c, "city"),
                 need(c, "state"), need(c, "pincode"), primaryNo);
@@ -133,6 +161,18 @@ public class CbsCustomerSyncService {
                         new BigDecimal(balance.replace(",", "")), no, accountNo);
             }
         }
+    }
+
+    /**
+     * CBS sends the whole name in one field. First word = first name, last word = last name,
+     * everything between = middle name. MB001001.full_name is rebuilt from these parts.
+     */
+    static String[] splitName(String longName, String middle, String last) {
+        if (middle != null || last != null) return new String[] {longName, or(middle), or(last)};
+        String[] w = longName.trim().replaceAll("\\s+", " ").split(" ");
+        if (w.length == 1) return new String[] {w[0], "", ""};
+        if (w.length == 2) return new String[] {w[0], "", w[1]};
+        return new String[] {w[0], String.join(" ", java.util.Arrays.copyOfRange(w, 1, w.length - 1)), w[w.length - 1]};
     }
 
     private String branchCode(String value) {

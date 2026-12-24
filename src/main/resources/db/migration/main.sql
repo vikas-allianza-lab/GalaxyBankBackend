@@ -1,3 +1,4 @@
+-- SQLBook: Code
 
 
 -- ---------- 0. Reusable domains (change a rule in ONE place) ----------
@@ -1975,3 +1976,33 @@ ON public."MB003001" (customer_no, category);
 
 CREATE INDEX IF NOT EXISTS idx_mb003001_reference
 ON public."MB003001" (reference_type, reference_id);
+
+
+
+
+CREATE OR REPLACE FUNCTION public.generate_customer_names()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    NEW.user_name :=
+        UPPER(
+            CONCAT_WS(
+                '.',
+                NULLIF(TRIM(NEW.first_name), ''),
+                NULLIF(TRIM(NEW.last_name), '')
+            )
+        );
+
+    NEW.disp_name :=
+        UPPER(
+            CONCAT_WS(
+                '_',
+                NULLIF(TRIM(NEW.first_name), ''),
+                NULLIF(TRIM(NEW.last_name), '')
+            )
+        );
+
+    RETURN NEW;
+END;
+$$;

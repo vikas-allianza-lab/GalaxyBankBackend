@@ -1,0 +1,133 @@
+{
+  "info": {
+    "name": "GalaxyBank - CBS Loan APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "customerNo",
+      "value": "10406"
+    },
+    {
+      "key": "cbsHubKey",
+      "value": "SET_CBS_HUB_KEY"
+    },
+    {
+      "key": "customerToken",
+      "value": "SET_CUSTOMER_BEARER_TOKEN"
+    }
+  ],
+  "item": [
+    {
+      "name": "API Hub - Read CBS loans (API key protected)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-CBS-HUB-KEY",
+            "value": "{{cbsHubKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/cbs/customers/{{customerNo}}/loans",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "cbs",
+            "customers",
+            "{{customerNo}}",
+            "loans"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mobile - Get assigned loans and sync from CBS (JWT)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loans/assigned",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans",
+            "assigned"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mobile - Refresh assigned loans from CBS (JWT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loans/assigned/sync",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans",
+            "assigned",
+            "sync"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Mobile - Apply for new loan (existing API, JWT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"productType\": \"PERSONAL_LOAN\",\n  \"amount\": 200000,\n  \"tenureMonths\": 36,\n  \"purpose\": \"Personal expenses\",\n  \"totalIncome\": 45000,\n  \"householdExpense\": 15000,\n  \"securityValue\": null,\n  \"installmentAmount\": 0,\n  \"rateOfInterest\": null,\n  \"expiryDate\": null,\n  \"yearsOfService\": 5,\n  \"occupation\": \"SALARIED\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/loans/leads",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "loans",
+            "leads"
+          ]
+        }
+      }
+    }
+  ]
+}

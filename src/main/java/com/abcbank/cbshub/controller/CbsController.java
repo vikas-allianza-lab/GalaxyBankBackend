@@ -12,9 +12,13 @@ public class CbsController {
 
     private final com.abcbank.cbshub.service.CustomerSnapshotService snapshots;
 
+    private final com.abcbank.cbshub.service.CbsDatabaseSource database;
+
     public CbsController(CbsIntegrationService cbsService,
-                         com.abcbank.cbshub.service.CustomerSnapshotService snapshots) {
+                         com.abcbank.cbshub.service.CustomerSnapshotService snapshots,
+                         com.abcbank.cbshub.service.CbsDatabaseSource database) {
         this.snapshots = snapshots;
+        this.database = database;
         this.cbsService = cbsService;
     }
 
@@ -35,6 +39,26 @@ public class CbsController {
             @PathVariable String customerNo,
             @RequestParam String mobileNo) {
         return snapshots.fetch(bankCode, customerNo, mobileNo);
+    }
+
+    /**
+     * FD / RD of one customer, joined across D020004, D009022, D009011 and D009021.
+     * customerName is optional; when given it must match the CBS name or the customer is "not present".
+     */
+    @GetMapping("/customers/{customerNo}/deposits")
+    public java.util.Map<String, Object> deposits(@PathVariable String customerNo,
+            @RequestParam(required = false) String customerName,
+            @RequestParam(required = false) String type) {
+        return database.deposits(customerNo, customerName, type);
+    }
+
+    /**
+     * Read-only CBS loan accounts from D032007/D032001 and applications/proposals.
+     * Protected by the existing X-CBS-HUB-KEY filter on /api/v1/cbs/**.
+     */
+    @GetMapping("/customers/{customerNo}/loans")
+    public java.util.Map<String, Object> loans(@PathVariable String customerNo) {
+        return database.loans(customerNo);
     }
 
     @PostMapping("/Login")
