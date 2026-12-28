@@ -9,6 +9,7 @@ import com.abcbank.portal.requests.RequestModules.Resolve;
 import com.abcbank.portal.service.PaymentDocumentService;
 import com.abcbank.portal.service.RequestDocumentService;
 import com.abcbank.portal.service.RequestCustomerNotificationService;
+import com.abcbank.portal.service.CbsOutwardApiClient;
 import tools.jackson.databind.JsonNode;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,6 +72,7 @@ public class RequestHandlingController {
     private final PaymentDocumentService paymentDocuments;
     private final RequestDocumentService requestDocuments;
     private final RequestCustomerNotificationService customerNotifications;
+    private final CbsOutwardApiClient cbsOutwardApi;
     private final Map<Long, Deque<Long>> writes = new ConcurrentHashMap<>();
     private volatile Map<String, Set<String>> columnCache;
     private volatile boolean auditReady;
@@ -84,12 +86,14 @@ public class RequestHandlingController {
 
     public RequestHandlingController(JdbcTemplate db, PaymentDocumentService paymentDocuments,
                                      RequestDocumentService requestDocuments,
-                                     RequestCustomerNotificationService customerNotifications, PermissionService permissionService) {
+                                     RequestCustomerNotificationService customerNotifications, PermissionService permissionService,
+                                     CbsOutwardApiClient cbsOutwardApi) {
         this.db = db;
         this.permissionService = permissionService;
         this.paymentDocuments = paymentDocuments;
         this.requestDocuments = requestDocuments;
         this.customerNotifications = customerNotifications;
+        this.cbsOutwardApi = cbsOutwardApi;
     }
 
     @PostConstruct
@@ -402,6 +406,14 @@ public class RequestHandlingController {
                 str(updated.get("customer_no")),
                 str(updated.get("branch_code")),
                 m.key(), m.table(), id, decision, who.id(), remarks);
+        // The portal only calls the CBS Hub API. CBS mapping, validation and SQL Server
+        // insertion are implemented exclusively inside com.abcbank.cbshub.
+        if ("APPROVED".equals(decision) && "rtgs-neft-imps".equals(m.key())) {
+            String payMode = str(updated.get("pay_mode"));
+            if ("NEFT".equalsIgnoreCase(payMode) || "RTGS".equalsIgnoreCase(payMode)) {
+                cbsOutwardApi.submitAfterCommit(id);
+            }
+        }
         return record(m, cols, updated, who, false);
     }
 
