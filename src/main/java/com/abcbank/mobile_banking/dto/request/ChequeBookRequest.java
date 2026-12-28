@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 public record ChequeBookRequest(
 
     @NotBlank(message = "Account number is required")
-    @Size(max = 30)
+    @Size(max = 40)
     String accountNo,
 
     @NotBlank(message = "Book type is required")

@@ -12,11 +12,11 @@ import jakarta.validation.constraints.Size;
 public record EmiPaymentRequest(
 
     @NotBlank
-    @Size(max = 30)
+    @Size(max = 40)
     String debitAccountId,
 
     @NotBlank
-    @Size(max = 30)
+    @Size(max = 40)
     String loanAccountNo,
 
     @NotNull

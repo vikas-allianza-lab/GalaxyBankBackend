@@ -18,15 +18,23 @@ public class Customer360Service {
 
     private final JdbcTemplate jdbc;
     private final CustomerIdentityResolver identityResolver;
+    private final CbsBalanceRefresher cbsBalances;
 
-    public Customer360Service(JdbcTemplate jdbc, CustomerIdentityResolver identityResolver) {
+    public Customer360Service(JdbcTemplate jdbc, CustomerIdentityResolver identityResolver,
+                              CbsBalanceRefresher cbsBalances) {
         this.jdbc = jdbc;
         this.identityResolver = identityResolver;
+        this.cbsBalances = cbsBalances;
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> getCustomer360(String principal) {
         String customerNo = identityResolver.resolve(principal).customerNo();
+        try {
+            cbsBalances.refreshCustomer(customerNo);   // latest CBS balances
+        } catch (RuntimeException ignored) {
+            // stored balances are shown
+        }
         Map<String, Object> response = new LinkedHashMap<>();
 
         // 1. Customer information

@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Size;
 public record PositivePayRequest(
 
     @NotBlank(message = "Account number is required")
-    @Size(max = 30)
+    @Size(max = 40)
     String accountNo,
 
     @NotBlank(message = "Cheque number is required")

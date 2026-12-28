@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Size;
 public record FundTransferRequest(
 
     @NotBlank
-    @Size(max = 30)
+    @Size(max = 40)
     String debitAccountId,
 
     @NotBlank

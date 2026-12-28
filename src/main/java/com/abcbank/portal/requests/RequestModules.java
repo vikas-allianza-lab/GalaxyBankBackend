@@ -31,7 +31,7 @@ public final class RequestModules {
     public static final Pattern IFSC = Pattern.compile("^[A-Z]{4}0[A-Z0-9]{6}$");
     public static final Pattern MOBILE = Pattern.compile("^[6-9][0-9]{9}$");
     public static final Pattern EMAIL = Pattern.compile("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9.\\-]+\\.[A-Za-z]{2,}$");
-    public static final Pattern ACCOUNT = Pattern.compile("^[A-Za-z0-9\\-]{4,30}$");
+    public static final Pattern ACCOUNT = Pattern.compile("^[A-Za-z0-9\\- ]{4,40}$"); // CBS keys keep inner spaces, e.g. "SB      000000000000986500000000"
 
     public static final class Field {
         public final String column;

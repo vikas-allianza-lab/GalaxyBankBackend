@@ -16,24 +16,33 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class CustomerMeService {
 
-    // Temporary hardcoded balance for development/testing.
-    private static final BigDecimal DEFAULT_ACCOUNT_BALANCE =
-            new BigDecimal("125000.00");
-
     private final JdbcTemplate jdbc;
     private final CustomerIdentityResolver identityResolver;
+    private final CbsBalanceRefresher cbsBalances;
+    private final CbsDepositReader cbsDeposits;
 
     public CustomerMeService(
             JdbcTemplate jdbc,
-            CustomerIdentityResolver identityResolver) {
+            CustomerIdentityResolver identityResolver,
+            CbsBalanceRefresher cbsBalances,
+            CbsDepositReader cbsDeposits) {
         this.jdbc = jdbc;
         this.identityResolver = identityResolver;
+        this.cbsBalances = cbsBalances;
+        this.cbsDeposits = cbsDeposits;
     }
 
     @Transactional(readOnly = true)
     public Map<String, Object> getMyDetails(String principal) {
 
         String customerNo = identityResolver.resolve(principal).customerNo();
+
+        // Latest balances from the CBS into MB010002 before the accounts are read.
+        try {
+            cbsBalances.refreshCustomer(customerNo);
+        } catch (RuntimeException ignored) {
+            // CBS problems never block the profile; stored balances are shown.
+        }
 
         Map<String, Object> response = new LinkedHashMap<>();
 
@@ -212,14 +221,10 @@ public class CustomerMeService {
                    a.branch_code AS "branchCode",
                    b.branch_name AS "branchName",
                    b.ifsc_code AS "ifscCode",
-                   COALESCE(
-                       bal.available_balance,
-                       CAST(125000.00 AS NUMERIC)
-                   ) AS "availableBalance",
-                   COALESCE(
-                       bal.ledger_balance,
-                       CAST(125000.00 AS NUMERIC)
-                   ) AS "ledgerBalance",
+                   -- Balance table first; else the balance loaded from CBS into
+                   -- User Master (MB001001.balance). No made-up default.
+                   COALESCE(bal.available_balance, um.balance) AS "availableBalance",
+                   COALESCE(bal.ledger_balance, um.balance) AS "ledgerBalance",
                    COALESCE(bal.currency, 'INR') AS currency,
                    bal.as_of AS "balanceAsOf",
                    bal.synced_at AS "balanceSyncedAt",
@@ -232,6 +237,10 @@ public class CustomerMeService {
               LEFT JOIN public."MB010002" bal
                      ON bal.account_no = a.account_no
                     AND bal.customer_no = a.customer_no
+              LEFT JOIN public."MB001001" um
+                     ON um.customer_no = a.customer_no
+                    AND um.user_type = 'CU'
+                    AND regexp_replace(um.account_no, '\\s', '', 'g') = regexp_replace(a.account_no, '\\s', '', 'g')
              WHERE a.customer_no = ?
              ORDER BY a.created_on DESC
             """, customerNo);
@@ -327,7 +336,7 @@ public class CustomerMeService {
         // 7. FIXED DEPOSITS
         // --------------------------------------------------
 
-        List<Map<String, Object>> fixedDeposits = jdbc.queryForList("""
+        List<Map<String, Object>> fdRequests = jdbc.queryForList("""
             SELECT id,
                    account_no AS "linkedDebitAccountNumber",
                    prod_code AS "productCode",
@@ -354,7 +363,7 @@ public class CustomerMeService {
         // 8. RECURRING DEPOSITS
         // --------------------------------------------------
 
-        List<Map<String, Object>> recurringDeposits = jdbc.queryForList("""
+        List<Map<String, Object>> rdRequests = jdbc.queryForList("""
             SELECT id,
                    account_no AS "linkedDebitAccountNumber",
                    prod_code AS "productCode",
@@ -377,25 +386,63 @@ public class CustomerMeService {
              ORDER BY created_on DESC
             """, customerNo);
 
+        // --------------------------------------------------
+        // 8b. ACTUAL FD / RD FROM THE CBS
+        //     Shown when the CBS can be read; otherwise the approved
+        //     requests above are shown, as before.
+        // --------------------------------------------------
+
+        List<Map<String, Object>> cbsList = cbsDeposits.deposits(customerNo);
+        boolean fromCbs = cbsList != null;
+
+        List<Map<String, Object>> fixedDeposits = fdRequests;
+        List<Map<String, Object>> recurringDeposits = rdRequests;
+        if (fromCbs) {
+            fixedDeposits = cbsList.stream().filter(d -> "FD".equals(d.get("depositType"))).toList();
+            recurringDeposits = cbsList.stream().filter(d -> "RD".equals(d.get("depositType"))).toList();
+        }
+
         // Account numbers remain unmasked.
         response.put("fixedDeposits", fixedDeposits);
         response.put("recurringDeposits", recurringDeposits);
 
-        response.put("depositSummary", section(
-                "fixedDepositCount", fixedDeposits.size(),
-                "recurringDepositCount", recurringDeposits.size(),
-                "totalDepositRequests",
-                fixedDeposits.size() + recurringDeposits.size(),
-                "actualDepositBalance", null,
-                "balanceNote",
-                "Actual FD/RD balances are not stored in the available deposit request tables."
+        // Requests made in the app (approved / completed), kept for reference.
+        response.put("depositRequests", section(
+                "fixedDeposits", fdRequests,
+                "recurringDeposits", rdRequests
         ));
+
+        if (fromCbs) {
+            BigDecimal fdBalance = sum(fixedDeposits, "currentBalance");
+            BigDecimal rdBalance = sum(recurringDeposits, "currentBalance");
+            response.put("depositSummary", section(
+                    "source", "CBS",
+                    "fixedDepositCount", fixedDeposits.size(),
+                    "recurringDepositCount", recurringDeposits.size(),
+                    "totalDepositRequests", fdRequests.size() + rdRequests.size(),
+                    "fixedDepositBalance", fdBalance,
+                    "recurringDepositBalance", rdBalance,
+                    "actualDepositBalance", fdBalance.add(rdBalance),
+                    "totalMaturityValue", sum(fixedDeposits, "maturityValue").add(sum(recurringDeposits, "maturityValue")),
+                    "balanceNote", null
+            ));
+        } else {
+            response.put("depositSummary", section(
+                    "source", "APP",
+                    "fixedDepositCount", fixedDeposits.size(),
+                    "recurringDepositCount", recurringDeposits.size(),
+                    "totalDepositRequests", fdRequests.size() + rdRequests.size(),
+                    "actualDepositBalance", null,
+                    "balanceNote",
+                    "Deposit balances could not be loaded from the bank right now. Approved deposit requests are shown."
+            ));
+        }
 
         // --------------------------------------------------
         // 9. LOANS
         // --------------------------------------------------
 
-        List<Map<String, Object>> loans = jdbc.queryForList("""
+        List<Map<String, Object>> loanRequests = jdbc.queryForList("""
             SELECT DISTINCT ON (loan_account_no)
                    reference_no AS "referenceNo",
                    loan_account_no AS "loanAccountNumber",
@@ -416,33 +463,52 @@ public class CustomerMeService {
                       id DESC
             """, customerNo);
 
+        // --------------------------------------------------
+        // 9b. ACTUAL LOANS FROM THE CBS
+        //     Shown when the CBS can be read; otherwise the approved
+        //     loan records above are shown, as before.
+        // --------------------------------------------------
+
+        CbsDepositReader.CbsLoans cbsLoans = cbsDeposits.loans(customerNo);
+        boolean loansFromCbs = cbsLoans != null;
+        List<Map<String, Object>> loans = loansFromCbs ? cbsLoans.loans() : loanRequests;
+
         BigDecimal totalOutstanding = BigDecimal.ZERO;
         boolean hasOutstanding = false;
 
         // Do not mask loan account numbers.
         for (Map<String, Object> loan : loans) {
-
             Object outstanding = loan.get("totalOutstanding");
-
             if (outstanding != null) {
-                totalOutstanding = totalOutstanding.add(
-                        new BigDecimal(outstanding.toString())
-                );
-
+                totalOutstanding = totalOutstanding.add(CbsDepositReader.num(outstanding));
                 hasOutstanding = true;
             }
         }
 
         response.put("loans", loans);
 
-        response.put("loanSummary", section(
-                "loanCount", loans.size(),
-                "totalOutstanding",
-                hasOutstanding ? totalOutstanding : null,
-                "overdueAmount", null,
-                "overdueNote",
-                "Overdue amount is not available in the existing loan snapshot table."
-        ));
+        if (loansFromCbs) {
+            response.put("loanApplications", cbsLoans.applications());
+            response.put("loanSummary", section(
+                    "source", "CBS",
+                    "loanCount", loans.size(),
+                    "totalOutstanding", totalOutstanding,
+                    "totalSanctioned", sum(loans, "sanctionedAmount"),
+                    "totalMonthlyEmi", sum(loans, "installmentAmount"),
+                    "loanApplicationCount", cbsLoans.applications().size(),
+                    "overdueAmount", null,
+                    "overdueNote", "Overdue amount is not available from the CBS loan view."
+            ));
+        } else {
+            response.put("loanSummary", section(
+                    "source", "APP",
+                    "loanCount", loans.size(),
+                    "totalOutstanding", hasOutstanding ? totalOutstanding : null,
+                    "overdueAmount", null,
+                    "overdueNote",
+                    "Loan details could not be loaded from the bank right now. Stored loan records are shown."
+            ));
+        }
 
         // --------------------------------------------------
         // RESPONSE MESSAGE
@@ -459,6 +525,12 @@ public class CustomerMeService {
     // --------------------------------------------------
     // COMMON RESPONSE SECTION
     // --------------------------------------------------
+
+    private static BigDecimal sum(List<Map<String, Object>> rows, String key) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (Map<String, Object> r : rows) total = total.add(CbsDepositReader.num(r.get(key)));
+        return total;
+    }
 
     private Map<String, Object> section(Object... keyValues) {
 

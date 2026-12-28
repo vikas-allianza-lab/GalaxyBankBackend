@@ -11,10 +11,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record StandingInstructionRequest(
-        @NotBlank @Size(max = 30)
+        @NotBlank @Size(max = 40)
         String debitAccountId,
 
-        @NotBlank @Size(max = 30)
+        @NotBlank @Size(max = 40)
         String creditAccountId,
 
         @NotNull

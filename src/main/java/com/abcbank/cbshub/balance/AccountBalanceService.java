@@ -255,6 +255,65 @@ public class AccountBalanceService {
         }
     }
 
+    private static final String ANCHOR_ON_OR_BEFORE_SQL = """
+            SELECT TOP (1) CblDate, Balance4
+            FROM dbo.D010014
+            WHERE LTRIM(RTRIM(PrdAcctId)) = ?
+              AND LBrCode = ?
+              AND CblDate < DATEADD(day, 1, ?)
+            ORDER BY CblDate DESC
+            """;
+
+    private static final String ANCHOR_AFTER_SQL = """
+            SELECT TOP (1) CblDate, Balance4
+            FROM dbo.D010014
+            WHERE LTRIM(RTRIM(PrdAcctId)) = ?
+              AND LBrCode = ?
+              AND CblDate >= DATEADD(day, 1, ?)
+            ORDER BY CblDate ASC
+            """;
+
+    /**
+     * A known closing balance near a date, used to work out running balances
+     * for a statement: the latest one on or before {@code date}, otherwise the
+     * earliest one after it. Returns null when the account has no balance row.
+     */
+    public BalanceAnchor anchor(String accountNo, Integer branchNo, java.time.LocalDate date) {
+        if (accountNo == null || accountNo.isBlank() || branchNo == null || branchNo <= 0 || date == null) {
+            throw new CbsHubException("INVALID_REQUEST",
+                    "accountNo, branchNo and date are required.", HttpStatus.BAD_REQUEST);
+        }
+        try (Connection connection = DriverManager.getConnection(url, user, password)) {
+            connection.setReadOnly(true);
+            for (String sql : new String[] { ANCHOR_ON_OR_BEFORE_SQL, ANCHOR_AFTER_SQL }) {
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    statement.setString(1, accountNo.trim());
+                    statement.setInt(2, branchNo);
+                    statement.setDate(3, java.sql.Date.valueOf(date));
+                    statement.setQueryTimeout(15);
+                    try (ResultSet result = statement.executeQuery()) {
+                        if (result.next()) {
+                            Timestamp d = result.getTimestamp("CblDate");
+                            return new BalanceAnchor(
+                                    d == null ? null : d.toLocalDateTime().toLocalDate(),
+                                    result.getBigDecimal("Balance4"));
+                        }
+                    }
+                }
+            }
+            return null;
+        } catch (SQLException ex) {
+            org.slf4j.LoggerFactory.getLogger(AccountBalanceService.class)
+                    .error("CBS balance anchor query failed: state={}, code={}, message={}",
+                            ex.getSQLState(), ex.getErrorCode(), ex.getMessage());
+            throw new CbsHubException("CBS_DB_UNAVAILABLE",
+                    "CBS balance could not be retrieved from SQL Server.", HttpStatus.BAD_GATEWAY);
+        }
+    }
+
+    /** Closing balance of the account at the end of {@code date}. */
+    public record BalanceAnchor(java.time.LocalDate date, BigDecimal balance) {}
+
     public record AccountBalance(
             Integer branchNo,
             String accountNo,
