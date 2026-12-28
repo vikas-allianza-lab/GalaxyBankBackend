@@ -36,15 +36,15 @@ public class AccountBalanceService {
             ORDER BY CblDate DESC
             """;
 
-    // IMPORTANT: PostgreSQL table name is case-sensitive because
-    // it was created using uppercase quoted identifier.
-    private static final String UPDATE_USER_BALANCE_SQL = """
-            UPDATE public."MB001001"
+    // Update the CBS balance on matching remittance rows. Account numbers
+    // are compared without whitespace so padded CBS account IDs also match.
+    private static final String UPDATE_PORTAL_BALANCE_SQL = """
+            UPDATE public."MB004001"
                SET balance = ?,
                    modified_on = CURRENT_TIMESTAMP
-             WHERE user_id = ?
-               AND account_no = ?
-               AND branch = ?
+             WHERE regexp_replace(account_no, '\\s', '', 'g') =
+                   regexp_replace(?, '\\s', '', 'g')
+               AND branch_code = ?
             """;
 
     private final JdbcTemplate jdbcTemplate;
@@ -78,14 +78,6 @@ public class AccountBalanceService {
                     HttpStatus.BAD_REQUEST);
         }
 
-        // Validate user ID
-        if (userId == null || userId <= 0) {
-            throw new CbsHubException(
-                    "INVALID_USER_ID",
-                    "Valid userId is required.",
-                    HttpStatus.BAD_REQUEST);
-        }
-
         // Validate branch number
         if (branchNo == null || branchNo <= 0) {
             throw new CbsHubException(
@@ -112,17 +104,16 @@ public class AccountBalanceService {
         AccountBalance cbsBalance =
                 fetchCbsBalance(normalizedAccountNo, userId, branchNo);
 
-        // Step 2: Update portal PostgreSQL user balance
+        // Step 2: Update matching portal remittance rows by account and branch.
         updatePortalBalance(
                 cbsBalance.balance(),
-                userId,
                 normalizedAccountNo,
                 portalBranchCode
         );
 
         log.info(
-                "Portal balance updated successfully: userId={}, branch={}, balance={}",
-                userId,
+                "Portal MB004001 balance updated: accountNo={}, branch={}, balance={}",
+                normalizedAccountNo,
                 portalBranchCode,
                 cbsBalance.balance()
         );
@@ -199,16 +190,14 @@ public class AccountBalanceService {
 
     private void updatePortalBalance(
             BigDecimal balance,
-            Integer userId,
             String accountNo,
             String branchCode) {
 
         try {
 
             int updatedRows = jdbcTemplate.update(
-                    UPDATE_USER_BALANCE_SQL,
+                    UPDATE_PORTAL_BALANCE_SQL,
                     balance,
-                    userId,
                     accountNo,
                     branchCode
             );
@@ -216,31 +205,29 @@ public class AccountBalanceService {
             if (updatedRows == 0) {
 
                 log.warn(
-                        "No portal user matched for balance update: userId={}, accountNo={}, branch={}",
-                        userId,
+                        "No MB004001 row matched for balance update: accountNo={}, branch={}",
                         accountNo,
                         branchCode
                 );
 
                 throw new CbsHubException(
-                        "PORTAL_USER_NOT_FOUND",
-                        "Portal user not found for the supplied userId, accountNo and branch.",
+                        "PORTAL_ACCOUNT_NOT_FOUND",
+                        "No MB004001 row found for the supplied accountNo and branch.",
                         HttpStatus.NOT_FOUND
                 );
             }
 
             log.info(
-                    "Updated {} portal user record(s). userId={}, branch={}",
+                    "Updated {} MB004001 row(s). accountNo={}, branch={}",
                     updatedRows,
-                    userId,
+                    accountNo,
                     branchCode
             );
 
         } catch (DataAccessException ex) {
 
             log.error(
-                    "Portal PostgreSQL balance update failed: userId={}, accountNo={}, branch={}, error={}",
-                    userId,
+                    "Portal PostgreSQL MB004001 balance update failed: accountNo={}, branch={}, error={}",
                     accountNo,
                     branchCode,
                     ex.getMessage(),

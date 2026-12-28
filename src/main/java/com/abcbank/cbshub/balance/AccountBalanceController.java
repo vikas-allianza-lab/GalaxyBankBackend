@@ -20,7 +20,7 @@ public class AccountBalanceController {
     @GetMapping("/balance")
     public ApiResponse<AccountBalanceService.AccountBalance> getBalance(
             @RequestParam String accountNo,
-            @RequestParam Integer userId,
+            @RequestParam(required = false) Integer userId,
             @RequestParam Integer branchNo,
             HttpServletRequest request) {
 
