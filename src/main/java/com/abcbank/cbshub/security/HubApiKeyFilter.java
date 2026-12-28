@@ -25,6 +25,9 @@ public class HubApiKeyFilter extends OncePerRequestFilter {
         // Guard only the hub routes; the rest of the app keeps its own JWT security.
         String path = request.getServletPath() + (request.getPathInfo() == null ? "" : request.getPathInfo());
         if (!path.startsWith("/api/v1/cbs/")) return true;
+        // CORS preflight is handled by Spring Security's CORS filter.
+        // The API key remains required for the actual request.
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
         String uri = path;
         return uri.equals("/swagger-ui")
                 || uri.equals("/swagger-ui.html")
