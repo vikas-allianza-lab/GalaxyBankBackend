@@ -223,6 +223,9 @@ public final class RequestModules {
                         str("locker_type", "lockerType").max(20).oneOf("Small", "Medium", "Large"),
                         str("operation_mode", "operationMode").max(30).oneOf("Single", "Joint", "Either or Survivor"),
                         str("nominee_name", "nomineeName").max(150),
+                        // MB004009 already stores the selected savings account number.
+                        // Expose it in the response without making it editable.
+                        str("account_no", "accountNo", "accountNumber").ro(),
                         str("account_status", "accountStatus").ro()));
         add(locker, "locker-application");
 

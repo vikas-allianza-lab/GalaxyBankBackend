@@ -414,6 +414,12 @@ public class RequestHandlingController {
                 cbsOutwardApi.submitAfterCommit(id);
             }
         }
+        if ("APPROVED".equals(decision) && "cheque-book".equals(m.key())) {
+            cbsOutwardApi.submitChequeBookAfterCommit(id);
+        }
+        if ("APPROVED".equals(decision) && "locker-application".equals(m.key())) {
+            cbsOutwardApi.submitLockerAfterCommit(id);
+        }
         return record(m, cols, updated, who, false);
     }
 
