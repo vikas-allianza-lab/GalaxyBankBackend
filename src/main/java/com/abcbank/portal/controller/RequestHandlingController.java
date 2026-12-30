@@ -420,6 +420,9 @@ public class RequestHandlingController {
         if ("APPROVED".equals(decision) && "locker-application".equals(m.key())) {
             cbsOutwardApi.submitLockerAfterCommit(id);
         }
+        if ("APPROVED".equals(decision) && Set.of("stop-payment", "loan-emi-payment", "standing-instructions", "fresh-loan-application").contains(m.key())) {
+            cbsOutwardApi.submitN07AfterCommit(m.key(), id);
+        }
         return record(m, cols, updated, who, false);
     }
 

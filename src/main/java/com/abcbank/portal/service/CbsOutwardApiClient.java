@@ -162,6 +162,28 @@ public class CbsOutwardApiClient {
         executeAfterCommit(call);
     }
 
+    /** Submit one of the N07 request modules to CBS after portal approval commits. */
+    public void submitN07AfterCommit(String module, long requestId) {
+        Runnable call = () -> {
+            try {
+                Map<?, ?> result = client.post()
+                        .uri(cbsHubBaseUrl.replaceAll("/+$", "")
+                                + "/api/v1/cbs/n07/requests/" + module + "/" + requestId + "/submit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .header("X-CBS-HUB-KEY", apiKey)
+                        .header("X-Tenant-Code", tenant)
+                        .body(Map.of("source", "PORTAL_APPROVAL"))
+                        .retrieve()
+                        .body(Map.class);
+                log.info("CBS N07 submission result module={} requestId={}: {}", module, requestId, result);
+            } catch (Exception ex) {
+                log.error("CBS N07 API call failed after approval module={} requestId={}: {}", module, requestId, ex.getMessage(), ex);
+            }
+        };
+        executeAfterCommit(call);
+    }
+
     /**
      * Execute CBS API call only after the current portal transaction commits.
      */
