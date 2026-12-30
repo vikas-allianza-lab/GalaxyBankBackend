@@ -17,7 +17,7 @@ import java.util.Map;
 
 /** Read-only portal endpoint for verifying an account against the local account master. */
 @RestController
-@RequestMapping("/account-verification")
+@RequestMapping("/portal/account-verification")
 public class AccountVerificationController {
 
     private final JdbcTemplate db;

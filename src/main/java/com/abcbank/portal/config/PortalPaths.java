@@ -17,7 +17,7 @@ public final class PortalPaths {
     private static final List<String> ROOTS = List.of(
             "/user-management", "/settings", "/request-handling", "/mobile-requests",
             "/mobile-utilities", "/dashboard", "/banks", "/branches", "/themes", "/logs",
-            "/account-verification",
+            "/portal",
             "/auth/login", "/auth/verify-otp", "/auth/resend-otp", "/auth/refresh",
             "/auth/logout", "/auth/profile", "/auth/change-password", "/auth/verify-session");
 

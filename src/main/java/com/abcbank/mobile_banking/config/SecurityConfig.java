@@ -2,6 +2,7 @@
 package com.abcbank.mobile_banking.config;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -123,6 +124,20 @@ public class SecurityConfig {
                 .build();
     }
 
+
+    /**
+     * This filter is installed explicitly in the mobile SecurityFilterChain.
+     * Disable servlet-container auto-registration so it cannot intercept Portal
+     * requests before Spring Security selects the correct filter chain.
+     */
+    @Bean
+    FilterRegistrationBean<JwtAuthenticationFilter> mobileJwtFilterServletRegistration(
+            JwtAuthenticationFilter jwtFilter) {
+        FilterRegistrationBean<JwtAuthenticationFilter> registration =
+                new FilterRegistrationBean<>(jwtFilter);
+        registration.setEnabled(false);
+        return registration;
+    }
 
     @Bean
     CorsConfigurationSource cbsCorsConfigurationSource() {
