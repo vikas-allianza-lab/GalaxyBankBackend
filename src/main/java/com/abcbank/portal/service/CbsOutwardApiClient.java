@@ -184,6 +184,29 @@ public class CbsOutwardApiClient {
         executeAfterCommit(call);
     }
 
+
+    /** Submit an approved nominee request to CBS D009028 after the portal transaction commits. */
+    public void submitNomineeAfterCommit(long requestId) {
+        Runnable call = () -> {
+            try {
+                Map<?, ?> result = client.post()
+                        .uri(cbsHubBaseUrl.replaceAll("/+$", "")
+                                + "/api/v1/cbs/nominees/requests/" + requestId + "/submit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .accept(MediaType.APPLICATION_JSON)
+                        .header("X-CBS-HUB-KEY", apiKey)
+                        .header("X-Tenant-Code", tenant)
+                        .body(Map.of("source", "PORTAL_APPROVAL"))
+                        .retrieve()
+                        .body(Map.class);
+                log.info("CBS nominee submission result requestId={}: {}", requestId, result);
+            } catch (Exception ex) {
+                log.error("CBS nominee API call failed after approval requestId={}: {}", requestId, ex.getMessage(), ex);
+            }
+        };
+        executeAfterCommit(call);
+    }
+
     /**
      * Execute CBS API call only after the current portal transaction commits.
      */

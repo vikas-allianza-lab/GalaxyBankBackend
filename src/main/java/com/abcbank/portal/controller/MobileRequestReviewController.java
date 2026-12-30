@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.abcbank.portal.service.RequestCustomerNotificationService;
+import com.abcbank.portal.service.CbsOutwardApiClient;
 
 @RestController
 @RequestMapping("/mobile-requests")
@@ -35,14 +36,17 @@ public class MobileRequestReviewController {
 
     private final JdbcTemplate db;
     private final RequestCustomerNotificationService customerNotifications;
+    private final CbsOutwardApiClient cbsOutwardApi;
 
     @Value("${app.kyc.storage-location:uploads/kyc}")
     private String kycStorageLocation;
 
     public MobileRequestReviewController(JdbcTemplate db,
-                                         RequestCustomerNotificationService customerNotifications) {
+                                         RequestCustomerNotificationService customerNotifications,
+                                         CbsOutwardApiClient cbsOutwardApi) {
         this.db = db;
         this.customerNotifications = customerNotifications;
+        this.cbsOutwardApi = cbsOutwardApi;
     }
 
     private record Actor(long id, String branch, boolean admin, String systemRole) { boolean checker(){ return admin || systemRole.equalsIgnoreCase("Checker"); } }
@@ -669,6 +673,11 @@ public class MobileRequestReviewController {
             Objects.toString(requestMeta.get("customer_no"), null),
             Objects.toString(requestMeta.get("branch_code"), null),
             requestType, requestTable, id, status, actor.id, reason);
+
+        // Send only approved nominee requests to CBS, after PostgreSQL commits.
+        if ("APPROVED".equals(status) && "nomination".equals(module)) {
+            cbsOutwardApi.submitNomineeAfterCommit(id);
+        }
 
         return Map.of(
             "status", status,
