@@ -5,6 +5,7 @@ import com.abcbank.portal.security.JwtFilter;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.DispatcherType;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -48,6 +49,10 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
+
+                // Allow servlet error dispatches to reach the configured error handling.
+                // This does not make the original protected request public.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
                 // Allow CORS preflight requests
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()

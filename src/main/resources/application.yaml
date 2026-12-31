@@ -90,7 +90,7 @@ portal:
     writes-per-minute: ${PORTAL_WRITES_PER_MINUTE:60}
   payment-documents:
     directory: ${PAYMENT_DOCUMENTS_DIRECTORY:./payment-documents}
-    bank-name: ${PAYMENT_DOCUMENT_BANK_NAME:Demo National Bank}
+    bank-name: ${PAYMENT_DOCUMENT_BANK_NAME:Progressive Co-operative Bank Ltd}
   auth:
     max-failed-attempts: ${PORTAL_MAX_FAILED_ATTEMPTS:5}
 

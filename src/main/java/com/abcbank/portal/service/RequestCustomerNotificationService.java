@@ -32,7 +32,7 @@ public class RequestCustomerNotificationService {
     @Value("${spring.mail.username:}")
     private String mailFrom;
 
-    @Value("${portal.payment-documents.bank-name:Demo National Bank}")
+    @Value("${portal.payment-documents.bank-name:Progressive Co-operative Bank Ltd}")
     private String bankName;
 
     public RequestCustomerNotificationService(

@@ -37,7 +37,7 @@ public class RequestDocumentService {
     private final JdbcTemplate db;
     private final ObjectProvider<JavaMailSender> mailSender;
     @Value("${portal.payment-documents.directory:./payment-documents}") private String directory;
-    @Value("${portal.payment-documents.bank-name:Demo National Bank}") private String bankName;
+    @Value("${portal.payment-documents.bank-name:Progressive Co-operative Bank Ltd}") private String bankName;
     @Value("${spring.mail.username:}") private String mailFrom;
 
     public RequestDocumentService(JdbcTemplate db, ObjectProvider<JavaMailSender> mailSender) {
