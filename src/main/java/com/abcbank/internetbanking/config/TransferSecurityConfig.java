@@ -15,11 +15,12 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/** Security for IB transfer URLs only. Reuses the existing IB customer JWT filter. */
+/** Security for Internet Banking transfer and cheque-book APIs. */
 @Configuration
 public class TransferSecurityConfig {
 
     public static final String TRANSFER_ROOT = InternetBankingPaths.API_ROOT + "/transfers";
+    public static final String CHEQUE_BOOK_ROOT = InternetBankingPaths.API_ROOT + "/cheque-book-requests";
 
     @Bean
     @Order(0)
@@ -38,7 +39,7 @@ public class TransferSecurityConfig {
         source.registerCorsConfiguration("/**", cors);
 
         return http
-                .securityMatcher(TRANSFER_ROOT, TRANSFER_ROOT + "/**")
+                .securityMatcher(TRANSFER_ROOT, TRANSFER_ROOT + "/**", CHEQUE_BOOK_ROOT, CHEQUE_BOOK_ROOT + "/**")
                 .cors(c -> c.configurationSource(source))
                 .csrf(c -> c.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

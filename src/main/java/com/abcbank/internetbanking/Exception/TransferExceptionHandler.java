@@ -14,8 +14,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import com.abcbank.internetbanking.controller.TransferController;
+import com.abcbank.internetbanking.controller.ChequeBookController;
 
-@RestControllerAdvice(assignableTypes = TransferController.class)
+@RestControllerAdvice(assignableTypes = {TransferController.class, ChequeBookController.class})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class TransferExceptionHandler {
 
@@ -36,7 +37,7 @@ public class TransferExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> other(Exception ex) {
-        LoggerFactory.getLogger(getClass()).error("Internet Banking transfer failed", ex);
+        LoggerFactory.getLogger(getClass()).error("Internet Banking request failed", ex);
         return body(HttpStatus.INTERNAL_SERVER_ERROR, "Unable to process the request. Please try again.");
     }
 
